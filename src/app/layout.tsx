@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vibetales.vercel.app"),
   title: "VibeTales — Stories you can't stop reading",
   description:
     "Binge-worthy drama series, cliffhanger episodes, fresh original jokes and free AI drama scripts. Read free, unlock premium with diamonds.",
@@ -34,9 +35,24 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VibeTales — Stories you can't stop reading",
     description:
-      "Binge-worthy drama series with cliffhanger endings, fresh jokes and AI drama scripts.",
+      "Binge-worthy drama series with cliffhanger endings, fresh jokes and stories from writers like you.",
+    url: "https://vibetales.vercel.app",
     siteName: "VibeTales",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "VibeTales — Stories you can't stop reading",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VibeTales — Stories you can't stop reading",
+    description: "Binge-worthy drama series, fresh jokes and community stories.",
+    images: ["/og-image.png"],
   },
 };
 

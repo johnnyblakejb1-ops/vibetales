@@ -1,0 +1,224 @@
+"use client";
+
+import { useState } from "react";
+import { PageShell } from "@/components/vibetales/page-chrome";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Loader2, PenLine, Send, PartyPopper, ShieldCheck } from "lucide-react";
+
+const CATEGORIES = ["Drama", "Short story", "Jokes", "Thriller", "Romance", "Other"];
+
+export default function WritePage() {
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [category, setCategory] = useState("Drama");
+  const [body, setBody] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot — humans never see or fill this
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const chars = body.length;
+  const canSend =
+    title.trim().length >= 3 && author.trim().length >= 2 && body.trim().length >= 100 && !sending;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canSend) return;
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, author, whatsapp, category, body, website }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setSent(true);
+      } else {
+        setError(data.error || "Could not send your story. Please try again.");
+      }
+    } catch {
+      setError("No internet connection. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <PageShell backLabel="Back to stories">
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-600">
+            <PenLine className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold">Write for VibeTales</h1>
+            <p className="text-sm text-muted-foreground">
+              Your story could be read by thousands — and make you money.
+            </p>
+          </div>
+        </div>
+
+        {sent ? (
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-6 text-center">
+            <PartyPopper className="mx-auto h-10 w-10 text-amber-500" />
+            <h2 className="mt-3 text-xl font-bold">Story sent!</h2>
+            <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                Thank you, <span className="font-semibold text-foreground">{author.trim()}</span>. Our
+                team reads every story and replies on WhatsApp.
+              </p>
+              <p>
+                <span className="font-semibold text-foreground">If your story is a hit:</span> we sell
+                it as premium and split the money with you — we agree on everything on WhatsApp first.
+              </p>
+              <p>
+                <span className="font-semibold text-foreground">If it&apos;s not selected:</span> we may
+                still publish it free in Community Stories with your name credited.
+              </p>
+              <p className="text-xs">One story per send — you can come back and send more anytime.</p>
+            </div>
+            <Button
+              onClick={() => {
+                setSent(false);
+                setTitle("");
+                setBody("");
+              }}
+              className="mt-5 bg-amber-500 font-semibold text-black hover:bg-amber-400"
+            >
+              Send another story
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-4">
+            <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="title">Story title</Label>
+                  <Input
+                    id="title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. The Landlord's Son"
+                    maxLength={120}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="author">Your pen name</Label>
+                  <Input
+                    id="author"
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                    placeholder="How readers will know you"
+                    maxLength={60}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="whatsapp">
+                    WhatsApp number <span className="text-muted-foreground">(recommended)</span>
+                  </Label>
+                  <Input
+                    id="whatsapp"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    placeholder="e.g. 6XX XXX XXX"
+                    inputMode="tel"
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    So we can reach you if your story is chosen.
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="category">Category</Label>
+                  <select
+                    id="category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c} className="bg-card text-foreground">
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="body">Your story</Label>
+                  <span className={`text-[11px] ${chars >= 100 ? "text-muted-foreground" : "text-amber-500"}`}>
+                    {chars.toLocaleString()} characters
+                  </span>
+                </div>
+                <Textarea
+                  id="body"
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  placeholder="Start writing… or paste your full story here. Take your space — drama, twists, cliffhangers, we love them all."
+                  rows={14}
+                  className="min-h-[240px] leading-relaxed"
+                  required
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  It must be your own story — never copied from a book, movie or another writer.
+                </p>
+              </div>
+
+              {/* Honeypot field — hidden from real people, catches bots */}
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="pointer-events-none absolute h-0 w-0 opacity-0"
+              />
+            </div>
+
+            {error && (
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              disabled={!canSend}
+              className="h-11 w-full bg-amber-500 text-base font-semibold text-black hover:bg-amber-400"
+            >
+              {sending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending your story…
+                </>
+              ) : (
+                <>
+                  <Send className="mr-2 h-4 w-4" /> Send my story
+                </>
+              )}
+            </Button>
+
+            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+              Your story stays yours. Nothing is published without approval, and if we sell it as
+              premium, we agree on your share on WhatsApp first.
+            </p>
+          </form>
+        )}
+      </div>
+    </PageShell>
+  );
+}

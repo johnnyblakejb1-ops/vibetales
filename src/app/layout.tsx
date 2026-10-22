@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { PwaRegister } from "@/components/vibetales/pwa";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,6 +20,17 @@ export const metadata: Metadata = {
     "Binge-worthy drama series, cliffhanger episodes, fresh original jokes and free AI drama scripts. Read free, unlock premium with diamonds.",
   keywords: ["VibeTales", "drama series", "stories", "jokes", "AI drama", "Cameroon", "binge reading"],
   authors: [{ name: "VibeTales" }],
+  applicationName: "VibeTales",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "VibeTales",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: "VibeTales — Stories you can't stop reading",
     description:
@@ -26,6 +38,12 @@ export const metadata: Metadata = {
     siteName: "VibeTales",
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -40,6 +58,7 @@ export default function RootLayout({
       >
         {children}
         <Toaster />
+        <PwaRegister />
       </body>
     </html>
   );

@@ -178,13 +178,6 @@ export function UnlockView() {
         </TabsContent>
       </Tabs>
 
-      <div className="rounded-xl border border-border/60 bg-card p-4">
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">Owner note:</span> when a reader&apos;s payment lands in your
-          MoMo, reply to them on WhatsApp with one of the codes from <span className="font-mono">src/config/site.ts</span>.
-          Their unlock then lives in their own browser — no server needed.
-        </p>
-      </div>
     </div>
   );
 }

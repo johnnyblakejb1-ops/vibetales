@@ -1,0 +1,329 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { PageShell } from "@/components/vibetales/page-chrome";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2, Lock, RefreshCw, Check, X, Trash2, EyeOff, Undo2, KeyRound, MessageCircle } from "lucide-react";
+
+type Submission = {
+  id: number;
+  title: string;
+  author: string;
+  whatsapp: string | null;
+  category: string | null;
+  body: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+};
+
+const STORAGE_KEY = "vt_owner_password";
+
+const STATUS_STYLES: Record<Submission["status"], { label: string; className: string }> = {
+  pending: { label: "Waiting for you", className: "border-amber-500/50 bg-amber-500/10 text-amber-500" },
+  approved: { label: "LIVE on Community", className: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500" },
+  rejected: { label: "Hidden", className: "border-border bg-muted text-muted-foreground" },
+};
+
+export default function AdminPage() {
+  const [password, setPassword] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [items, setItems] = useState<Submission[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(
+    async (pw: string) => {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch("/api/admin/list", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pw }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          localStorage.removeItem(STORAGE_KEY);
+          setLoggedIn(false);
+          setError("Wrong password. Try again.");
+          return;
+        }
+        if (!res.ok || !data.ok) {
+          setError(data.error || "Could not load the inbox.");
+          return;
+        }
+        setItems(data.submissions || []);
+        setLoggedIn(true);
+        localStorage.setItem(STORAGE_KEY, pw);
+      } catch {
+        setError("No internet connection. Try again.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
+
+  // Try the saved password on open.
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      setPassword(saved);
+      load(saved);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function decide(id: number, action: "publish" | "reject" | "unpublish" | "delete") {
+    if (action === "delete" && !window.confirm("Delete this story forever? This cannot be undone.")) {
+      return;
+    }
+    setBusyId(id);
+    try {
+      const res = await fetch("/api/admin/decide", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password, id, action }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        window.alert(data.error || "Action failed.");
+        return;
+      }
+      setItems((prev) =>
+        action === "delete"
+          ? prev.filter((it) => it.id !== id)
+          : prev.map((it) =>
+              it.id === id
+                ? { ...it, status: action === "publish" ? "approved" : action === "reject" ? "rejected" : "pending" }
+                : it,
+            ),
+      );
+    } catch {
+      window.alert("No internet connection. Try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const pending = items.filter((it) => it.status === "pending");
+  const rest = items.filter((it) => it.status !== "pending");
+
+  return (
+    <PageShell backLabel="Back to site">
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-600">
+            <Lock className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold">Owner Room</h1>
+            <p className="text-sm text-muted-foreground">
+              Only you know this page. Reader stories land here for approval.
+            </p>
+          </div>
+        </div>
+
+        {!loggedIn ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              load(password);
+            }}
+            className="rounded-xl border border-border/60 bg-card p-5"
+          >
+            <Label htmlFor="pw">Owner password</Label>
+            <p className="mt-1 text-xs text-muted-foreground">
+              The secret you saved in Vercel as ADMIN_PASSWORD.
+            </p>
+            <Input
+              id="pw"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Your secret password"
+              className="mt-2"
+              autoFocus
+            />
+            {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+            <Button
+              type="submit"
+              disabled={!password.trim() || loading}
+              className="mt-3 w-full bg-amber-500 font-semibold text-black hover:bg-amber-400"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Open the room"}
+            </Button>
+            {error.includes("Database") && (
+              <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+                Tip: create the free database in Vercel (your project → Storage → Create Database →
+                Neon), then redeploy from Deployments.
+              </p>
+            )}
+          </form>
+        ) : (
+          <>
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground">{pending.length}</span> waiting ·{" "}
+                {items.length} total
+              </p>
+              <Button variant="outline" size="sm" onClick={() => load(password)} disabled={loading}>
+                {loading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />}
+                Refresh
+              </Button>
+            </div>
+
+            {error && (
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+
+            {loading && items.length === 0 ? (
+              <div className="flex justify-center py-10">
+                <Loader2 className="h-6 w-6 animate-spin text-amber-500" />
+              </div>
+            ) : items.length === 0 ? (
+              <div className="rounded-xl border border-border/60 bg-card p-8 text-center">
+                <KeyRound className="mx-auto h-8 w-8 text-muted-foreground" />
+                <p className="mt-2 text-sm text-muted-foreground">
+                  No stories yet. When someone sends one from the Write page, it appears here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <StoryList
+                  title="Waiting for your decision"
+                  items={pending}
+                  busyId={busyId}
+                  onDecide={decide}
+                />
+                <StoryList
+                  title="Already decided"
+                  items={rest}
+                  busyId={busyId}
+                  onDecide={decide}
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </PageShell>
+  );
+}
+
+function StoryList({
+  title,
+  items,
+  busyId,
+  onDecide,
+}: {
+  title: string;
+  items: Submission[];
+  busyId: number | null;
+  onDecide: (id: number, action: "publish" | "reject" | "unpublish" | "delete") => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <section>
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </h2>
+      <div className="space-y-4">
+        {items.map((it) => {
+          const badge = STATUS_STYLES[it.status];
+          const busy = busyId === it.id;
+          const date = new Date(it.createdAt);
+          const dateStr = isNaN(date.getTime())
+            ? ""
+            : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+          return (
+            <article key={it.id} className="rounded-xl border border-border/60 bg-card p-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-bold">{it.title}</h3>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    by <span className="font-medium text-foreground/80">{it.author}</span>
+                    {it.category ? ` · ${it.category}` : ""}
+                    {dateStr ? ` · ${dateStr}` : ""}
+                  </p>
+                </div>
+                <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${badge.className}`}>
+                  {badge.label}
+                </span>
+              </div>
+
+              <p className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-background/60 p-3 text-sm leading-relaxed">
+                {it.body}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {it.status === "pending" && (
+                  <>
+                    <Button
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => onDecide(it.id, "publish")}
+                      className="bg-emerald-600 font-semibold text-white hover:bg-emerald-500"
+                    >
+                      <Check className="mr-1 h-3.5 w-3.5" /> Publish to Community
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => onDecide(it.id, "reject")}
+                      className="text-muted-foreground"
+                    >
+                      <EyeOff className="mr-1 h-3.5 w-3.5" /> Reject
+                    </Button>
+                  </>
+                )}
+                {it.status === "approved" && (
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "unpublish")}>
+                    <Undo2 className="mr-1 h-3.5 w-3.5" /> Take off Community
+                  </Button>
+                )}
+                {it.status === "rejected" && (
+                  <>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "unpublish")}>
+                      <Undo2 className="mr-1 h-3.5 w-3.5" /> Move back to waiting
+                    </Button>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "publish")}>
+                      <Check className="mr-1 h-3.5 w-3.5" /> Publish anyway
+                    </Button>
+                  </>
+                )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => onDecide(it.id, "delete")}
+                  className="text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete
+                </Button>
+                {it.whatsapp ? (
+                  <a
+                    href={`https://wa.me/${it.whatsapp.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                      `Hi ${it.author}! VibeTales here — about your story "${it.title}"…`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-8 items-center rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 text-xs font-medium text-emerald-500 transition-colors hover:bg-emerald-500/20"
+                  >
+                    <MessageCircle className="mr-1.5 h-3.5 w-3.5" /> WhatsApp {it.author}
+                  </a>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

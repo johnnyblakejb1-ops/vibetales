@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useVibe, isUnlocked } from "@/lib/store";
 import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
 import { AdSlot, SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Flame, Sparkles, Laugh, ChevronRight, Lock } from "lucide-react";
+import { Clock, Flame, Sparkles, Laugh, ChevronRight, Lock, Users, PenLine } from "lucide-react";
 
 const icons = {
   flame: Flame,
@@ -190,6 +191,42 @@ export function HomeView() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Community + Write for us */}
+      <section className="grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/community"
+          className="group rounded-xl border border-border/60 bg-card p-5 transition-colors hover:border-amber-500/40"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-rose-600">
+            <Users className="h-5 w-5 text-white" />
+          </span>
+          <p className="mt-3 font-semibold">Community stories</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Real stories from VibeTales readers — fresh voices every week.
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-500">
+            Open the shelf
+            <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+        <Link
+          href="/write"
+          className="group rounded-xl border border-border/60 bg-card p-5 transition-colors hover:border-amber-500/40"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-amber-600">
+            <PenLine className="h-5 w-5 text-white" />
+          </span>
+          <p className="mt-3 font-semibold">Write for VibeTales</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Send your story. If it&apos;s a hit, we sell it premium and split the money with you.
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-500">
+            Start writing
+            <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
       </section>
 
       <SponsoredLink />

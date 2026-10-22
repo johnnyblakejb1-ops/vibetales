@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useVibe } from "@/lib/store";
 import { site } from "@/config/site";
-import { Flame, Gem, Home, Laugh, BookOpenText } from "lucide-react";
+import { Flame, Gem, Home, Laugh, BookOpenText, PenLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function AppHeader() {
@@ -39,6 +40,12 @@ export function AppHeader() {
             icon={<Laugh className="h-4 w-4" />}
             label="Jokes"
           />
+          <Link
+            href="/community"
+            className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Community
+          </Link>
           <NavItem
             active={view.name === "unlock"}
             onClick={() => navigate({ name: "unlock" })}
@@ -47,14 +54,23 @@ export function AppHeader() {
           />
         </nav>
 
-        <button
-          onClick={() => navigate({ name: "unlock" })}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 text-sm font-semibold text-amber-500 transition-colors hover:bg-amber-500/20"
-          aria-label="Premium unlocks"
-        >
-          <Gem className="h-4 w-4" />
-          <span className="hidden sm:inline">Premium</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/write"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 text-sm font-semibold text-amber-500 transition-colors hover:bg-amber-500/20"
+          >
+            <PenLine className="h-4 w-4" />
+            <span className="hidden sm:inline">Write</span>
+          </Link>
+          <button
+            onClick={() => navigate({ name: "unlock" })}
+            className="flex h-9 items-center gap-1.5 rounded-full bg-amber-500 px-3 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
+            aria-label="Premium unlocks"
+          >
+            <Gem className="h-4 w-4" />
+            <span className="hidden sm:inline">Premium</span>
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -96,6 +112,7 @@ export function BottomNav() {
     { name: "home" as const, label: "Home", icon: Home },
     { name: "list" as const, label: "Drama", icon: BookOpenText },
     { name: "jokes" as const, label: "Jokes", icon: Laugh },
+    { name: "write" as const, label: "Write", icon: PenLine },
     { name: "unlock" as const, label: "Premium", icon: Gem },
   ];
 
@@ -105,13 +122,25 @@ export function BottomNav() {
       aria-label="Bottom"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {items.map((it) => {
           const active =
             (it.name === "home" && (view.name === "home" || view.name === "reader")) ||
             (it.name === "list" && (view.name === "list" || view.name === "series")) ||
             view.name === it.name;
           const Icon = it.icon;
+          if (it.name === "write") {
+            return (
+              <Link
+                key={it.name}
+                href="/write"
+                className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground outline-none focus-visible:bg-accent"
+              >
+                <Icon className="h-5 w-5" />
+                {it.label}
+              </Link>
+            );
+          }
           return (
             <button
               key={it.name}
@@ -145,6 +174,15 @@ export function AppFooter() {
         <p className="mt-1 text-[11px] opacity-70">
           Original fiction. All series, characters and jokes are written for {site.name}.
         </p>
+        <div className="mt-2 flex items-center gap-3">
+          <Link href="/community" className="underline-offset-2 hover:text-foreground hover:underline">
+            Community stories
+          </Link>
+          <span className="opacity-40">·</span>
+          <Link href="/write" className="underline-offset-2 hover:text-foreground hover:underline">
+            Write for us
+          </Link>
+        </div>
       </div>
     </footer>
   );

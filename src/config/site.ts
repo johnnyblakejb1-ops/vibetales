@@ -9,39 +9,44 @@ export const site = {
   tagline: "Stories you can't stop reading",
 
   // ---- Mobile Money (premium unlocks) ----
-  // The account name below should MATCH the name MTN shows when readers
-  // send money to your number, so they can verify before paying.
+  // Real MTN MoMo number — readers pay here. The account name below must
+  // match the name MTN shows when readers send money, so they can verify.
   momo: {
     number: "652 991 492",
-    name: "VibeTales", // ← change to the name registered on your MoMo account
+    name: "VibeTales", // name registered on the MoMo account
     price: 500, // FCFA per premium series unlock
     currency: "FCFA",
   },
 
   // ---- WhatsApp (manual MoMo confirmation) ----
-  // Readers tap a button and their MoMo transaction ID arrives in your chat.
+  // Real WhatsApp number in international format (Cameroon +237, no "+",
+  // no spaces). Readers tap a button and their MoMo transaction ID
+  // arrives in your chat.
   whatsapp: "237671863756",
 
   // ---- Adsterra Direct Link (Smartlink) ----
-  // Your Direct Link from beta.publishers.adsterra.com/links.
-  // Always shown honestly labelled as "Sponsored".
+  // Paste YOUR current Direct Link from beta.publishers.adsterra.com/links here.
+  // It is always shown honestly labelled as "Sponsored".
   sponsorUrl: "https://asiafilm.org/4/bbfa1263015f3f2ddd4074094b42d54e",
 
   // ---- Ad slots ----
-  // When you create banner/native units in your Adsterra dashboard, paste
-  // the snippet into adsterraBannerCode / adsterraInlineCode below and the
-  // real ads render automatically. Leave "" to show the labelled placeholder.
-  adsterraBannerCode: "",
+  // AdSlot components render clearly-marked placeholders. When you create
+  // banner/native units in your Adsterra dashboard, paste the <script>/<ins>
+  // snippet into ADSTERRA_BANNER_CODE / ADSTERRA_INLINE_CODE below and the
+  // real ads will render automatically.
+  adsterraBannerCode: "", // e.g. `<script async="async" data-cfasync="false" src="//pl123456.profitableratecpm.com/..."></script>`
   adsterraInlineCode: "",
 
   // ---- Unlock codes ----
-  // After you confirm a MoMo payment on WhatsApp, send the reader ONE code
-  // from this list. Typing it unlocks ALL premium series in that reader's
-  // browser. Add more codes freely (keep the quotes and commas exactly).
-  // Testing code VIBE-DEMO has been REMOVED — keep it that way while live.
+  // After you confirm a MoMo payment on WhatsApp, send the reader a code
+  // from this list. Typing any code below unlocks ALL premium series.
+  // Add or remove codes freely — each reader gets one code, so you know
+  // roughly who paid. Codes cannot be "used twice" tracked, but the unlock
+  // lives only in each reader's own browser.
   unlockCodes: ["VIBE-PAID-01", "VIBE-PAID-02"],
 
-  // Leave empty while the site is live. To test the premium flow yourself,
-  // temporarily type a code in unlockCodes above and copy it here too.
+  // Demo code is switched OFF for launch (empty string = hidden and
+  // inactive). If you ever need it for testing again, put "VIBE-DEMO"
+  // back in unlockCodes above AND here.
   demoCode: "",
 };

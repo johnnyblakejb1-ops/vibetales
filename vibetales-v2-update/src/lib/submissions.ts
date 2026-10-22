@@ -1,0 +1,95 @@
+// ============================================================
+// VibeTales story inbox — small helper for reader submissions.
+// Uses the free Vercel Postgres database you create in the
+// Vercel dashboard (Storage tab). The table creates itself on
+// first use, so there is nothing to set up by hand.
+// ============================================================
+import { createPool } from "@vercel/postgres";
+
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type Submission = {
+  id: number;
+  title: string;
+  author: string;
+  whatsapp: string | null;
+  category: string | null;
+  body: string;
+  status: SubmissionStatus;
+  createdAt: string;
+};
+
+let pool: ReturnType<typeof createPool> | null = null;
+
+/**
+ * Picks the best database address from the environment.
+ * Vercel's Neon integration fills several variables — we prefer the
+ * pooled one (POSTGRES_URL) and only ever accept real postgres://
+ * addresses, so a leftover unrelated variable can never break the app.
+ */
+function pickConnectionString(): string | undefined {
+  const candidates = [
+    process.env.POSTGRES_URL,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+  ].filter((c): c is string => typeof c === "string" && c.startsWith("postgres"));
+  // Neon marks its pooled address with "-pooler" — that's the one the
+  // serverless functions should use.
+  return candidates.find((c) => c.includes("-pooler") || c.includes("pgbouncer")) ?? candidates[0];
+}
+
+/** One shared database connection pool for the whole app. */
+export function db() {
+  if (!pool) {
+    const connectionString = pickConnectionString();
+    if (!connectionString) {
+      throw new Error("NO_DATABASE");
+    }
+    pool = createPool({ connectionString });
+  }
+  return pool;
+}
+
+/** True when a real postgres database address is connected (Vercel fills these env vars). */
+export function dbReady(): boolean {
+  return Boolean(pickConnectionString());
+}
+
+/** Creates the submissions table on first use — safe to call often. */
+export async function ensureTable() {
+  await db().query(`
+    CREATE TABLE IF NOT EXISTS submissions (
+      id SERIAL PRIMARY KEY,
+      title TEXT NOT NULL,
+      author TEXT NOT NULL,
+      whatsapp TEXT,
+      category TEXT,
+      body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
+/** Stories the owner approved — shown on the Community page. */
+export async function listApproved(): Promise<
+  { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[]
+> {
+  const result = await db().query(
+    `SELECT id, title, author, category, body, created_at
+     FROM submissions
+     WHERE status = 'approved'
+     ORDER BY created_at DESC
+     LIMIT 100`,
+  );
+  return result.rows as { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[];
+}
+
+/** Checks the password typed on the Owner Room page against the
+ *  ADMIN_PASSWORD secret stored in Vercel (Settings → Environment Variables). */
+export function checkPassword(password: unknown): boolean {
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected || typeof password !== "string") return false;
+  return password.trim() === expected.trim();
+}

@@ -131,5 +131,64 @@ And the name written inside it was a name that would empty every church in Bafou
 
 They had been a test of what the others would do to her, once she was found.`,
     },
+    {
+      n: 5,
+      title: "The Codicil",
+      minutes: 6,
+      hook: "A stranger walked into the parlour and asked for forty percent. Tabi stood up to swear for him.",
+      body: `Day thirty arrived the way judgements do — quietly, with everybody already seated.
+
+The parlour in Bafoussam had been arranged one final time: eleven chairs, the lawyer's table, a jug of palm wine that nobody poured. Me Tchoumi had the DNA envelope. Ma Lum had come down from Bamenda at dawn with Acho, holding her own brown envelope the way old soldiers hold rifles. And Michelle, who had sworn she would never sit and wait for a stranger to inherit her father's house, had placed her chair directly beside the one reserved for the firstborn, pretending it was a coincidence.
+
+Then the door opened, and a man walked in who was not on anybody's list.
+
+He introduced himself as Ndam Fidel, son of Ndam Baronta — the man who had sold Papa Ekwelle his first piece of land in 1994, "land that was never fully paid for." He had documents. He had a cousin who knew somebody in Yaoundé, which he mentioned the way other men mention the weather. And he had a figure: forty percent of everything, "for the debt, for the interest, and for the tears my father shed dying a poor man on land that made another man four billion."
+
+And then the parlour witnessed the thing Bebi would describe for years afterwards as the moment her family finally showed its true face: Tabi stood up, walked to the front, and swore an affidavit — signed, stamped, witnessed — that Papa Ekwelle had told HIM, in confidence, that the Ndam debt was real.
+
+"You?" Michelle's voice cracked on the word. "You are witnessing against your own father's will?"
+
+"I am witnessing for the truth," Tabi said. And his voice did not shake, which was the most frightening part.
+
+The parlour became a market. Me Tchoumi was shouting about procedure, Ndam Fidel was shouting about interest, and Junior — Junior alone — kept glancing at the door, until he finally called out: "Manka! We have visitors since morning and nobody has seen tea in this house!"
+
+Because that was the thing about the big house in Bafoussam: whatever war the children of Papa Ekwelle were fighting, Manka still moved through it with her tray. Twenty years she had worked there. She had cooked the funeral rice for four hundred people without one grain burning. She knew which cupboard hid the good plates and which window hinge screamed. She was furniture. She was air. She was the woman at the edge of every family photograph, holding a serving spoon, whom nobody had ever once asked about.
+
+It was Bebi who ended the shouting. Bebi, who was twenty-three and the only one Papa never argued with, stood up, opened the black ledger, and turned to its very first page.
+
+Month one. Thirty-one years ago.
+
+"M.N. — land Ndam, FULL PAYMENT — 480,000 — witnessed at the palace."
+
+She held the page up so the room could see the pencil margin, where Papa had written in his small disciplined hand: "CLOSED. THE FON'S PEOPLE SAW IT. GOD SAW IT."
+
+"There is a witness still alive at the palace," Bebi said quietly. "I called this morning. The old queen remembers your father. She remembers the day. She sends her greetings."
+
+Ndam Fidel looked at the page the way a man looks at his own grave.
+
+But Papa Ekwelle had anticipated this visitor the way he anticipated everything. Attached to the will, in a sealed annex Me Tchoumi had carried for eight days, was a codicil — one page, dictated two years before Papa died, read aloud now in a parlour you could have heard a feather land in:
+
+"Any person who claims a debt against this estate shall first show me the page of my ledger where that debt is written PAID. Until then, seat them and give them water, for they are my guest — but they are not my heir. And hear me well, all of you: the ledger must never stop. Whoever inherits what I built inherits the month. If the payments to M.N. ever miss one month, let everything pass that same day to the diocese, for the orphanage at Bafut — and let my children carry it in their mouths that they watched it go."
+
+Ndam Fidel drank his water, thanked the family for their hospitality in a voice that had lost all its cousins, and left with his forty percent still safely in his imagination. On his way out, he held the door for a woman carrying a tray.
+
+Then the family turned to the real business: the envelopes, the name, the firstborn.
+
+And it was there that Me Tchoumi, checking his file for the second time that hour, went pale in a way lawyers are not trained to do.
+
+"The second envelope," he said. "The one the will orders to be opened only if the thirty days fail. The notary has kept it in his safe in Douala all these years. I called him last night to bring it."
+
+"And?" Michelle said.
+
+"It is not there. It was signed out of the safe six years ago." The lawyer looked at the paper in his hand as if the ink might still change its mind. "The signature reads: M. Ndifor."
+
+Six years ago. The exact year Ma Lum had warned Tabi about on a veranda in Bamenda. The year of the thing he did to the only witness.
+
+The room turned — slowly, following nobody's instruction — toward the woman who had just come back in with the tea.
+
+Manka set the tray on the table with both hands, steadily, the way she had set it down for twenty years in that house. Then, for the first time in two decades, she sat down in a chair meant for the family, and folded her hands.
+
+"My name is Manka Ndifor," she said. "Papa called me by it every single month, at the gate, when he brought me the envelope. I have been guarding more than tea in this house." She looked at Tabi for a long, quiet moment. "Ask your brother what happened in 2019. Then somebody pour the tea — because this story does not have a short version."`,
+    },
   ],
 };

@@ -118,5 +118,58 @@ The final episode takes the story apart and puts it back together in the worst p
 
 It ends where every campus rumour starts: at the door of Room 12, at two o'clock in the morning, with three knocks — and this time, Tami is the one on the outside, asking to be let in.`,
     },
+    {
+      n: 5,
+      title: "Demolition",
+      minutes: 6,
+      hook: "The school gave Block C seven days. The order had a signature. The recording had a voice. They matched.",
+      body: `The notice went up on a Monday, laminated, official, the colour of bad news:
+
+BLOCK C IS STRUCTURALLY UNSOUND. DEMOLITION IN SEVEN DAYS. STUDENTS SHOULD COLLECT THEIR BELONGINGS.
+
+Structurally unsound. The block that had survived six years of "nobody stayed there" was suddenly too dangerous to stand — dangerous the way evidence is dangerous, Tami said to Nadine, dangerous the way a room becomes dangerous when somebody finally wants what is inside it to disappear with the rubble.
+
+It was Emeka who connected the paper to the voice.
+
+Emeka runs Loud Campus, the podcast that records in the back of the bookshop — a boy with a borrowed microphone and the confidence of a network anchor. When Nnamdi pulled the hostel recorder's hard drive three weeks earlier, the deleted nights were gone — but deleted files are only moved, and Emeka spent four nights with a recovery tool, a laptop that overheated on principle, and too much tea digging through what was left.
+
+Most of it was static. But one fragment survived: eight seconds, from six years ago, recorded in the corridor of Block C by a camera whose little microphone nobody remembered to switch off.
+
+"Give me the keys." A man's voice. Low. Unhurried. The voice of someone who has never once been told no by an employee. "Give me the keys. You saw nothing."
+
+And on the demolition order — the real one, photocopied for the block representatives by a clerk who wanted no trouble and therefore caused the biggest kind — the authorising signature sat under the Bursar's title, the same name Nnamdi had found pencilled inside the front cover of the old hostel register, six years ago, in wet-ink authority:
+
+Dr. Etim.
+
+"The man who asked for the keys six years ago," Nnamdi said slowly, "is the man signing the order to bulldoze the room."
+
+The hostel did what hostels do: it exploded into rumour, then hardened into strategy. Because Emeka did the bravest thing a podcaster can do — he announced a live recording. Thursday, six o'clock, behind the cafeteria. "SEVEN DAYS FOR BLOCK C: the story the school deleted." He invited the block reps, the Student Union, the Dean's office.
+
+He invited Madam Eta.
+
+Everyone expected the warden to arrive and shut it down, the way she had shut down CCTV requests and logbook questions and six years of everything. Instead, Madam Eta came early, in her church wrapper, and asked for the microphone with the calm of a woman who had already fought the bigger argument — with herself, alone, at two in the morning — and finally lost it.
+
+"You deleted the footage!" a student shouted. "Six years! Every night!"
+
+"I deleted it to protect a child," Madam Eta said, "and I repeated that to myself so many times that I almost died believing it was the whole truth." She looked around the compound, at the students standing on benches, at Tami in the front row, at the window of Room 12 catching the last light. "Bring your tape, Emeka. Play it on air. This school will bulldoze that block on Monday and bury what it did — unless tonight, in front of two hundred of you, I say what I saw."
+
+And she said it. On the record, on the live stream Emeka's roommate was pushing to four hundred listeners and climbing: what "deferred" really meant in the register of that hostel; whose father now signed demolition orders from the same office that once signed a girl out of existence; and what she, a younger Madam Eta with a master keyring in her fist, had answered the man in the corridor when he said you saw nothing.
+
+She had said: "I saw nothing."
+
+She had repeated it every night since, one deletion at a time.
+
+The showdown cracked the school open. By midnight the Student Union had drafted a petition with two hundred and eleven signatures; by Friday morning the demolition order had a stay written across it in red — WORKS SUSPENDED PENDING INVESTIGATION OF HOSTEL RECORDS — and Dr. Etim's office had stopped answering extension 9.
+
+But this is Block C, and Block C does not hand out clean endings.
+
+Because there is one detail nobody can explain — the part Emeka had to replay four times on air, the part now saved on three separate drives in three separate rooms: that eight-second recording, the corridor voice, the keys, you saw nothing, was recorded INSIDE Room 12. Under the voice, if you listen the way the bookshop boys learned to listen, you can hear the room itself. A bed creaks.
+
+The fourth bed. The empty one. The one nobody has slept on for six years.
+
+It creaks on the tape.
+
+Twice.`,
+    },
   ],
 };

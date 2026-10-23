@@ -22,7 +22,7 @@ export function ListView({ category }: { category: "DRAMA" | "AI" }) {
         <p className="mt-1 text-sm text-muted-foreground">
           {category === "DRAMA"
             ? "Episode-by-episode. Every chapter ends on a cliffhanger."
-            : "Fast, gripping mini-episodes — or swipe them TikTok-style."}
+            : "Fast, gripping mini-episodes — made for bingeing."}
         </p>
       </div>
 

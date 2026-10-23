@@ -133,7 +133,7 @@ is ever not connected, the site still works normally and shows a polite
 ## V3 — Drama swipe, Premium shelf, Market prices (this update)
 
 **What's new:**
-- **/series — Drama Series swipe feed.** Full-screen, TikTok-style. Reading
+- **/series — Drama Series swipe feed.** Full-screen, one-swipe video feed. Watching
   to the end pulls the next episode of the same series; lingering keeps the
   story going; skipping too fast brings a fresh story; skipping 2 in a row
   twice opens "pick your series" mode. Love + Share on every slide, and the
@@ -163,3 +163,65 @@ unlock with a code from `src/config/site.ts` → read.
 Vercel (unlike InfinityFree). It needs a small future upgrade (push keys +
 a subscriptions table). Easiest today: create a free **WhatsApp Channel**
 and post every new story — readers who follow it get notified instantly.
+
+---
+
+## v4 — THE LIVING APP (movies, accounts, comments, notifications)
+
+**What's new:**
+- **Drama Series is now MOVIES.** `/series` is a full-screen video feed:
+  vertical swipe, tap to pause, sound button, and a pointing-hand coach that
+  shows the swipe gesture on first entry. The binge brain is still inside:
+  watch till the end -> next episode plays; linger -> next episode; swipe
+  away too fast -> a fresh series begins; skip 2 episodes twice -> the app
+  politely asks you to pick a series yourself. Browse button (grid) lets
+  anyone choose a series anytime.
+- **8 placeholder trailer clips** ship inside `public/movies/` (branded
+  color-motion clips, ~14s each). They prove the whole experience and cost
+  nothing. Replace them with real drama videos whenever you are ready (below).
+- **Accounts — Join button** in the header. Name + password, no email.
+  Logged-in readers can like, dislike, comment, reply and follow writers.
+- **Comments everywhere.** Community stories AND jokes now have a comment
+  section with replies, like buttons on comments, #hashtags and @mentions —
+  tap a tag or mention to filter the conversation.
+- **Follow writers.** Writers who post while logged in get a Follow button on
+  Community. Readers get a "From writers I follow" filter.
+- **Real push notifications.** Readers get a "Never miss a new drop" banner;
+  accepting it subscribes their phone/browser. YOU broadcast from the Owner
+  Room ("Notify your readers") — title + message + which page to open.
+
+**ONE-TIME SETUP — switch notifications on (5 minutes):**
+1. Copy these two keys exactly:
+   - VAPID_PUBLIC_KEY = BFAzpLtD4mjZR88hH94uIwu5oWKJylEt6H5z8UOPalVLfx-8pwRi8RuytR9o7jBwGDxKjlBsLESb2I2-U5_TSeU
+   - VAPID_PRIVATE_KEY = lZCPOysB7JNKjW4OCGZr54jH_ALBe1aaN49kmaiblCQ
+2. Vercel → your project → Settings → Environment Variables → add BOTH
+   (paste name, paste value, Save, repeat for the second).
+3. Deployments → Redeploy (so the keys get picked up).
+4. Done. The Owner Room broadcast box stops warning and starts sending.
+
+**iPhone note (Apple's rule, not ours):** notifications work after the app
+is installed — open the site in Safari → Share → Add to Home Screen → open
+the installed app → accept alerts. Android/Chrome works right away.
+
+**Replace the placeholder movies with real dramas:**
+1. Get your video files ready (mp4, vertical looks best).
+2. Easy path: create a free cloudinary.com account → Upload → copy the
+   secure .mp4 link of each video. (Or drop files into `public/movies/` on
+   GitHub if each file is under ~50 MB.)
+3. Open `vibetales-v2-update/src/content/movies.ts` on GitHub (pencil icon)
+   and paste your link into `videoUrl` for each episode. Keep `n:` in order.
+   Tip: real episodes can be any length — 60 seconds to 20 minutes.
+
+**Let an AI chat write stories straight into your Owner Room:**
+Paste this brief into that chat:
+"Write and publish stories directly to my platform. For each story, make an
+HTTP POST request (Content-Type: application/json) to
+https://vibetales.vercel.app/api/submit
+with exactly these fields:
+{"title":"...","author":"VibeTales Desk","whatsapp":"","category":"Thriller","body":"<full story text>","website":""}
+Rules: body must be 100–80000 characters; category must be one of Drama,
+Short story, Jokes, Thriller, Romance, Other; "website" must stay an empty
+string. Send ONE story per request, then show me the JSON response —
+{"ok":true} means it is waiting in my Owner Room for approval."
+If that chat cannot make HTTP requests, have it output each story as plain
+text, then you paste it into the /write page — same result.

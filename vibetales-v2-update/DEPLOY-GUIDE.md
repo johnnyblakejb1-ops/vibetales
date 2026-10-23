@@ -225,3 +225,29 @@ string. Send ONE story per request, then show me the JSON response —
 {"ok":true} means it is waiting in my Owner Room for approval."
 If that chat cannot make HTTP requests, have it output each story as plain
 text, then you paste it into the /write page — same result.
+
+
+---
+
+## v4.1 — Add your own dramas & movies (new)
+
+**Where dramas come from now — two doors:**
+
+1. **You (the Owner):** open `/admin` (Owner Room) -> the blue
+   "Dramas & Movies" card. Paste a title, a video link and one
+   teasing line -> "Publish to Drama Series now". It plays in the
+   swipe feed immediately, at the front.
+
+2. **Creators/writers:** on the `/write` page they pick the category
+   "Drama / Movie", paste their video link + a short hook, and send.
+   It waits in your Owner Room under "Sent by creators" — your
+   "Send to Series" button puts it live (or "Not now" hides it).
+
+**Video links that work:**
+- YouTube links (watch, share, shorts) — unlisted videos work great.
+  The feed shows the video's thumbnail; tapping plays it with sound.
+- Direct .mp4 / .webm / .mov links (Cloudinary, any file host).
+
+**Names fix in this version:** joining no longer rejects names with
+spaces or capitals — "Johnny Blake" becomes @johnny_blake
+automatically, on the form and behind the scenes.

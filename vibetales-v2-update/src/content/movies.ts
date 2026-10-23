@@ -73,5 +73,25 @@ export const movies: Movie[] = [
 ];
 
 export function getMovie(id: string): Movie | undefined {
-  return movies.find((m) => m.id === id);
+  return dynamicMovies.find((m) => m.id === id) ?? movies.find((m) => m.id === id);
+}
+
+// ---- runtime registry -----------------------------------------------------
+// Dramas added from the Owner Room (or approved from writers) are fetched
+// from the database and registered here, so the whole feed — swipe,
+// binge algorithm, series picker — treats them exactly like built-in ones.
+const dynamicMovies: Movie[] = [];
+
+/** Add (or refresh) database dramas at the front of the feed. */
+export function registerMovies(list: Movie[]): void {
+  for (const m of list) {
+    const i = dynamicMovies.findIndex((d) => d.id === m.id);
+    if (i >= 0) dynamicMovies[i] = m;
+    else dynamicMovies.unshift(m);
+  }
+}
+
+/** Everything playable right now — database dramas first, built-ins after. */
+export function allMovies(): Movie[] {
+  return [...dynamicMovies, ...movies];
 }

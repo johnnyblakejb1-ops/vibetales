@@ -85,7 +85,14 @@ function verifyPassword(password: string, stored: string): boolean {
 
 export function normalizeUsername(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const name = raw.trim().toLowerCase();
+  // Self-healing: "Johnny Blake" -> "johnny_blake", "D.Q. 237!" -> "d_q_237".
+  const name = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\-.]+/g, "_")
+    .replace(/[^a-z0-9_]/g, "")
+    .replace(/_{2,}/g, "_")
+    .replace(/^_+|_+$/g, "");
   return /^[a-z0-9_]{3,20}$/.test(name) ? name : null;
 }
 

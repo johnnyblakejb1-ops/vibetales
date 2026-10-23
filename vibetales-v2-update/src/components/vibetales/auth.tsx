@@ -21,6 +21,15 @@ import {
 import { Loader2, LogIn, LogOut, UserRoundPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+/** Tidies the name while typing: spaces become _, odd symbols fall away. */
+function tidyName(v: string): string {
+  return v
+    .toLowerCase()
+    .replace(/[\s\-.]+/g, "_")
+    .replace(/[^a-z0-9_]/g, "")
+    .replace(/_{2,}/g, "_");
+}
+
 export function AuthDialog() {
   const authOpen = useVibe((s) => s.authOpen);
   const setAuthOpen = useVibe((s) => s.setAuthOpen);
@@ -108,13 +117,13 @@ export function AuthDialog() {
               <Input
                 id="vt-username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => setUsername(tidyName(e.target.value))}
                 placeholder="drama_queen237"
                 autoComplete="username"
                 required
               />
             </div>
-            <p className="text-[11px] text-muted-foreground">3–20 letters, numbers or _ — no spaces.</p>
+            <p className="text-[11px] text-muted-foreground">We tidy it for you — spaces become _. 3–20 letters or numbers.</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="vt-password">Password</Label>

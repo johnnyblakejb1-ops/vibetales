@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { useVibe } from "@/lib/store";
 import { Loader2, PenLine, Send, PartyPopper, ShieldCheck, AtSign } from "lucide-react";
 
-const CATEGORIES = ["Drama", "Short story", "Jokes", "Thriller", "Romance", "Other"];
+const CATEGORIES = ["Drama", "Drama / Movie", "Short story", "Jokes", "Thriller", "Romance", "Other"];
+const DRAMA_CATEGORY = "Drama / Movie";
 
 export default function WritePage() {
   const profile = useVibe((s) => s.profile);
@@ -18,14 +19,22 @@ export default function WritePage() {
   const [whatsapp, setWhatsapp] = useState("");
   const [category, setCategory] = useState("Drama");
   const [body, setBody] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [dramaDesc, setDramaDesc] = useState("");
   const [website, setWebsite] = useState(""); // honeypot — humans never see or fill this
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
+  const isDrama = category === DRAMA_CATEGORY;
   const chars = body.length;
-  const canSend =
-    title.trim().length >= 3 && author.trim().length >= 2 && body.trim().length >= 100 && !sending;
+  const canSend = isDrama
+    ? title.trim().length >= 3 &&
+      author.trim().length >= 2 &&
+      /^https?:\/\/.+/i.test(videoUrl.trim()) &&
+      dramaDesc.trim().length >= 10 &&
+      !sending
+    : title.trim().length >= 3 && author.trim().length >= 2 && body.trim().length >= 100 && !sending;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,19 +42,30 @@ export default function WritePage() {
     setSending(true);
     setError("");
     try {
-      const res = await fetch("/api/submit", {
+      const res = await fetch(isDrama ? "/api/dramas" : "/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          author,
-          whatsapp,
-          category,
-          body,
-          website,
-          username: profile?.username ?? null,
-          token: profile?.token ?? null,
-        }),
+        body: JSON.stringify(
+          isDrama
+            ? {
+                title,
+                addedBy: author,
+                whatsapp,
+                description: dramaDesc,
+                videoUrl,
+                website,
+              }
+            : {
+                title,
+                author,
+                whatsapp,
+                category,
+                body,
+                website,
+                username: profile?.username ?? null,
+                token: profile?.token ?? null,
+              },
+        ),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -78,12 +98,20 @@ export default function WritePage() {
         {sent ? (
           <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-6 text-center">
             <PartyPopper className="mx-auto h-10 w-10 text-amber-500" />
-            <h2 className="mt-3 text-xl font-bold">Story sent!</h2>
+            <h2 className="mt-3 text-xl font-bold">{isDrama ? "Drama sent!" : "Story sent!"}</h2>
             <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                Thank you, <span className="font-semibold text-foreground">{author.trim()}</span>. Our
-                team reads every story and replies on WhatsApp.
-              </p>
+              {isDrama ? (
+                <p>
+                  Thank you, <span className="font-semibold text-foreground">{author.trim()}</span>. The
+                  owner will watch your drama and, if it fits, it plays on Drama Series with your name
+                  on it. We reach you on WhatsApp either way.
+                </p>
+              ) : (
+                <p>
+                  Thank you, <span className="font-semibold text-foreground">{author.trim()}</span>. Our
+                  team reads every story and replies on WhatsApp.
+                </p>
+              )}
               <p>
                 <span className="font-semibold text-foreground">If your story is a hit:</span> we sell
                 it as premium and split the money with you — we agree on everything on WhatsApp first.
@@ -99,6 +127,8 @@ export default function WritePage() {
                 setSent(false);
                 setTitle("");
                 setBody("");
+                setVideoUrl("");
+                setDramaDesc("");
               }}
               className="mt-5 bg-amber-500 font-semibold text-black hover:bg-amber-400"
             >
@@ -172,26 +202,57 @@ export default function WritePage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="body">Your story</Label>
-                  <span className={`text-[11px] ${chars >= 100 ? "text-muted-foreground" : "text-amber-500"}`}>
-                    {chars.toLocaleString()} characters
-                  </span>
+              {isDrama ? (
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="videoUrl">Video link</Label>
+                    <Input
+                      id="videoUrl"
+                      value={videoUrl}
+                      onChange={(e) => setVideoUrl(e.target.value)}
+                      placeholder="https://youtube.com/watch?v=… or a direct .mp4 link"
+                      inputMode="url"
+                      required
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Upload your video to YouTube (unlisted is fine) or any host that gives you a
+                      direct link, then paste it here. It must be your own video.
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="dramaDesc">What is it about?</Label>
+                    <Textarea
+                      id="dramaDesc"
+                      value={dramaDesc}
+                      onChange={(e) => setDramaDesc(e.target.value)}
+                      placeholder="Two or three teasing lines — the hook that makes people press play."
+                      rows={4}
+                      required
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="body">Your story</Label>
+                    <span className={`text-[11px] ${chars >= 100 ? "text-muted-foreground" : "text-amber-500"}`}>
+                      {chars.toLocaleString()} characters
+                    </span>
+                  </div>
+                  <Textarea
+                    id="body"
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder="Start writing… or paste your full story here. Take your space — drama, twists, cliffhangers, we love them all."
+                    rows={14}
+                    className="min-h-[240px] leading-relaxed"
+                    required
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    It must be your own story — never copied from a book, movie or another writer.
+                  </p>
                 </div>
-                <Textarea
-                  id="body"
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="Start writing… or paste your full story here. Take your space — drama, twists, cliffhangers, we love them all."
-                  rows={14}
-                  className="min-h-[240px] leading-relaxed"
-                  required
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  It must be your own story — never copied from a book, movie or another writer.
-                </p>
-              </div>
+              )}
 
               {/* Honeypot field — hidden from real people, catches bots */}
               <input
@@ -223,7 +284,7 @@ export default function WritePage() {
                 </>
               ) : (
                 <>
-                  <Send className="mr-2 h-4 w-4" /> Send my story
+                  <Send className="mr-2 h-4 w-4" /> {isDrama ? "Send my drama" : "Send my story"}
                 </>
               )}
             </Button>

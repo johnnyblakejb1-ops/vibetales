@@ -18,7 +18,7 @@ export async function POST(req: Request) {
 
     if (!username) {
       return NextResponse.json(
-        { ok: false, error: "Names use 3–20 letters, numbers or _ (no spaces)." },
+        { ok: false, error: "That name needs at least 3 letters or numbers. Try again?" },
         { status: 400 },
       );
     }

@@ -12,7 +12,7 @@
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { movies, getMovie } from "@/content/movies";
+import { getMovie, allMovies, registerMovies } from "@/content/movies";
 import type { Movie } from "@/content/movies";
 import { useVibe } from "@/lib/store";
 import {
@@ -33,6 +33,39 @@ import {
 import { cn } from "@/lib/utils";
 
 type FeedItem = { key: string; movieId: string; n: number; fresh?: boolean };
+
+/** Pull the video id out of any YouTube link style (watch, shorts, youtu.be, embed). */
+function youTubeId(url: string): string | null {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? m[1] : null;
+}
+
+const DRAMA_GRADIENTS = [
+  "from-amber-600 to-rose-700",
+  "from-indigo-700 to-purple-700",
+  "from-emerald-600 to-teal-700",
+  "from-rose-600 to-orange-700",
+  "from-sky-700 to-indigo-800",
+  "from-fuchsia-700 to-rose-700",
+];
+
+type DramaApiRow = {
+  id: number;
+  title: string;
+  description: string;
+  video_url: string;
+};
+
+/** Turn a database drama into a first-class feed series (1 episode). */
+function dramaToMovie(r: DramaApiRow): Movie {
+  return {
+    id: `drama-${r.id}`,
+    title: r.title,
+    tagline: r.description || "A VibeTales drama.",
+    gradient: DRAMA_GRADIENTS[r.id % DRAMA_GRADIENTS.length],
+    episodes: [{ n: 1, title: r.title, hook: r.description || "", videoUrl: r.video_url }],
+  };
+}
 
 const FAST_SKIP_MS = 5000;
 const LONG_DWELL_MS = 15000;
@@ -57,6 +90,7 @@ export function MovieFeed() {
   const [paused, setPaused] = useState(false);
   const [coach, setCoach] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [ytActive, setYtActive] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -84,7 +118,7 @@ export function MovieFeed() {
   const corePredict = useCallback(
     (prev: FeedItem, dwellMs: number, finishedWatch: boolean, recordSkips: boolean): FeedItem | "PICKER" => {
       const m = getMovie(prev.movieId);
-      if (!m) return getItem(movies[0].id, 1, true);
+      if (!m) return getItem(allMovies()[0].id, 1, true);
 
       const fast = dwellMs < FAST_SKIP_MS && !finishedWatch;
       const nextEp = m.episodes.find((e) => e.n === prev.n + 1);
@@ -115,8 +149,9 @@ export function MovieFeed() {
 
   function freshMovie(exceptId: string, announceNew: boolean): FeedItem {
     void announceNew;
-    const pool = movies.filter((m) => m.id !== exceptId);
-    const pick = pool[Math.floor(Math.random() * pool.length)] ?? movies[0];
+    const all = allMovies();
+    const pool = all.filter((m) => m.id !== exceptId);
+    const pick = pool[Math.floor(Math.random() * pool.length)] ?? all[0];
     return getItem(pick.id, pick.episodes[0].n, true);
   }
 
@@ -159,37 +194,52 @@ export function MovieFeed() {
     [],
   );
 
-  // ---- mount: build the first slides ------------------------------------
+  // ---- mount: fetch database dramas, then build the first slides ---------
   useEffect(() => {
+    let cancelled = false;
     try {
       setLikes(JSON.parse(localStorage.getItem(LIKES_KEY) ?? "[]"));
     } catch {
       setLikes([]);
     }
 
-    let start: FeedItem;
-    try {
-      const saved = JSON.parse(localStorage.getItem(POS_KEY) ?? "null") as
-        | { movieId: string; n: number }
-        | null;
-      const m = saved ? getMovie(saved.movieId) : undefined;
-      const ep = m?.episodes.find((e) => e.n === saved?.n);
-      start = m && ep ? getItem(m.id, ep.n) : getItem(movies[0].id, 1);
-    } catch {
-      start = getItem(movies[0].id, 1);
-    }
+    (async () => {
+      // Owner + writer dramas go first. Offline or empty -> built-ins only.
+      try {
+        const res = await fetch("/api/dramas", { cache: "no-store" });
+        const data = await res.json().catch(() => null);
+        const rows: DramaApiRow[] = data?.dramas ?? [];
+        if (!cancelled && rows.length > 0) registerMovies(rows.map(dramaToMovie));
+      } catch {
+        // no internet / not connected — the built-in series still play
+      }
+      if (cancelled) return;
 
-    const upcoming = corePredict(start, LONG_DWELL_MS, false, false);
-    const first: FeedItem[] = [start];
-    if (upcoming !== "PICKER") first.push(upcoming);
-    setItems(first);
-    setActiveKey(start.key);
-    enterTimeRef.current.set(start.key, Date.now());
+      let start: FeedItem;
+      try {
+        const saved = JSON.parse(localStorage.getItem(POS_KEY) ?? "null") as
+          | { movieId: string; n: number }
+          | null;
+        const m = saved ? getMovie(saved.movieId) : undefined;
+        const ep = m?.episodes.find((e) => e.n === saved?.n);
+        start = m && ep ? getItem(m.id, ep.n) : getItem(allMovies()[0].id, 1);
+      } catch {
+        start = getItem(allMovies()[0].id, 1);
+      }
 
-    // the swipe coach — hidden after the first scroll or 6 seconds
-    coachTimer.current = setTimeout(() => setCoach(false), 6000);
+      const upcoming = corePredict(start, LONG_DWELL_MS, false, false);
+      const first: FeedItem[] = [start];
+      if (upcoming !== "PICKER") first.push(upcoming);
+      setItems(first);
+      setActiveKey(start.key);
+      enterTimeRef.current.set(start.key, Date.now());
+
+      // the swipe coach — hidden after the first scroll or 6 seconds
+      coachTimer.current = setTimeout(() => setCoach(false), 6000);
+    })();
 
     return () => {
+      cancelled = true;
       if (coachTimer.current) clearTimeout(coachTimer.current);
       if (hintTimer.current) clearTimeout(hintTimer.current);
     };
@@ -242,6 +292,7 @@ export function MovieFeed() {
     enterTimeRef.current.set(key, Date.now());
     setActiveKey(key);
     setProgress(0);
+    setYtActive(null); // leaving a slide stops its YouTube player
 
     // always keep one slide ready below the current one
     const cur = itemsRef.current.find((i) => i.key === key);
@@ -435,21 +486,57 @@ export function MovieFeed() {
               key={item.key}
               className="relative h-full w-full snap-start snap-always overflow-hidden bg-black"
             >
-              {/* the episode video */}
-              <video
-                ref={(el) => {
-                  if (el) videoRefs.current.set(item.key, el);
-                  else videoRefs.current.delete(item.key);
-                }}
-                src={ep.videoUrl}
-                className="absolute inset-0 h-full w-full object-cover"
-                playsInline
-                muted={muted}
-                preload={isActive ? "auto" : "metadata"}
-                onTimeUpdate={(e) => onTimeUpdate(item.key, e)}
-                onEnded={() => onEnded(item)}
-                onClick={() => togglePlay(item.key)}
-              />
+              {/* the episode video — direct file or YouTube */}
+              {(() => {
+                const yt = youTubeId(ep.videoUrl);
+                if (yt && ytActive === item.key) {
+                  return (
+                    <iframe
+                      key={`yt-${item.key}`}
+                      src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+                      className="absolute inset-0 h-full w-full"
+                      allow="autoplay; encrypted-media; fullscreen"
+                      allowFullScreen
+                      title={ep.title}
+                    />
+                  );
+                }
+                if (yt) {
+                  return (
+                    <button
+                      onClick={() => setYtActive(item.key)}
+                      className="absolute inset-0 cursor-pointer"
+                      aria-label={`Play ${ep.title}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        alt=""
+                      />
+                      <span className="absolute inset-0 m-auto flex h-20 w-20 items-center justify-center rounded-full bg-black/55 backdrop-blur">
+                        <Play className="h-10 w-10 text-white" />
+                      </span>
+                    </button>
+                  );
+                }
+                return (
+                  <video
+                    ref={(el) => {
+                      if (el) videoRefs.current.set(item.key, el);
+                      else videoRefs.current.delete(item.key);
+                    }}
+                    src={ep.videoUrl}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    playsInline
+                    muted={muted}
+                    preload={isActive ? "auto" : "metadata"}
+                    onTimeUpdate={(e) => onTimeUpdate(item.key, e)}
+                    onEnded={() => onEnded(item)}
+                    onClick={() => togglePlay(item.key)}
+                  />
+                );
+              })()}
 
               {/* readable backdrop behind/around the video */}
               <div className={cn("absolute inset-0 -z-10 bg-gradient-to-br", m.gradient)} />
@@ -479,7 +566,10 @@ export function MovieFeed() {
                   </span>
                 )}
                 <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-white/65">
-                  {m.title} · Episode {ep.n} of {m.episodes.length}
+                  {m.title}
+                  {m.episodes.length > 1
+                    ? ` · Episode ${ep.n} of ${m.episodes.length}`
+                    : " · A VibeTales drama"}
                 </p>
                 <h1 className="mt-1 text-2xl font-bold leading-tight text-white sm:text-3xl">
                   {ep.title}
@@ -562,7 +652,10 @@ export function MovieFeed() {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => choose(movies[Math.floor(Math.random() * movies.length)].id)}
+                  onClick={() => {
+                    const all = allMovies();
+                    choose(all[Math.floor(Math.random() * all.length)].id);
+                  }}
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white transition-colors hover:bg-black/60"
                   aria-label="Surprise me"
                 >
@@ -581,25 +674,40 @@ export function MovieFeed() {
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {movies.map((m: Movie) => (
+              {allMovies().map((m: Movie) => {
+                const yt = youTubeId(m.episodes[0].videoUrl);
+                return (
                 <button
                   key={m.id}
                   onClick={() => choose(m.id)}
                   className="group overflow-hidden rounded-xl border border-white/10 bg-card text-left transition-colors hover:border-amber-500/50"
                 >
                   <div className={cn("relative flex h-28 items-center justify-center bg-gradient-to-br", m.gradient)}>
-                    <div className="absolute inset-0 bg-black/25" />
+                    {yt ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`}
+                          className="absolute inset-0 h-full w-full object-cover"
+                          alt=""
+                        />
+                        <div className="absolute inset-0 bg-black/35" />
+                      </>
+                    ) : (
+                      <div className="absolute inset-0 bg-black/25" />
+                    )}
                     <Flame className="relative h-8 w-8 text-white/85" />
                   </div>
                   <div className="p-4">
                     <p className="font-semibold text-white">{m.title}</p>
                     <p className="mt-0.5 line-clamp-2 text-xs text-white/60">{m.tagline}</p>
                     <p className="mt-2 flex items-center gap-2 text-[11px] text-white/50">
-                      <Clock className="h-3 w-3" /> {m.episodes.length} episodes
+                      <Clock className="h-3 w-3" /> {m.episodes.length > 1 ? `${m.episodes.length} episodes` : "VibeTales drama"}
                     </p>
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

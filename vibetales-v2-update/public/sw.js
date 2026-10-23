@@ -47,3 +47,41 @@ self.addEventListener("fetch", (event) => {
       .catch(() => caches.match(request).then((hit) => hit || caches.match("/"))),
   );
 });
+
+// ============================================================
+// Push notifications — the owner broadcasts from the Owner Room.
+// Payload shape: { title, body, url }
+// ============================================================
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: "VibeTales", body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "VibeTales";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "Something new just landed.",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: "vibetales-" + Date.now(),
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.includes(self.location.origin) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});

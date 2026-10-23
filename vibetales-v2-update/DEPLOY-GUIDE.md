@@ -127,3 +127,39 @@ Notes: the story table creates itself on first use — nothing to run.
 The free database plan is plenty for years of stories. If the database
 is ever not connected, the site still works normally and shows a polite
 "inbox not connected" message instead of breaking.
+
+---
+
+## V3 — Drama swipe, Premium shelf, Market prices (this update)
+
+**What's new:**
+- **/series — Drama Series swipe feed.** Full-screen, TikTok-style. Reading
+  to the end pulls the next episode of the same series; lingering keeps the
+  story going; skipping too fast brings a fresh story; skipping 2 in a row
+  twice opens "pick your series" mode. Love + Share on every slide, and the
+  bottom-nav **Drama** tab now opens this page.
+- **Sell as Premium.** In the Owner Room every waiting story now has a
+  **Sell as Premium** button. Premium stories appear on **/premium-stories**
+  (the Premium shelf). Readers see a teaser, pay 500 FCFA MoMo, send proof on
+  WhatsApp, get a code (from `unlockCodes` in `src/config/site.ts`), type it
+  once — that browser unlocks forever. The paid text is only ever delivered
+  by the server after a valid code, never hidden in the page.
+- **/markets — Market prices (Feeds).** Cocoa ≈ $5,660/t, Arabica coffee ≈
+  $6,724/t, palm oil ≈ $1,042/t, auto-converted to FCFA, with a local market
+  watch. To refresh numbers later, edit `src/config/markets.ts` on GitHub
+  (pencil icon) and change `updatedAt`.
+- **Ad slots removed.** Only the honest "Sponsored" smartlink remains.
+
+**Install (same as always):**
+1. Extract this zip. Open your repo on GitHub → **Add file → Upload files**.
+2. Drag ALL files and folders from the zip onto the page → **Commit changes**.
+3. Wait for the Vercel deploy to show *Ready* (~2 min).
+
+**Test tour:** `/series` swipe a few → home → `/markets` → Owner Room →
+press **Sell as Premium** on a story → open `/premium-stories` → tap it →
+unlock with a code from `src/config/site.ts` → read.
+
+**Notifications (question answered):** Yes — real web push is possible on
+Vercel (unlike InfinityFree). It needs a small future upgrade (push keys +
+a subscriptions table). Easiest today: create a free **WhatsApp Channel**
+and post every new story — readers who follow it get notified instantly.

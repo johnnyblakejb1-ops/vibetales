@@ -29,14 +29,6 @@ export const site = {
   // It is always shown honestly labelled as "Sponsored".
   sponsorUrl: "https://asiafilm.org/4/bbfa1263015f3f2ddd4074094b42d54e",
 
-  // ---- Ad slots ----
-  // AdSlot components render clearly-marked placeholders. When you create
-  // banner/native units in your Adsterra dashboard, paste the <script>/<ins>
-  // snippet into ADSTERRA_BANNER_CODE / ADSTERRA_INLINE_CODE below and the
-  // real ads will render automatically.
-  adsterraBannerCode: "", // e.g. `<script async="async" data-cfasync="false" src="//pl123456.profitableratecpm.com/..."></script>`
-  adsterraInlineCode: "",
-
   // ---- Unlock codes ----
   // After you confirm a MoMo payment on WhatsApp, send the reader a code
   // from this list. Typing any code below unlocks ALL premium series.

@@ -1,6 +1,7 @@
 // ============================================================
 // POST /api/admin/decide — Owner Room buttons.
-// publish  -> story goes live on the Community page
+// publish  -> story goes live on the Community page (free)
+// premium  -> story goes on sale on the Premium shelf (500 FCFA)
 // reject   -> hide the story (kept in database)
 // unpublish-> back to the pending list
 // delete   -> remove it forever
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 const ACTIONS: Record<string, string> = {
   publish: "approved",
+  premium: "premium",
   reject: "rejected",
   unpublish: "pending",
 };

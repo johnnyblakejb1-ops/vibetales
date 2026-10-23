@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { dbReady, ensureTable, listApproved } from "@/lib/submissions";
 import { PageShell } from "@/components/vibetales/page-chrome";
-import { PenLine, Users, ChevronRight } from "lucide-react";
+import { PenLine, Users, ChevronRight, Gem } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +97,24 @@ export default async function CommunityPage() {
             })}
           </div>
         )}
+
+        <Link
+          href="/premium-stories"
+          className="group flex items-center justify-between rounded-xl border border-purple-500/40 bg-purple-500/[0.08] p-5 transition-colors hover:bg-purple-500/[0.14]"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-purple-600 to-rose-600">
+              <Gem className="h-5 w-5 text-white" />
+            </span>
+            <div>
+              <p className="font-semibold">The Premium shelf</p>
+              <p className="text-xs text-muted-foreground">
+                Strong stories on sale at 500 FCFA — the writer gets a cut of every sale.
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="h-5 w-5 shrink-0 text-purple-400 transition-transform group-hover:translate-x-0.5" />
+        </Link>
 
         <Link
           href="/write"

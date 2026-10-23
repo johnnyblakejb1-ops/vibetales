@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://vibetales.vercel.app"),
   title: "VibeTales — Stories you can't stop reading",
   description:
-    "Binge-worthy drama series, cliffhanger episodes, fresh original jokes and free AI drama scripts. Read free, unlock premium with diamonds.",
-  keywords: ["VibeTales", "drama series", "stories", "jokes", "AI drama", "Cameroon", "binge reading"],
+    "Binge-worthy drama series, cliffhanger episodes, fresh original jokes and stories from new writers. Read free, unlock premium.",
+  keywords: ["VibeTales", "drama series", "stories", "jokes", "swipe stories", "Cameroon", "binge reading"],
   authors: [{ name: "VibeTales" }],
   applicationName: "VibeTales",
   manifest: "/manifest.json",

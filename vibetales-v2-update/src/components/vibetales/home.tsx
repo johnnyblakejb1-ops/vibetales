@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useVibe, isUnlocked } from "@/lib/store";
 import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
-import { AdSlot, SponsoredLink } from "./monetize";
+import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Flame, Sparkles, Laugh, ChevronRight, Lock, Users, PenLine } from "lucide-react";
+import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp } from "lucide-react";
 
 const icons = {
   flame: Flame,
@@ -100,9 +100,7 @@ export function HomeView() {
         </section>
       )}
 
-      <AdSlot variant="banner" />
-
-      {/* Drama series */}
+      {/* Drama Series — swipe feed */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -145,29 +143,36 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* AI drama scripts */}
+      {/* Drama Series — TikTok-style swipe feed */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" /> AI drama shorts
+            <Clapperboard className="h-3.5 w-3.5 text-amber-500" /> Drama Series
           </h2>
-          <span className="text-[11px] text-muted-foreground">free</span>
+          <span className="text-[11px] text-muted-foreground">swipe · swipe · swipe</span>
         </div>
-        <button
-          onClick={() => navigate({ name: "series", id: aiSeries[0].id })}
-          className="flex w-full items-center gap-4 rounded-xl border border-border/60 bg-card p-4 text-left transition-colors hover:border-amber-500/40"
+        <Link
+          href="/series"
+          className="group relative block overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/15 via-rose-500/10 to-purple-500/15 p-6 transition-colors hover:border-amber-500/60"
         >
-          <div className="w-20 shrink-0">
-            <SeriesCover gradient={aiSeries[0].gradient} icon="sparkles" />
-          </div>
-          <div>
-            <p className="font-semibold">{aiSeries[0].title}</p>
-            <p className="text-xs text-muted-foreground">{aiSeries[0].tagline}</p>
-            <p className="mt-1 text-[11px] text-amber-500/80">
-              Film them with AI video tools, post as your series
+          <div className="pointer-events-none absolute -right-4 -top-10 flex h-36 w-36 items-center justify-center rounded-full bg-gradient-to-br from-amber-500/25 to-rose-500/25 blur-2xl" />
+          <div className="relative">
+            <Badge className="bg-rose-500 text-white hover:bg-rose-500">
+              <Flame className="mr-1 h-3 w-3" /> New way to read
+            </Badge>
+            <p className="mt-3 text-xl font-bold leading-snug sm:text-2xl">
+              Swipe stories like TikTok
             </p>
+            <p className="mt-2 max-w-md text-sm text-muted-foreground">
+              Read till the end and the next episode comes to you. Skip too fast and a new story
+              begins. The feed learns what grips you.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-black transition-colors group-hover:bg-amber-400">
+              Start swiping
+              <ChevronUp className="h-4 w-4 animate-bounce" />
+            </span>
           </div>
-        </button>
+        </Link>
       </section>
 
       {/* Jokes preview */}
@@ -208,6 +213,38 @@ export function HomeView() {
           </p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-500">
             Open the shelf
+            <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+        <Link
+          href="/premium-stories"
+          className="group rounded-xl border border-border/60 bg-card p-5 transition-colors hover:border-amber-500/40"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-rose-600">
+            <Gem className="h-5 w-5 text-white" />
+          </span>
+          <p className="mt-3 font-semibold">Premium shelf</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            The strongest stories, on sale at 500 FCFA. Writers get a cut of every sale.
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-500">
+            See what&apos;s on sale
+            <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+        <Link
+          href="/markets"
+          className="group rounded-xl border border-border/60 bg-card p-5 transition-colors hover:border-amber-500/40"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600">
+            <TrendingUp className="h-5 w-5 text-white" />
+          </span>
+          <p className="mt-3 font-semibold">Market prices</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Cocoa, coffee, palm oil — today&apos;s world prices, converted to FCFA for you.
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-500">
+            Open the feeds
             <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
         </Link>

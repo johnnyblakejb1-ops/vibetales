@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { allJokes } from "@/content";
-import { AdSlot, SponsoredLink } from "./monetize";
+import { SponsoredLink } from "./monetize";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Share2, Laugh } from "lucide-react";
@@ -61,14 +61,9 @@ export function JokesView() {
         </p>
       </div>
 
-      <AdSlot variant="banner" />
-
       <div className="space-y-4">
-        {allJokes.map((j, i) => (
-          <div key={j.id}>
-            <JokeCard {...j} />
-            {(i + 1) % 4 === 0 && <AdSlot variant="inline" className="mt-4" />}
-          </div>
+        {allJokes.map((j) => (
+          <JokeCard key={j.id} {...j} />
         ))}
       </div>
 

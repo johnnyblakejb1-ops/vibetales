@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useVibe, isUnlocked } from "@/lib/store";
 import { getSeries } from "@/content";
-import { AdSlot, SponsoredLink } from "./monetize";
+import { SponsoredLink } from "./monetize";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, Lock, Share2, Gem, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -99,16 +99,13 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
           </div>
 
           {paragraphs.length > 3 && (
-            <>
-              <AdSlot variant="inline" className="my-6" />
-              <div className="space-y-4">
+            <div className="space-y-4">
                 {paragraphs.slice(3).map((p, i) => (
                   <p key={i} className="whitespace-pre-line font-serif text-[15.5px] leading-7 text-foreground/90">
                     {p}
                   </p>
                 ))}
               </div>
-            </>
           )}
 
           <div className="mt-8 rounded-xl border border-rose-500/25 bg-rose-500/[0.05] p-4">

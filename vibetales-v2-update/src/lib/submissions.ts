@@ -6,7 +6,7 @@
 // ============================================================
 import { createPool } from "@vercel/postgres";
 
-export type SubmissionStatus = "pending" | "approved" | "rejected";
+export type SubmissionStatus = "pending" | "approved" | "rejected" | "premium";
 
 export type Submission = {
   id: number;
@@ -84,6 +84,32 @@ export async function listApproved(): Promise<
      LIMIT 100`,
   );
   return result.rows as { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[];
+}
+
+/** Stories the owner put on sale — shown on the Premium shelf (paid unlocks). */
+export async function listPremium(): Promise<
+  { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[]
+> {
+  const result = await db().query(
+    `SELECT id, title, author, category, body, created_at
+     FROM submissions
+     WHERE status = 'premium'
+     ORDER BY created_at DESC
+     LIMIT 100`,
+  );
+  return result.rows as { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[];
+}
+
+/** One premium story by id — used by the unlock API to deliver the full text. */
+export async function getPremiumById(
+  id: number,
+): Promise<{ id: number; title: string; author: string; body: string } | null> {
+  const result = await db().query(
+    `SELECT id, title, author, body FROM submissions WHERE id = $1 AND status = 'premium' LIMIT 1`,
+    [id],
+  );
+  const row = result.rows[0] as { id: number; title: string; author: string; body: string } | undefined;
+  return row ?? null;
 }
 
 /** Checks the password typed on the Owner Room page against the

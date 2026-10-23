@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useVibe } from "@/lib/store";
 import { site } from "@/config/site";
-import { Flame, Gem, Home, Laugh, BookOpenText, PenLine } from "lucide-react";
+import { Flame, Gem, Home, Laugh, BookOpenText, PenLine, Clapperboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function AppHeader() {
@@ -110,7 +110,7 @@ export function BottomNav() {
 
   const items = [
     { name: "home" as const, label: "Home", icon: Home },
-    { name: "list" as const, label: "Drama", icon: BookOpenText },
+    { name: "series" as const, label: "Drama", icon: Clapperboard },
     { name: "jokes" as const, label: "Jokes", icon: Laugh },
     { name: "write" as const, label: "Write", icon: PenLine },
     { name: "unlock" as const, label: "Premium", icon: Gem },
@@ -126,14 +126,14 @@ export function BottomNav() {
         {items.map((it) => {
           const active =
             (it.name === "home" && (view.name === "home" || view.name === "reader")) ||
-            (it.name === "list" && (view.name === "list" || view.name === "series")) ||
+            (it.name === "series" && (view.name === "list" || view.name === "series")) ||
             view.name === it.name;
           const Icon = it.icon;
-          if (it.name === "write") {
+          if (it.name === "write" || it.name === "series") {
             return (
               <Link
                 key={it.name}
-                href="/write"
+                href={it.name === "write" ? "/write" : "/series"}
                 className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground outline-none focus-visible:bg-accent"
               >
                 <Icon className="h-5 w-5" />
@@ -144,11 +144,7 @@ export function BottomNav() {
           return (
             <button
               key={it.name}
-              onClick={() =>
-                it.name === "list"
-                  ? navigate({ name: "list", category: "DRAMA" })
-                  : navigate({ name: it.name })
-              }
+              onClick={() => navigate({ name: it.name })}
               className={cn(
                 "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium outline-none focus-visible:bg-accent",
                 active ? "text-amber-500" : "text-muted-foreground",
@@ -174,13 +170,26 @@ export function AppFooter() {
         <p className="mt-1 text-[11px] opacity-70">
           Original fiction. All series, characters and jokes are written for {site.name}.
         </p>
-        <div className="mt-2 flex items-center gap-3">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Link href="/community" className="underline-offset-2 hover:text-foreground hover:underline">
             Community stories
           </Link>
           <span className="opacity-40">·</span>
+          <Link href="/premium-stories" className="underline-offset-2 hover:text-foreground hover:underline">
+            Premium shelf
+          </Link>
+          <span className="opacity-40">·</span>
+          <Link href="/series" className="underline-offset-2 hover:text-foreground hover:underline">
+            Drama swipe
+          </Link>
+        </div>
+        <div className="flex items-center gap-3">
           <Link href="/write" className="underline-offset-2 hover:text-foreground hover:underline">
             Write for us
+          </Link>
+          <span className="opacity-40">·</span>
+          <Link href="/markets" className="underline-offset-2 hover:text-foreground hover:underline">
+            Market prices
           </Link>
         </div>
       </div>

@@ -2,10 +2,10 @@ import type { Series } from "./types";
 
 export const aiDramaShorts: Series = {
   id: "ai-drama-shorts",
-  title: "AI Drama Shorts",
-  tagline: "One-minute scripts you can film with AI video tools and post as series.",
+  title: "Drama Series — Shorts",
+  tagline: "Fast, gripping mini-episodes. Swipe one up and another begins.",
   category: "AI",
-  tags: ["Scripts", "AI Video", "TikTok"],
+  tags: ["Shorts", "Quick reads", "Swipes"],
   gradient: "from-fuchsia-500/20 via-purple-500/15 to-amber-500/10",
   icon: "sparkles",
   episodes: [

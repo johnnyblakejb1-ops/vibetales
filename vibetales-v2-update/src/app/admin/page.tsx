@@ -5,7 +5,7 @@ import { PageShell } from "@/components/vibetales/page-chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Lock, RefreshCw, Check, X, Trash2, EyeOff, Undo2, KeyRound, MessageCircle } from "lucide-react";
+import { Loader2, Lock, RefreshCw, Check, X, Trash2, EyeOff, Undo2, KeyRound, MessageCircle, Gem } from "lucide-react";
 
 type Submission = {
   id: number;
@@ -14,7 +14,7 @@ type Submission = {
   whatsapp: string | null;
   category: string | null;
   body: string;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected" | "premium";
   createdAt: string;
 };
 
@@ -23,6 +23,7 @@ const STORAGE_KEY = "vt_owner_password";
 const STATUS_STYLES: Record<Submission["status"], { label: string; className: string }> = {
   pending: { label: "Waiting for you", className: "border-amber-500/50 bg-amber-500/10 text-amber-500" },
   approved: { label: "LIVE on Community", className: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500" },
+  premium: { label: "On sale — Premium 500 FCFA", className: "border-purple-500/50 bg-purple-500/10 text-purple-400" },
   rejected: { label: "Hidden", className: "border-border bg-muted text-muted-foreground" },
 };
 
@@ -77,7 +78,7 @@ export default function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function decide(id: number, action: "publish" | "reject" | "unpublish" | "delete") {
+  async function decide(id: number, action: "publish" | "premium" | "reject" | "unpublish" | "delete") {
     if (action === "delete" && !window.confirm("Delete this story forever? This cannot be undone.")) {
       return;
     }
@@ -98,7 +99,17 @@ export default function AdminPage() {
           ? prev.filter((it) => it.id !== id)
           : prev.map((it) =>
               it.id === id
-                ? { ...it, status: action === "publish" ? "approved" : action === "reject" ? "rejected" : "pending" }
+                ? {
+                    ...it,
+                    status:
+                      action === "publish"
+                        ? "approved"
+                        : action === "premium"
+                          ? "premium"
+                          : action === "reject"
+                            ? "rejected"
+                            : "pending",
+                  }
                 : it,
             ),
       );
@@ -225,7 +236,7 @@ function StoryList({
   title: string;
   items: Submission[];
   busyId: number | null;
-  onDecide: (id: number, action: "publish" | "reject" | "unpublish" | "delete") => void;
+  onDecide: (id: number, action: "publish" | "premium" | "reject" | "unpublish" | "delete") => void;
 }) {
   if (items.length === 0) return null;
   return (
@@ -274,6 +285,14 @@ function StoryList({
                     </Button>
                     <Button
                       size="sm"
+                      disabled={busy}
+                      onClick={() => onDecide(it.id, "premium")}
+                      className="bg-gradient-to-r from-purple-600 to-rose-600 font-semibold text-white hover:from-purple-500 hover:to-rose-500"
+                    >
+                      <Gem className="mr-1 h-3.5 w-3.5" /> Sell as Premium
+                    </Button>
+                    <Button
+                      size="sm"
                       variant="outline"
                       disabled={busy}
                       onClick={() => onDecide(it.id, "reject")}
@@ -284,9 +303,30 @@ function StoryList({
                   </>
                 )}
                 {it.status === "approved" && (
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "unpublish")}>
-                    <Undo2 className="mr-1 h-3.5 w-3.5" /> Take off Community
-                  </Button>
+                  <>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "unpublish")}>
+                      <Undo2 className="mr-1 h-3.5 w-3.5" /> Take off Community
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => onDecide(it.id, "premium")}
+                      className="border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
+                    >
+                      <Gem className="mr-1 h-3.5 w-3.5" /> Move to Premium shelf
+                    </Button>
+                  </>
+                )}
+                {it.status === "premium" && (
+                  <>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "unpublish")}>
+                      <Undo2 className="mr-1 h-3.5 w-3.5" /> Take off sale
+                    </Button>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => onDecide(it.id, "publish")}>
+                      <Check className="mr-1 h-3.5 w-3.5" /> Make it free on Community
+                    </Button>
+                  </>
                 )}
                 {it.status === "rejected" && (
                   <>

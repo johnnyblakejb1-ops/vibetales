@@ -1,61 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink } from "lucide-react";
 import { site } from "@/config/site";
 
 /**
- * Adsterra ad slot.
- * Renders a clearly-labelled placeholder until you paste your real
- * Adsterra unit code into src/config/site.ts — then it injects the
- * script automatically.
- */
-export function AdSlot({
-  variant = "banner",
-  className = "",
-}: {
-  variant?: "banner" | "inline";
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const snippet =
-    variant === "banner" ? site.adsterraBannerCode : site.adsterraInlineCode;
-
-  useEffect(() => {
-    if (!snippet || !ref.current) return;
-    const el = ref.current;
-    // Remove script tags from snippet, inject rest as markup.
-    el.innerHTML = snippet.replace(/<script[\s\S]*?<\/script>/gi, "");
-    const match = snippet.match(/<script[^>]*src=["']([^"']+)["'][^>]*>/i);
-    if (match) {
-      const s = document.createElement("script");
-      s.async = true;
-      s.dataset.cfasync = "false";
-      s.src = match[1];
-      el.appendChild(s);
-    }
-  }, [snippet]);
-
-  if (snippet) return <div ref={ref} className={className} />;
-
-  return (
-    <div
-      className={`rounded-xl border border-dashed border-amber-500/30 bg-amber-500/[0.04] px-4 py-3 text-center ${className}`}
-      aria-hidden="true"
-    >
-      <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-amber-500/70">
-        Advertisement
-      </p>
-      <p className="mt-0.5 text-[11px] text-muted-foreground">
-        Adsterra slot — paste your unit code in src/config/site.ts
-      </p>
-    </div>
-  );
-}
-
-/**
  * Adsterra Direct Link (Smartlink) — always honestly labelled "Sponsored".
+ * Kept on purpose: one gentle, optional tap — no banner ads anywhere.
  */
 export function SponsoredLink({
   label = "Sponsored picks for you",

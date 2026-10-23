@@ -3,7 +3,7 @@
 import { useVibe, isUnlocked } from "@/lib/store";
 import { dramaSeries, aiSeries, getSeries, totalMinutes } from "@/content";
 import { SeriesCover } from "./home";
-import { AdSlot, SponsoredLink } from "./monetize";
+import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Lock, ArrowLeft, CheckCircle2 } from "lucide-react";
@@ -17,12 +17,12 @@ export function ListView({ category }: { category: "DRAMA" | "AI" }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">
-          {category === "DRAMA" ? "Drama series" : "AI drama scripts"}
+          {category === "DRAMA" ? "Drama series" : "Drama series — short and fast"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {category === "DRAMA"
             ? "Episode-by-episode. Every chapter ends on a cliffhanger."
-            : "Free one-minute scripts — film them with AI video tools."}
+            : "Fast, gripping mini-episodes — or swipe them TikTok-style."}
         </p>
       </div>
 
@@ -58,7 +58,6 @@ export function ListView({ category }: { category: "DRAMA" | "AI" }) {
         ))}
       </div>
 
-      <AdSlot variant="banner" />
       <SponsoredLink />
     </div>
   );
@@ -150,7 +149,6 @@ export function SeriesView({ id }: { id: string }) {
         })}
       </section>
 
-      <AdSlot variant="banner" />
       <SponsoredLink />
     </div>
   );

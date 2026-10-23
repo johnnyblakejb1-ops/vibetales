@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useVibe } from "@/lib/store";
 import { site } from "@/config/site";
-import { Flame, Gem, Home, Laugh, BookOpenText, PenLine, Clapperboard } from "lucide-react";
+import { Flame, Gem, Home, Laugh, BookOpenText, PenLine, Clapperboard, Tv } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AuthButton } from "./auth";
 
 export function AppHeader() {
   const view = useVibe((s) => s.view);
@@ -41,6 +42,13 @@ export function AppHeader() {
             label="Jokes"
           />
           <Link
+            href="/series"
+            className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Clapperboard className="h-4 w-4" />
+            Series
+          </Link>
+          <Link
             href="/community"
             className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -55,6 +63,7 @@ export function AppHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <AuthButton />
           <Link
             href="/write"
             className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 text-sm font-semibold text-amber-500 transition-colors hover:bg-amber-500/20"
@@ -110,7 +119,7 @@ export function BottomNav() {
 
   const items = [
     { name: "home" as const, label: "Home", icon: Home },
-    { name: "series" as const, label: "Drama", icon: Clapperboard },
+    { name: "series" as const, label: "Series", icon: Tv },
     { name: "jokes" as const, label: "Jokes", icon: Laugh },
     { name: "write" as const, label: "Write", icon: PenLine },
     { name: "unlock" as const, label: "Premium", icon: Gem },
@@ -180,7 +189,7 @@ export function AppFooter() {
           </Link>
           <span className="opacity-40">·</span>
           <Link href="/series" className="underline-offset-2 hover:text-foreground hover:underline">
-            Drama swipe
+            Drama Series
           </Link>
         </div>
         <div className="flex items-center gap-3">

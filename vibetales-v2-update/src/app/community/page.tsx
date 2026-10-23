@@ -1,13 +1,13 @@
 // ============================================================
 // /community — stories from VibeTales readers.
 // Only stories the owner approved in the Owner Room appear here.
-// The page reads straight from the database on every visit,
-// so new approved stories appear instantly.
+// Readers can react, comment, reply and follow the writers.
 // ============================================================
 import Link from "next/link";
 import type { Metadata } from "next";
 import { dbReady, ensureTable, listApproved } from "@/lib/submissions";
 import { PageShell } from "@/components/vibetales/page-chrome";
+import { CommunityCards } from "@/components/vibetales/community-cards";
 import { PenLine, Users, ChevronRight, Gem } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,7 @@ type Story = {
   id: number;
   title: string;
   author: string;
+  author_username: string | null;
   category: string | null;
   body: string;
   createdAt: string | Date;
@@ -41,6 +42,16 @@ async function getApprovedStories(): Promise<{ stories: Story[]; error: boolean 
 export default async function CommunityPage() {
   const { stories, error } = await getApprovedStories();
 
+  const cards = stories.map((s) => ({
+    id: s.id,
+    title: s.title,
+    author: s.author,
+    authorUsername: s.author_username ?? null,
+    category: s.category,
+    body: s.body,
+    createdAt: typeof s.createdAt === "string" ? s.createdAt : s.createdAt.toISOString(),
+  }));
+
   return (
     <PageShell backLabel="Back to stories">
       <div className="space-y-6">
@@ -51,7 +62,7 @@ export default async function CommunityPage() {
           <div>
             <h1 className="text-2xl font-bold">Community stories</h1>
             <p className="text-sm text-muted-foreground">
-              Written by readers, picked by the VibeTales team.
+              Written by readers, picked by the VibeTales team. Like, comment, follow.
             </p>
           </div>
         </div>
@@ -60,42 +71,8 @@ export default async function CommunityPage() {
           <div className="rounded-xl border border-border/60 bg-card p-6 text-center text-sm text-muted-foreground">
             <p>Community stories are warming up. Please check back in a little while.</p>
           </div>
-        ) : stories.length === 0 ? (
-          <div className="rounded-xl border border-border/60 bg-card p-8 text-center">
-            <p className="font-semibold">The shelf is almost empty</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Be the first to see your name here. Send us your drama, thriller or short story — if
-              it grips readers, we publish it.
-            </p>
-          </div>
         ) : (
-          <div className="space-y-4">
-            {stories.map((s) => {
-              const date = new Date(s.createdAt);
-              const dateStr = isNaN(date.getTime())
-                ? ""
-                : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-              return (
-                <article key={s.id} className="rounded-xl border border-border/60 bg-card p-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-lg font-bold">{s.title}</h2>
-                    {s.category ? (
-                      <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-500">
-                        {s.category}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    by <span className="font-medium text-foreground/80">{s.author}</span>
-                    {dateStr ? ` · ${dateStr}` : ""}
-                  </p>
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                    {s.body}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
+          <CommunityCards stories={cards} />
         )}
 
         <Link

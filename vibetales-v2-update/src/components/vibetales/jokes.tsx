@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { allJokes } from "@/content";
 import { SponsoredLink } from "./monetize";
+import { ReactionButtons, CommentsPanel } from "./social";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Share2, Laugh } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-function JokeCard({ setup, punchline, tag }: { setup: string; punchline: string; tag: string }) {
+function JokeCard({ id, setup, punchline, tag }: { id: string; setup: string; punchline: string; tag: string }) {
   const [open, setOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const { toast } = useToast();
 
   async function share() {
@@ -45,6 +47,19 @@ function JokeCard({ setup, punchline, tag }: { setup: string; punchline: string;
           <Share2 className="h-4 w-4" />
         </Button>
       </div>
+
+      <div className="mt-3 border-t border-border/60 pt-3">
+        <ReactionButtons
+          target={`joke:${id}`}
+          size="sm"
+          onToggleComments={() => setCommentsOpen((o) => !o)}
+        />
+      </div>
+      {commentsOpen && (
+        <div className="mt-2">
+          <CommentsPanel target={`joke:${id}`} />
+        </div>
+      )}
     </div>
   );
 }
@@ -57,7 +72,7 @@ export function JokesView() {
           <Laugh className="h-6 w-6 text-amber-500" /> Jokes
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Original, home-grown humour. Tap to reveal, share to the group.
+          Original, home-grown humour. Tap to reveal, laugh, react, argue in the comments.
         </p>
       </div>
 

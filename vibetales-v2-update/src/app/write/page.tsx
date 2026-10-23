@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Loader2, PenLine, Send, PartyPopper, ShieldCheck } from "lucide-react";
+import { useVibe } from "@/lib/store";
+import { Loader2, PenLine, Send, PartyPopper, ShieldCheck, AtSign } from "lucide-react";
 
 const CATEGORIES = ["Drama", "Short story", "Jokes", "Thriller", "Romance", "Other"];
 
 export default function WritePage() {
+  const profile = useVibe((s) => s.profile);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -34,7 +36,16 @@ export default function WritePage() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, author, whatsapp, category, body, website }),
+        body: JSON.stringify({
+          title,
+          author,
+          whatsapp,
+          category,
+          body,
+          website,
+          username: profile?.username ?? null,
+          token: profile?.token ?? null,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -119,6 +130,12 @@ export default function WritePage() {
                     maxLength={60}
                     required
                   />
+                  {profile && (
+                    <p className="flex items-center gap-1 text-[11px] text-amber-500">
+                      <AtSign className="h-3 w-3" /> Posting with your account @{profile.username} — readers
+                      will be able to follow you.
+                    </p>
+                  )}
                 </div>
               </div>
 

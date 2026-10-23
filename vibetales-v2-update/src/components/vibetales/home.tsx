@@ -6,7 +6,7 @@ import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
 import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp } from "lucide-react";
+import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp, BookOpenText, Play } from "lucide-react";
 
 const icons = {
   flame: Flame,
@@ -36,6 +36,27 @@ export function SeriesCover({
   );
 }
 
+/** One icon chip in the top quick-jump row. */
+function QuickIcon({
+  onClick,
+  icon,
+  label,
+}: {
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex flex-col items-center gap-1.5 rounded-xl border border-border/60 bg-card py-3 transition-colors hover:border-amber-500/40"
+    >
+      {icon}
+      <span className="text-[11px] font-semibold">{label}</span>
+    </button>
+  );
+}
+
 export function HomeView() {
   const navigate = useVibe((s) => s.navigate);
   const progress = useVibe((s) => s.progress);
@@ -51,6 +72,26 @@ export function HomeView() {
 
   return (
     <div className="space-y-8">
+      {/* Quick jump icons — the top screen row */}
+      <nav aria-label="Quick jump" className="grid grid-cols-4 gap-2">
+        <QuickIcon onClick={() => navigate({ name: "list", category: "DRAMA" })} icon={<BookOpenText className="h-5 w-5" />} label="Stories" />
+        <Link
+          href="/series"
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/[0.08] py-3 transition-colors hover:bg-amber-500/[0.16]"
+        >
+          <Clapperboard className="h-5 w-5 text-amber-500" />
+          <span className="text-[11px] font-semibold text-amber-500">Drama Series</span>
+        </Link>
+        <QuickIcon onClick={() => navigate({ name: "jokes" })} icon={<Laugh className="h-5 w-5" />} label="Jokes" />
+        <Link
+          href="/community"
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-border/60 bg-card py-3 transition-colors hover:border-amber-500/40"
+        >
+          <Users className="h-5 w-5" />
+          <span className="text-[11px] font-semibold">Community</span>
+        </Link>
+      </nav>
+
       {/* Hero */}
       <section className="overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-amber-500/15 via-background to-rose-500/10 p-6">
         <Badge className="bg-amber-500 text-black hover:bg-amber-500">
@@ -100,11 +141,11 @@ export function HomeView() {
         </section>
       )}
 
-      {/* Drama Series — swipe feed */}
+      {/* Drama stories (reading) */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Drama series
+            Drama stories
           </h2>
           <button
             onClick={() => navigate({ name: "list", category: "DRAMA" })}
@@ -143,13 +184,13 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* Drama Series — TikTok-style swipe feed */}
+      {/* Drama Series — the movie feed */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             <Clapperboard className="h-3.5 w-3.5 text-amber-500" /> Drama Series
           </h2>
-          <span className="text-[11px] text-muted-foreground">swipe · swipe · swipe</span>
+          <span className="text-[11px] text-muted-foreground">watch · swipe · repeat</span>
         </div>
         <Link
           href="/series"
@@ -158,17 +199,18 @@ export function HomeView() {
           <div className="pointer-events-none absolute -right-4 -top-10 flex h-36 w-36 items-center justify-center rounded-full bg-gradient-to-br from-amber-500/25 to-rose-500/25 blur-2xl" />
           <div className="relative">
             <Badge className="bg-rose-500 text-white hover:bg-rose-500">
-              <Flame className="mr-1 h-3 w-3" /> New way to read
+              <Flame className="mr-1 h-3 w-3" /> Now streaming
             </Badge>
             <p className="mt-3 text-xl font-bold leading-snug sm:text-2xl">
-              Swipe stories like TikTok
+              Movies you can&apos;t stop watching
             </p>
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
-              Read till the end and the next episode comes to you. Skip too fast and a new story
-              begins. The feed learns what grips you.
+              Binge drama series one swipe at a time. Finish an episode and the next one plays
+              itself. The feed learns what grips you and keeps it coming.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-black transition-colors group-hover:bg-amber-400">
-              Start swiping
+              <Play className="h-4 w-4" />
+              Start watching
               <ChevronUp className="h-4 w-4 animate-bounce" />
             </span>
           </div>

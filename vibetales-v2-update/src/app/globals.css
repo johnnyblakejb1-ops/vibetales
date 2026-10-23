@@ -141,3 +141,25 @@
 ::-webkit-scrollbar-thumb:hover {
   background: oklch(0.45 0 0);
 }
+
+/* VibeTales movie feed — swipe coach hand */
+@keyframes vt-coach-up {
+  0% {
+    transform: translateY(46px) scale(0.92);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-64px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-92px) scale(0.95);
+    opacity: 0;
+  }
+}
+.vt-coach-hand {
+  animation: vt-coach-up 1.7s ease-in-out infinite;
+}

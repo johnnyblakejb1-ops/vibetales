@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { PwaRegister } from "@/components/vibetales/pwa";
+import { PushNotifications } from "@/components/vibetales/push-invite";
+import { AuthDialog } from "@/components/vibetales/auth";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -75,6 +77,8 @@ export default function RootLayout({
         {children}
         <Toaster />
         <PwaRegister />
+        <PushNotifications />
+        <AuthDialog />
       </body>
     </html>
   );

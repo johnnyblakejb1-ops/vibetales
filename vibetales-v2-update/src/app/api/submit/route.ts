@@ -6,6 +6,7 @@
 // ============================================================
 import { NextResponse } from "next/server";
 import { db, dbReady, ensureTable } from "@/lib/submissions";
+import { authProfile, ensureSocial } from "@/lib/social";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,9 +59,23 @@ export async function POST(req: Request) {
     }
 
     await ensureTable();
+
+    // Optional account attach — lets readers follow this writer later.
+    let authorUsername: string | null = null;
+    if (data?.username || data?.token) {
+      try {
+        await ensureSocial();
+        const profile = await authProfile(data.username, data.token);
+        if (profile) authorUsername = profile.username;
+      } catch {
+        // Social tables not ready — submit anyway without the account link.
+      }
+    }
+
     await db().query(
-      `INSERT INTO submissions (title, author, whatsapp, category, body) VALUES ($1, $2, $3, $4, $5)`,
-      [title, author, whatsapp, category, body],
+      `INSERT INTO submissions (title, author, whatsapp, category, body, author_username)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [title, author, whatsapp, category, body, authorUsername],
     );
 
     return NextResponse.json({ ok: true });

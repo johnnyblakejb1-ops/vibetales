@@ -5,12 +5,13 @@ import { PageShell } from "@/components/vibetales/page-chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Lock, RefreshCw, Check, X, Trash2, EyeOff, Undo2, KeyRound, MessageCircle, Gem } from "lucide-react";
+import { Loader2, Lock, RefreshCw, Check, X, Trash2, EyeOff, Undo2, KeyRound, MessageCircle, Gem, BellRing } from "lucide-react";
 
 type Submission = {
   id: number;
   title: string;
   author: string;
+  authorUsername: string | null;
   whatsapp: string | null;
   category: string | null;
   body: string;
@@ -56,7 +57,12 @@ export default function AdminPage() {
           setError(data.error || "Could not load the inbox.");
           return;
         }
-        setItems(data.submissions || []);
+        setItems(
+          (data.submissions || []).map((s: Record<string, unknown>) => ({
+            ...s,
+            authorUsername: (s.author_username as string | null) ?? null,
+          })),
+        );
         setLoggedIn(true);
         localStorage.setItem(STORAGE_KEY, pw);
       } catch {
@@ -176,6 +182,8 @@ export default function AdminPage() {
           </form>
         ) : (
           <>
+            <BroadcastCard password={password} />
+
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
                 <span className="font-semibold text-foreground">{pending.length}</span> waiting ·{" "}
@@ -259,6 +267,7 @@ function StoryList({
                   <h3 className="font-bold">{it.title}</h3>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     by <span className="font-medium text-foreground/80">{it.author}</span>
+                    {it.authorUsername ? <span className="text-amber-500/90"> @{it.authorUsername}</span> : null}
                     {it.category ? ` · ${it.category}` : ""}
                     {dateStr ? ` · ${dateStr}` : ""}
                   </p>
@@ -364,6 +373,105 @@ function StoryList({
           );
         })}
       </div>
+    </section>
+  );
+}
+
+// ============================================================
+// Broadcast — send a push notification to every subscribed device
+// (readers who tapped "Turn on alerts"). Uses the two VAPID keys
+// saved in Vercel environment variables.
+// ============================================================
+function BroadcastCard({ password }: { password: string }) {
+  const [title, setTitle] = useState("VibeTales");
+  const [message, setMessage] = useState("");
+  const [url, setUrl] = useState("/");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+
+  async function send() {
+    if (busy || !message.trim()) return;
+    setBusy(true);
+    setResult("");
+    try {
+      const res = await fetch("/api/admin/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password, title, body: message, url }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setResult(
+          data.sent > 0
+            ? `Sent to ${data.sent} device${data.sent === 1 ? "" : "s"}${data.dead ? ` · ${data.dead} removed` : ""}.`
+            : data.note || "No subscribed devices yet — readers need to tap \"Turn on alerts\" first.",
+        );
+        setMessage("");
+      } else {
+        setResult(data.error || "Broadcast failed.");
+      }
+    } catch {
+      setResult("No internet connection. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] p-5">
+      <div className="flex items-center gap-2">
+        <BellRing className="h-4.5 w-4.5 text-emerald-500" />
+        <h2 className="font-bold">Notify your readers</h2>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Pings everyone who tapped &quot;Turn on alerts&quot;. Great for &quot;New episode is
+        live!&quot; moments.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="nt-title">Title</Label>
+          <Input
+            id="nt-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="VibeTales"
+            maxLength={60}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="nt-url">Open which page?</Label>
+          <select
+            id="nt-url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="/" className="bg-card">Home</option>
+            <option value="/series" className="bg-card">Drama Series (movies)</option>
+            <option value="/community" className="bg-card">Community stories</option>
+            <option value="/premium-stories" className="bg-card">Premium shelf</option>
+            <option value="/write" className="bg-card">Write page</option>
+          </select>
+        </div>
+      </div>
+      <div className="mt-3 space-y-1.5">
+        <Label htmlFor="nt-body">Message</Label>
+        <Input
+          id="nt-body"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="New episode of Buea Nights is live — go watch!"
+          maxLength={220}
+        />
+      </div>
+      {result && <p className="mt-2 text-xs text-muted-foreground">{result}</p>}
+      <Button
+        onClick={send}
+        disabled={busy || !message.trim()}
+        className="mt-3 w-full bg-emerald-600 font-semibold text-white hover:bg-emerald-500"
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send notification"}
+      </Button>
     </section>
   );
 }

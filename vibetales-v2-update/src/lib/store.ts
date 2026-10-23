@@ -11,15 +11,21 @@ export type View =
   | { name: "jokes" }
   | { name: "unlock" };
 
+type Profile = { username: string; token: string };
+
 type VibeState = {
   history: View[];
   view: View;
   unlocked: string[]; // series ids unlocked via diamonds
   progress: Record<string, number>; // seriesId -> last episode read
+  profile: Profile | null; // signed-in reader (@name + token)
+  authOpen: boolean; // the Join / Login dialog
   navigate: (v: View) => void;
   back: () => void;
   unlockSeries: (id: string | null) => void; // null = unlock all
   setProgress: (seriesId: string, ep: number) => void;
+  setProfile: (p: Profile | null) => void;
+  setAuthOpen: (open: boolean) => void;
 };
 
 export const useVibe = create<VibeState>()(
@@ -29,6 +35,8 @@ export const useVibe = create<VibeState>()(
       view: { name: "home" },
       unlocked: [],
       progress: {},
+      profile: null,
+      authOpen: false,
       navigate: (v) =>
         set((s) => ({ view: v, history: [...s.history, s.view].slice(-40) })),
       back: () => {
@@ -50,11 +58,17 @@ export const useVibe = create<VibeState>()(
         })),
       setProgress: (seriesId, ep) =>
         set((s) => ({ progress: { ...s.progress, [seriesId]: ep } })),
+      setProfile: (p) => set({ profile: p }),
+      setAuthOpen: (open) => set({ authOpen: open }),
     }),
     {
       name: "vibetales-v1",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ unlocked: s.unlocked, progress: s.progress }),
+      partialize: (s) => ({
+        unlocked: s.unlocked,
+        progress: s.progress,
+        profile: s.profile,
+      }),
     },
   ),
 );

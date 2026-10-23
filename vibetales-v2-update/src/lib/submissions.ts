@@ -12,6 +12,7 @@ export type Submission = {
   id: number;
   title: string;
   author: string;
+  author_username: string | null;
   whatsapp: string | null;
   category: string | null;
   body: string;
@@ -67,37 +68,40 @@ export async function ensureTable() {
       category TEXT,
       body TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      author_username TEXT
     )
   `);
+  // Accounts arrived after the first table — add the column safely.
+  await db().query(`ALTER TABLE submissions ADD COLUMN IF NOT EXISTS author_username TEXT`);
 }
 
 /** Stories the owner approved — shown on the Community page. */
 export async function listApproved(): Promise<
-  { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[]
+  { id: number; title: string; author: string; author_username: string | null; category: string | null; body: string; created_at: string }[]
 > {
   const result = await db().query(
-    `SELECT id, title, author, category, body, created_at
+    `SELECT id, title, author, author_username, category, body, created_at
      FROM submissions
      WHERE status = 'approved'
      ORDER BY created_at DESC
      LIMIT 100`,
   );
-  return result.rows as { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[];
+  return result.rows as { id: number; title: string; author: string; author_username: string | null; category: string | null; body: string; created_at: string }[];
 }
 
 /** Stories the owner put on sale — shown on the Premium shelf (paid unlocks). */
 export async function listPremium(): Promise<
-  { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[]
+  { id: number; title: string; author: string; author_username: string | null; category: string | null; body: string; created_at: string }[]
 > {
   const result = await db().query(
-    `SELECT id, title, author, category, body, created_at
+    `SELECT id, title, author, author_username, category, body, created_at
      FROM submissions
      WHERE status = 'premium'
      ORDER BY created_at DESC
      LIMIT 100`,
   );
-  return result.rows as { id: number; title: string; author: string; category: string | null; body: string; created_at: string }[];
+  return result.rows as { id: number; title: string; author: string; author_username: string | null; category: string | null; body: string; created_at: string }[];
 }
 
 /** One premium story by id — used by the unlock API to deliver the full text. */

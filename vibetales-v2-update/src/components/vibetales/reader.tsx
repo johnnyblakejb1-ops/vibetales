@@ -5,6 +5,7 @@ import { useVibe } from "@/lib/store";
 import { useMergedEpisodes, useSeriesUnlocked, useEpisodeSync } from "@/lib/episodes";
 import { getSeries } from "@/content";
 import { SponsoredLink } from "./monetize";
+import { ReactionButtons, CommentsPanel } from "./social";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,6 +20,8 @@ import {
   CheckCircle2,
   UserPlus,
   Gem,
+  Download,
+  BookMarked,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { site } from "@/config/site";
@@ -30,6 +33,8 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
   const profile = useVibe((s) => s.profile);
   const setAuthOpen = useVibe((s) => s.setAuthOpen);
   const refreshMyUnlocks = useVibe((s) => s.refreshMyUnlocks);
+  const library = useVibe((s) => s.library);
+  const saveToLibrary = useVibe((s) => s.saveToLibrary);
   const { toast } = useToast();
   useEpisodeSync();
 
@@ -46,9 +51,27 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
   const [checking, setChecking] = useState(false);
   const [code, setCode] = useState("");
   const [redeeming, setRedeeming] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentCount, setCommentCount] = useState<number | null>(null);
+
+  // The episode's social target — likes and comments live here.
+  const storyTarget = `story:${id}:ep:${ep}`;
 
   useEffect(() => {
-    if (series && meta) setProgress(series.id, ep);
+    if (series && meta) {
+      setProgress(series.id, ep);
+      // Signed-in readers leave a footprint on the server, so the
+      // Owner's @ dropdown can offer exactly the readers of this story.
+      const p = useVibe.getState().profile;
+      if (p) {
+        void fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: p.username, token: p.token, seriesId: series.id, ep }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    }
     window.scrollTo({ top: 0 });
   }, [id, ep]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -63,6 +86,22 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
   useEffect(() => {
     if (locked) setPendingUnlock({ id, ep });
   }, [locked, id, ep, setPendingUnlock]);
+
+  // Live comment count for the episode — visible on the button before
+  // the reader even opens the thread.
+  useEffect(() => {
+    if (locked) return;
+    let alive = true;
+    fetch(`/api/comments?target=${encodeURIComponent(storyTarget)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (alive && d?.ok) setCommentCount((d.comments ?? []).length);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [storyTarget, locked]);
 
   // Owner-added episodes keep their text on the server — fetch when open.
   useEffect(() => {
@@ -108,6 +147,31 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
   const teaser = meta.extra ? meta.hook : paragraphs.slice(0, 2).join("\n\n");
   const prev = episodes.find((e) => e.n === ep - 1);
   const next = episodes.find((e) => e.n === ep + 1);
+  const fullBody = meta.extra ? extraBody ?? "" : staticBody;
+  const canSave = !locked && bodyState === "idle" && fullBody.trim().length > 0;
+  const savedKey = `${id}:${ep}`;
+  const alreadySaved = library.some((x) => x.key === savedKey);
+
+  function saveOffline() {
+    if (!series || !meta || !fullBody.trim()) return;
+    saveToLibrary({
+      key: savedKey,
+      seriesId: series.id,
+      seriesTitle: series.title,
+      ep,
+      epTitle: meta.title,
+      minutes: meta.minutes,
+      hook: meta.hook,
+      body: fullBody,
+      gradient: series.gradient,
+      icon: series.icon,
+      savedAt: new Date().toISOString(),
+    });
+    toast({
+      title: alreadySaved ? "Saved again — fresh copy" : "Saved to your Library",
+      description: "Find it on the Library tab at the bottom — it opens even offline.",
+    });
+  }
 
   async function share() {
     const text = `${series!.title} — Episode ${meta!.n}: ${meta!.title}`;
@@ -198,7 +262,6 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
       {locked ? (
         <div className="mt-6">
           <div className="whitespace-pre-line font-serif text-[15.5px] leading-7 text-foreground/90">{teaser}</div>
-
           <div className="relative mt-4 overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-b from-amber-500/10 to-transparent p-6">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background/80 to-transparent" />
             <div className="mx-auto mt-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15">
@@ -374,10 +437,38 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
                 </Button>
               )}
             </div>
-            <Button variant="secondary" onClick={share}>
-              <Share2 className="mr-1.5 h-4 w-4" /> Share this episode
-            </Button>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="secondary" onClick={saveOffline} disabled={!canSave}>
+                {alreadySaved ? (
+                  <>
+                    <BookMarked className="mr-1.5 h-4 w-4 text-emerald-500" /> In your Library
+                  </>
+                ) : (
+                  <>
+                    <Download className="mr-1.5 h-4 w-4" /> Save offline
+                  </>
+                )}
+              </Button>
+              <Button variant="secondary" onClick={share}>
+                <Share2 className="mr-1.5 h-4 w-4" /> Share this episode
+              </Button>
+            </div>
             <SponsoredLink label="Sponsored: today's picks" />
+          </div>
+
+          {/* reactions + comments — the same living room the jokes have */}
+          <div className="mt-8">
+            <ReactionButtons
+              target={storyTarget}
+              size="sm"
+              commentCount={commentCount ?? undefined}
+              onToggleComments={() => setCommentsOpen((o) => !o)}
+            />
+            {commentsOpen && (
+              <div className="mt-3">
+                <CommentsPanel target={storyTarget} />
+              </div>
+            )}
           </div>
         </>
       )}

@@ -40,6 +40,19 @@ function youTubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * Google Drive support: the Owner hosts big video files on their own
+ * Drive (shared as "Anyone with the link") and the app plays them from
+ * there — no disk space used on the website. Accepts every common
+ * Drive link shape: /file/d/<id>/view, open?id=<id>, uc?id=<id>.
+ */
+function driveFileId(url: string): string | null {
+  const m = url.match(
+    /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=download&)?id=)([\w-]{10,})/,
+  );
+  return m ? m[1] : null;
+}
+
 const DRAMA_GRADIENTS = [
   "from-amber-600 to-rose-700",
   "from-indigo-700 to-purple-700",
@@ -486,8 +499,21 @@ export function MovieFeed() {
               key={item.key}
               className="relative h-full w-full snap-start snap-always overflow-hidden bg-black"
             >
-              {/* the episode video — direct file or YouTube */}
+              {/* the episode video — direct file, YouTube or Google Drive */}
               {(() => {
+                const drive = driveFileId(ep.videoUrl);
+                if (drive) {
+                  return (
+                    <iframe
+                      key={`drive-${item.key}`}
+                      src={`https://drive.google.com/file/d/${drive}/preview`}
+                      className="absolute inset-0 h-full w-full"
+                      allow="autoplay; encrypted-media; fullscreen"
+                      allowFullScreen
+                      title={ep.title}
+                    />
+                  );
+                }
                 const yt = youTubeId(ep.videoUrl);
                 if (yt && ytActive === item.key) {
                   return (
@@ -578,7 +604,7 @@ export function MovieFeed() {
               </div>
 
               {/* bottom info + video progress */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-6">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-20 md:pb-6">
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
                   <div
                     className="h-full rounded-full bg-amber-500 transition-[width] duration-300"
@@ -594,7 +620,7 @@ export function MovieFeed() {
               </div>
 
               {/* right action rail */}
-              <div className="absolute bottom-24 right-3 z-20 flex flex-col items-center gap-4">
+              <div className="absolute bottom-36 right-3 z-20 flex flex-col items-center gap-4 md:bottom-24">
                 <button
                   onClick={toggleMuted}
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"

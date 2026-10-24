@@ -6,6 +6,7 @@ import { HomeView } from "@/components/vibetales/home";
 import { ListView, SeriesView } from "@/components/vibetales/series";
 import { ReaderView } from "@/components/vibetales/reader";
 import { JokesView } from "@/components/vibetales/jokes";
+import { LibraryView } from "@/components/vibetales/library";
 import { UnlockView } from "@/components/vibetales/unlock";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ export default function App() {
       : view.name === "series"
         ? `series-${view.id}`
         : view.name === "list"
-          ? `list-${view.category}`
+          ? `list-${view.category}-${view.genre ?? "all"}`
           : view.name;
 
   return (
@@ -47,10 +48,11 @@ export default function App() {
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
             {view.name === "home" && <HomeView />}
-            {view.name === "list" && <ListView category={view.category} />}
+            {view.name === "list" && <ListView category={view.category} genre={view.genre} />}
             {view.name === "series" && <SeriesView id={view.id} />}
             {view.name === "reader" && <ReaderView id={view.id} ep={view.ep} />}
             {view.name === "jokes" && <JokesView />}
+            {view.name === "library" && <LibraryView />}
             {view.name === "unlock" && <UnlockView />}
           </motion.div>
         </AnimatePresence>

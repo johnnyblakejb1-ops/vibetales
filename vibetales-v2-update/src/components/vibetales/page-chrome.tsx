@@ -1,10 +1,12 @@
 // ============================================================
 // Small shared header/footer for the standalone pages
 // (/write, /community, /admin) so they match the main app look.
+// The bottom navigation rides along on mobile.
 // ============================================================
 import Link from "next/link";
 import { Flame, ArrowLeft } from "lucide-react";
 import { site } from "@/config/site";
+import { BottomNav } from "./shell";
 
 export function PageHeader({ backLabel = "Back to stories" }: { backLabel?: string }) {
   return (
@@ -52,8 +54,9 @@ export function PageShell({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <PageHeader backLabel={backLabel} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-5">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:pb-16">{children}</main>
       <PageFooter />
+      <BottomNav />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PageShell } from "@/components/vibetales/page-chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -623,7 +623,9 @@ function DramaCard({ password }: { password: string }) {
             required
           />
           <p className="text-[11px] text-muted-foreground">
-            YouTube (unlisted works) or any direct video link. It plays in the swipe feed immediately.
+            YouTube (unlisted works), Google Drive (share the file as &quot;Anyone with the link&quot;, then paste
+            its link here), or any direct .mp4 link. It plays in the swipe feed immediately — no storage used on
+            the website.
           </p>
         </div>
         <div className="space-y-1.5">
@@ -1094,12 +1096,21 @@ function StoriesCard({ password }: { password: string }) {
 
 // ============================================================
 // Unlock for a reader — "this lock opens for THIS reader".
-// After a reader sends their MoMo payment on WhatsApp, type their
-// @name here. The unlock is saved on their ACCOUNT: every locked
-// episode of that story opens for them on every phone they sign in
-// from, and they continue exactly where they stopped reading.
+// After a reader sends their MoMo payment on WhatsApp, pick their
+// @name from the dropdown (the app remembers who reads which
+// story) or type it. The unlock is saved on their ACCOUNT: every
+// locked episode of that story opens for them on every phone
+// they sign in from, and they continue exactly where they
+// stopped reading.
 // ============================================================
 type GrantRow = { id: number; username: string; series_id: string; note: string | null; created_at: string };
+type SuggestedReader = {
+  username: string;
+  lastEp: number | null;
+  lastAt: string | null;
+  unlocked: boolean;
+  commenter: boolean;
+};
 
 function GrantCard({ password }: { password: string }) {
   const [grants, setGrants] = useState<GrantRow[]>([]);
@@ -1110,28 +1121,53 @@ function GrantCard({ password }: { password: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [titles, setTitles] = useState<Record<string, string>>({});
+  const [storyOptions, setStoryOptions] = useState<{ id: string; label: string }[]>([]);
+  const [readers, setReaders] = useState<SuggestedReader[]>([]);
+  const [readersLoaded, setReadersLoaded] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const blurTimer = useRef<number | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [gRes, sRes] = await Promise.all([
+      const [gRes, sRes, aRes] = await Promise.all([
         fetch("/api/unlocks", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ password, action: "list" }),
         }),
         fetch("/api/episodes/state", { cache: "no-store" }),
+        fetch("/api/admin/list", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        }),
       ]);
       const g = await gRes.json().catch(() => ({}));
       const s = await sRes.json().catch(() => ({}));
+      const a = await aRes.json().catch(() => ({}));
       if (gRes.ok && g.ok) {
         setGrants(g.grants || []);
         setLoaded(true);
       }
+      const opts: { id: string; label: string }[] = [{ id: "*", label: "EVERYTHING (all stories)" }];
+      const map: Record<string, string> = {};
       if (sRes.ok && s.ok) {
-        const map: Record<string, string> = { "*": "EVERYTHING (all stories)" };
-        for (const item of s.series ?? []) map[item.id] = item.title;
-        setTitles(map);
+        for (const item of s.series ?? []) {
+          map[item.id] = item.title;
+          opts.push({ id: item.id, label: item.title });
+        }
       }
+      if (aRes.ok && a.ok) {
+        for (const p of (a.submissions ?? []) as { id: number; title: string; status: string }[]) {
+          if (p.status === "premium") {
+            const sid = `story:${p.id}`;
+            map[sid] = p.title;
+            opts.push({ id: sid, label: `${p.title} · Premium shelf` });
+          }
+        }
+      }
+      setTitles(map);
+      setStoryOptions(opts);
     } catch {
       // offline — retry on next Refresh
     }
@@ -1140,6 +1176,35 @@ function GrantCard({ password }: { password: string }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Whenever a story is picked, load the readers of THAT story.
+  useEffect(() => {
+    if (!seriesId || seriesId === "*") {
+      setReaders([]);
+      setReadersLoaded(false);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/readers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password, seriesId }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (alive && res.ok && d.ok) {
+          setReaders(d.readers ?? []);
+          setReadersLoaded(true);
+        }
+      } catch {
+        // offline — the owner can still type the name by hand
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [seriesId, password]);
 
   function title(sid: string): string {
     if (titles[sid]) return titles[sid];
@@ -1155,7 +1220,13 @@ function GrantCard({ password }: { password: string }) {
       const res = await fetch("/api/unlocks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password, action: "grant", username: username.trim(), seriesId, note: note.trim() || null }),
+        body: JSON.stringify({
+          password,
+          action: "grant",
+          username: username.trim().replace(/^@+/, ""),
+          seriesId,
+          note: note.trim() || null,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -1189,6 +1260,12 @@ function GrantCard({ password }: { password: string }) {
     }
   }
 
+  const typed = username.trim().replace(/^@+/, "").toLowerCase();
+  const matches = readers
+    .filter((r) => !typed || r.username.includes(typed))
+    .slice(0, 8);
+  const pickerLive = !!seriesId && seriesId !== "*";
+
   return (
     <section className="rounded-xl border border-purple-500/40 bg-purple-500/[0.06] p-5">
       <div className="flex items-center justify-between gap-2">
@@ -1201,36 +1278,105 @@ function GrantCard({ password }: { password: string }) {
         </Button>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        A reader paid on MoMo and sent proof on WhatsApp? Type their <span className="font-semibold text-foreground">@name</span> and
-        pick the story — the lock opens for that reader only. Their name is in their WhatsApp message.
+        A reader paid on MoMo and sent proof on WhatsApp? Pick the story — then their name appears in a
+        dropdown of everyone reading it. Tap the name and the lock opens for that reader only.
       </p>
 
       <div className="mt-3 space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="gr-name">Reader @name</Label>
-            <Input
-              id="gr-name"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. johnny_blake"
-              autoCapitalize="none"
-            />
-          </div>
-          <div className="space-y-1.5">
             <Label htmlFor="gr-story">Unlock which story?</Label>
             <select
               id="gr-story"
               value={seriesId}
-              onChange={(e) => setSeriesId(e.target.value)}
+              onChange={(e) => {
+                setSeriesId(e.target.value);
+                setUsername("");
+                setSuggestOpen(false);
+              }}
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="" className="bg-card">Choose…</option>
-              <option value="*" className="bg-card">EVERYTHING (all stories)</option>
-              <option value="hostel-12" className="bg-card">Hostel 12</option>
-              <option value="papas-will" className="bg-card">Papa&apos;s Will</option>
-              <option value="husbands-twin" className="bg-card">My Husband&apos;s Twin</option>
+              {storyOptions.map((o) => (
+                <option key={o.id} value={o.id} className="bg-card">
+                  {o.label}
+                </option>
+              ))}
             </select>
+            <p className="text-[11px] text-muted-foreground">
+              Every story on the app + everything you sell on the Premium shelf.
+            </p>
+          </div>
+          <div className="relative space-y-1.5">
+            <Label htmlFor="gr-name">Reader @name</Label>
+            <Input
+              id="gr-name"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setSuggestOpen(true);
+              }}
+              onFocus={() => {
+                if (blurTimer.current) {
+                  window.clearTimeout(blurTimer.current);
+                  blurTimer.current = null;
+                }
+                setSuggestOpen(true);
+              }}
+              onBlur={() => {
+                blurTimer.current = window.setTimeout(() => setSuggestOpen(false), 150);
+              }}
+              placeholder={pickerLive ? "Type @ or tap a reader below" : "Select a story first"}
+              autoCapitalize="none"
+              autoComplete="off"
+            />
+            {pickerLive && suggestOpen && matches.length > 0 && (
+              <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-popover shadow-xl">
+                <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Readers of {title(seriesId)}
+                </p>
+                {matches.map((r) => (
+                  <button
+                    key={r.username}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault(); // keep the input focused
+                      setUsername(r.username);
+                      setSuggestOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-accent"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/15 text-xs font-bold text-purple-400">
+                      {r.username.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">@{r.username}</span>
+                      <span className="block text-[10px] text-muted-foreground">
+                        {r.unlocked
+                          ? "Already unlocked"
+                          : [
+                              r.lastEp ? `Reading Ep ${r.lastEp}` : null,
+                              r.commenter ? "commented" : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || "Signed-in reader"}
+                      </span>
+                    </span>
+                    {r.unlocked && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />}
+                  </button>
+                ))}
+              </div>
+            )}
+            {pickerLive && suggestOpen && readersLoaded && readers.length === 0 && (
+              <p className="text-[11px] text-muted-foreground">
+                No signed-in readers of this story yet — type the @name from their WhatsApp message.
+              </p>
+            )}
+            {!pickerLive && (
+              <p className="text-[11px] text-muted-foreground">
+                The dropdown fills with the signed-in readers of the story you pick.
+              </p>
+            )}
           </div>
         </div>
         <div className="space-y-1.5">
@@ -1281,7 +1427,7 @@ function GrantCard({ password }: { password: string }) {
       )}
       {loaded && grants.length === 0 && (
         <p className="mt-3 text-[11px] text-muted-foreground">
-          No unlocks yet. The first time you type a reader&apos;s @name here, it appears in this list.
+          No unlocks yet. Pick a story, tap a reader from the dropdown, and it appears here.
         </p>
       )}
     </section>

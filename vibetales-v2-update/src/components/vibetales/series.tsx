@@ -1,36 +1,95 @@
 "use client";
 
 import { useVibe } from "@/lib/store";
-import { dramaSeries, aiSeries, getSeries } from "@/content";
+import { dramaSeries, aiSeries, series as allSeries, getSeries } from "@/content";
 import { useMergedEpisodes, useSeriesUnlocked, useEpisodeSync, type MergedEpisode } from "@/lib/episodes";
+import { GENRES, genresFor } from "@/lib/genres";
 import { SeriesCover } from "./home";
 import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Lock, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Clock, Lock, ArrowLeft, CheckCircle2, Heart, Search, Zap, Users, GraduationCap, Feather } from "lucide-react";
 
-export function ListView({ category }: { category: "DRAMA" | "AI" }) {
+const genreIcons = {
+  heart: Heart,
+  search: Search,
+  zap: Zap,
+  users: Users,
+  cap: GraduationCap,
+  feather: Feather,
+};
+
+export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"; genre?: string }) {
   const navigate = useVibe((s) => s.navigate);
   useEpisodeSync();
-  const list = category === "DRAMA" ? dramaSeries : aiSeries;
+
+  const base = category === "DRAMA" ? dramaSeries : category === "AI" ? aiSeries : allSeries;
+  const activeGenre = genre && genre !== "All" ? genre : undefined;
+  const list = activeGenre ? base.filter((s) => genresFor(s.id).includes(activeGenre)) : base;
+
+  const heading = activeGenre
+    ? activeGenre
+    : category === "DRAMA"
+      ? "Stories"
+      : category === "AI"
+        ? "Short stories"
+        : "All stories";
+  const sub = activeGenre
+    ? GENRES.find((g) => g.name === activeGenre)?.blurb ?? ""
+    : category === "DRAMA"
+      ? "Episode-by-episode. Every chapter ends on a cliffhanger."
+      : category === "AI"
+        ? "Fast, gripping mini-episodes — made for bingeing."
+        : "Everything on the shelf — pick a genre below to narrow it down.";
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">
-          {category === "DRAMA" ? "Drama series" : "Drama series — short and fast"}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {category === "DRAMA"
-            ? "Episode-by-episode. Every chapter ends on a cliffhanger."
-            : "Fast, gripping mini-episodes — made for bingeing."}
-        </p>
+        <h1 className="text-2xl font-bold">{heading}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{sub}</p>
+      </div>
+
+      {/* genre chips */}
+      <div className="-mx-4 overflow-x-auto px-4 pb-1">
+        <div className="flex w-max items-center gap-2">
+          <button
+            onClick={() => navigate({ name: "list", category })}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              !activeGenre
+                ? "border-amber-500 bg-amber-500 text-black"
+                : "border-border/60 bg-card text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            All
+          </button>
+          {GENRES.map((g) => {
+            const Icon = genreIcons[g.icon];
+            const active = activeGenre === g.name;
+            return (
+              <button
+                key={g.name}
+                onClick={() => navigate({ name: "list", category, genre: g.name })}
+                className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  active ? g.chipActive : `${g.chip} hover:brightness-125`
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {g.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-4">
         {list.map((s) => (
           <SeriesListCard key={s.id} id={s.id} />
         ))}
+        {list.length === 0 && (
+          <p className="rounded-xl border border-dashed border-border/60 bg-card p-6 text-center text-sm text-muted-foreground">
+            Nothing in this genre yet — new stories land every week.
+          </p>
+        )}
       </div>
 
       <SponsoredLink />
@@ -108,6 +167,14 @@ export function SeriesView({ id }: { id: string }) {
           <h1 className="text-2xl font-bold">{s.title}</h1>
           <p className="text-sm text-muted-foreground">{s.tagline}</p>
           <div className="flex flex-wrap gap-1.5 pt-1">
+            {genresFor(s.id).map((gname) => {
+              const g = GENRES.find((x) => x.name === gname);
+              return g ? (
+                <Badge key={gname} variant="outline" className={`text-[11px] font-semibold ${g.chip}`}>
+                  {gname}
+                </Badge>
+              ) : null;
+            })}
             {s.tags.map((t) => (
               <Badge key={t} variant="secondary" className="text-[11px]">
                 {t}

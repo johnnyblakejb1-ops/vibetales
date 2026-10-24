@@ -215,8 +215,9 @@ export default function WritePage() {
                       required
                     />
                     <p className="text-[11px] text-muted-foreground">
-                      Upload your video to YouTube (unlisted is fine) or any host that gives you a
-                      direct link, then paste it here. It must be your own video.
+                      Upload your video to YouTube (unlisted is fine), Google Drive (share as
+                      &quot;Anyone with the link&quot;) or any host that gives you a direct link, then
+                      paste it here. It must be your own video.
                     </p>
                   </div>
                   <div className="space-y-1.5">

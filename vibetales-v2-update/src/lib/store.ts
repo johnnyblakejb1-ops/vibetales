@@ -5,11 +5,27 @@ import { persist, createJSONStorage } from "zustand/middleware";
 
 export type View =
   | { name: "home" }
-  | { name: "list"; category: "DRAMA" | "AI" }
+  | { name: "list"; category: "DRAMA" | "AI" | "ALL"; genre?: string }
   | { name: "series"; id: string }
   | { name: "reader"; id: string; ep: number }
   | { name: "jokes" }
+  | { name: "library" }
   | { name: "unlock" };
+
+/** One episode the reader saved for offline reading (device storage). */
+export type SavedEpisode = {
+  key: string; // `${seriesId}:${ep}`
+  seriesId: string;
+  seriesTitle: string;
+  ep: number;
+  epTitle: string;
+  minutes: number;
+  hook: string;
+  body: string;
+  gradient: string;
+  icon: string;
+  savedAt: string;
+};
 
 type Profile = { username: string; token: string };
 
@@ -40,6 +56,7 @@ type VibeState = {
   authOpen: boolean; // the Join / Login dialog
   pendingUnlock: { id: string; ep: number } | null; // the locked episode the reader came from
   serverUnlocked: string[]; // unlocks tied to the reader's account (Owner grants + redeemed codes)
+  library: SavedEpisode[]; // episodes saved on this device for offline reading
   episodeState: {
     loaded: boolean;
     ready: boolean;
@@ -54,6 +71,8 @@ type VibeState = {
   setAuthOpen: (open: boolean) => void;
   setPendingUnlock: (v: { id: string; ep: number } | null) => void;
   setServerUnlocked: (ids: string[]) => void;
+  saveToLibrary: (item: SavedEpisode) => void;
+  removeFromLibrary: (key: string) => void;
   loadEpisodeState: () => Promise<void>;
   refreshMyUnlocks: () => Promise<string[]>;
 };
@@ -69,6 +88,7 @@ export const useVibe = create<VibeState>()(
       authOpen: false,
       pendingUnlock: null,
       serverUnlocked: [],
+      library: [],
       episodeState: { loaded: false, ready: true, locks: {}, extras: {} },
       navigate: (v) =>
         set((s) => ({ view: v, history: [...s.history, s.view].slice(-40) })),
@@ -95,6 +115,13 @@ export const useVibe = create<VibeState>()(
       setAuthOpen: (open) => set({ authOpen: open }),
       setPendingUnlock: (v) => set({ pendingUnlock: v }),
       setServerUnlocked: (ids) => set({ serverUnlocked: ids }),
+      saveToLibrary: (item) =>
+        set((s) => ({
+          // newest first, no duplicates; keep the shelf at a sane size
+          library: [item, ...s.library.filter((x) => x.key !== item.key)].slice(0, 60),
+        })),
+      removeFromLibrary: (key) =>
+        set((s) => ({ library: s.library.filter((x) => x.key !== key) })),
       loadEpisodeState: async () => {
         if (get().episodeState.loaded) return;
         try {
@@ -142,6 +169,7 @@ export const useVibe = create<VibeState>()(
         unlocked: s.unlocked,
         progress: s.progress,
         profile: s.profile,
+        library: s.library,
       }),
     },
   ),

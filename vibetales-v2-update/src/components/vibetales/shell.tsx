@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useVibe } from "@/lib/store";
 import { site } from "@/config/site";
-import { Flame, Gem, Home, Laugh, BookOpenText, PenLine, Clapperboard, Tv } from "lucide-react";
+import { Flame, Gem, Home, Laugh, BookOpenText, PenLine, Clapperboard, LibraryBig } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthButton } from "./auth";
 
@@ -31,9 +32,15 @@ export function AppHeader() {
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           <NavItem
             active={view.name === "home" || view.name === "series" || view.name === "reader" || view.name === "list"}
-            onClick={() => navigate({ name: "home" })}
+            onClick={() => navigate({ name: "list", category: "ALL" })}
             icon={<BookOpenText className="h-4 w-4" />}
             label="Stories"
+          />
+          <NavItem
+            active={view.name === "library"}
+            onClick={() => navigate({ name: "library" })}
+            icon={<LibraryBig className="h-4 w-4" />}
+            label="Library"
           />
           <NavItem
             active={view.name === "jokes"}
@@ -46,7 +53,7 @@ export function AppHeader() {
             className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Clapperboard className="h-4 w-4" />
-            Series
+            Drama
           </Link>
           <Link
             href="/community"
@@ -113,17 +120,41 @@ function NavItem({
   );
 }
 
+// ============================================================
+// Bottom nav — the phone reader's home row. Works on every page
+// of the app (main SPA + /series feed + standalone pages).
+// ============================================================
 export function BottomNav() {
   const view = useVibe((s) => s.view);
   const navigate = useVibe((s) => s.navigate);
+  const pathname = usePathname();
 
   const items = [
-    { name: "home" as const, label: "Home", icon: Home },
-    { name: "series" as const, label: "Series", icon: Tv },
-    { name: "jokes" as const, label: "Jokes", icon: Laugh },
-    { name: "write" as const, label: "Write", icon: PenLine },
-    { name: "unlock" as const, label: "Premium", icon: Gem },
-  ];
+    { key: "home", label: "Home", icon: Home },
+    { key: "library", label: "Library", icon: LibraryBig },
+    { key: "drama", label: "Drama", icon: Clapperboard },
+    { key: "jokes", label: "Jokes", icon: Laugh },
+    { key: "write", label: "Write", icon: PenLine },
+  ] as const;
+
+  function isActive(key: (typeof items)[number]["key"]): boolean {
+    if (pathname && pathname !== "/") {
+      if (key === "drama") return pathname.startsWith("/series");
+      if (key === "write") return pathname.startsWith("/write");
+      if (key === "home") return false;
+      return false;
+    }
+    switch (key) {
+      case "home":
+        return view.name === "home" || view.name === "reader" || view.name === "list" || view.name === "series" || view.name === "unlock";
+      case "library":
+        return view.name === "library";
+      case "jokes":
+        return view.name === "jokes";
+      default:
+        return false;
+    }
+  }
 
   return (
     <nav
@@ -133,27 +164,34 @@ export function BottomNav() {
     >
       <div className="grid grid-cols-5">
         {items.map((it) => {
-          const active =
-            (it.name === "home" && (view.name === "home" || view.name === "reader")) ||
-            (it.name === "series" && (view.name === "list" || view.name === "series")) ||
-            view.name === it.name;
+          const active = isActive(it.key);
           const Icon = it.icon;
-          if (it.name === "write" || it.name === "series") {
+          if (it.key === "drama" || it.key === "write") {
             return (
               <Link
-                key={it.name}
-                href={it.name === "write" ? "/write" : "/series"}
-                className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground outline-none focus-visible:bg-accent"
+                key={it.key}
+                href={it.key === "write" ? "/write" : "/series"}
+                className={cn(
+                  "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium outline-none focus-visible:bg-accent",
+                  active ? "text-amber-500" : "text-muted-foreground",
+                )}
+                aria-current={active ? "page" : undefined}
               >
                 <Icon className="h-5 w-5" />
                 {it.label}
               </Link>
             );
           }
+          const target =
+            it.key === "home"
+              ? { name: "home" as const }
+              : it.key === "library"
+                ? { name: "library" as const }
+                : { name: "jokes" as const };
           return (
             <button
-              key={it.name}
-              onClick={() => navigate({ name: it.name })}
+              key={it.key}
+              onClick={() => navigate(target)}
               className={cn(
                 "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium outline-none focus-visible:bg-accent",
                 active ? "text-amber-500" : "text-muted-foreground",
@@ -189,7 +227,7 @@ export function AppFooter() {
           </Link>
           <span className="opacity-40">·</span>
           <Link href="/series" className="underline-offset-2 hover:text-foreground hover:underline">
-            Drama Series
+            Drama &amp; Movies
           </Link>
         </div>
         <div className="flex items-center gap-3">

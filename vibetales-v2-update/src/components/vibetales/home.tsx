@@ -3,16 +3,26 @@
 import Link from "next/link";
 import { useVibe, allUnlocked } from "@/lib/store";
 import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
+import { GENRES, genresFor } from "@/lib/genres";
 import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp, BookOpenText, Play } from "lucide-react";
+import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp, BookOpenText, Play, Heart, Search, Zap, GraduationCap, Feather, LibraryBig } from "lucide-react";
 
 const icons = {
   flame: Flame,
   crown: Flame,
   door: Flame,
   sparkles: Sparkles,
+};
+
+const genreIcons = {
+  heart: Heart,
+  search: Search,
+  zap: Zap,
+  users: Users,
+  cap: GraduationCap,
+  feather: Feather,
 };
 
 export function SeriesCover({
@@ -62,6 +72,7 @@ export function HomeView() {
   const progress = useVibe((s) => s.progress);
   const unlocked = useVibe((s) => s.unlocked);
   const serverUnlocked = useVibe((s) => s.serverUnlocked);
+  const library = useVibe((s) => s.library);
 
   const continueId = Object.keys(progress)[0];
   const continueSeries = continueId
@@ -75,15 +86,15 @@ export function HomeView() {
     <div className="space-y-8">
       {/* Quick jump icons — the top screen row */}
       <nav aria-label="Quick jump" className="grid grid-cols-4 gap-2">
-        <QuickIcon onClick={() => navigate({ name: "list", category: "DRAMA" })} icon={<BookOpenText className="h-5 w-5" />} label="Stories" />
+        <QuickIcon onClick={() => navigate({ name: "list", category: "ALL" })} icon={<BookOpenText className="h-5 w-5" />} label="Stories" />
         <Link
           href="/series"
           className="flex flex-col items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/[0.08] py-3 transition-colors hover:bg-amber-500/[0.16]"
         >
           <Clapperboard className="h-5 w-5 text-amber-500" />
-          <span className="text-[11px] font-semibold text-amber-500">Drama Series</span>
+          <span className="text-[11px] font-semibold text-amber-500">Watch</span>
         </Link>
-        <QuickIcon onClick={() => navigate({ name: "jokes" })} icon={<Laugh className="h-5 w-5" />} label="Jokes" />
+        <QuickIcon onClick={() => navigate({ name: "library" })} icon={<LibraryBig className="h-5 w-5" />} label={library.length > 0 ? `Library · ${library.length}` : "Library"} />
         <Link
           href="/community"
           className="flex flex-col items-center gap-1.5 rounded-xl border border-border/60 bg-card py-3 transition-colors hover:border-amber-500/40"
@@ -92,6 +103,37 @@ export function HomeView() {
           <span className="text-[11px] font-semibold">Community</span>
         </Link>
       </nav>
+
+      {/* Browse by genre */}
+      <section>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Browse by genre
+        </h2>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {GENRES.map((g) => {
+            const Icon = genreIcons[g.icon];
+            const count = [...dramaSeries, ...aiSeries].filter((s) => genresFor(s.id).includes(g.name)).length;
+            return (
+              <button
+                key={g.name}
+                onClick={() => navigate({ name: "list", category: "ALL", genre: g.name })}
+                className={`group relative overflow-hidden rounded-xl bg-gradient-to-br ${g.card} p-4 text-left transition-transform active:scale-[0.98]`}
+              >
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(255,255,255,0.18),transparent_50%)]" />
+                <div className="relative">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 backdrop-blur">
+                    <Icon className="h-4 w-4 text-white" />
+                  </span>
+                  <p className="mt-2.5 font-bold text-white">{g.name}</p>
+                  <p className="text-[11px] leading-snug text-white/70">
+                    {count === 0 ? "Coming soon" : `${count} stor${count === 1 ? "y" : "ies"}`}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Hero */}
       <section className="overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-amber-500/15 via-background to-rose-500/10 p-6">
@@ -142,14 +184,14 @@ export function HomeView() {
         </section>
       )}
 
-      {/* Drama stories (reading) */}
+      {/* Featured stories (reading) */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Drama stories
+            Featured stories
           </h2>
           <button
-            onClick={() => navigate({ name: "list", category: "DRAMA" })}
+            onClick={() => navigate({ name: "list", category: "ALL" })}
             className="text-xs font-medium text-amber-500 hover:underline"
           >
             See all

@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
     await ensureTable();
     const result = await db().query(
-      `SELECT id, title, author, author_username, whatsapp, category, body, status, created_at
+      `SELECT id, title, author, author_username, whatsapp, category, genre, body, status, created_at
        FROM submissions
        ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, created_at DESC
        LIMIT 300`,
@@ -38,6 +38,7 @@ export async function POST(req: Request) {
       author_username: r.author_username ?? null,
       whatsapp: r.whatsapp,
       category: r.category,
+      genre: r.genre ?? null,
       body: r.body,
       status: r.status,
       createdAt: r.created_at,

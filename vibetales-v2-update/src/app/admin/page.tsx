@@ -15,6 +15,7 @@ type Submission = {
   authorUsername: string | null;
   whatsapp: string | null;
   category: string | null;
+  genre: string | null;
   body: string;
   status: "pending" | "approved" | "rejected" | "premium";
   createdAt: string;
@@ -276,6 +277,7 @@ function StoryList({
                     by <span className="font-medium text-foreground/80">{it.author}</span>
                     {it.authorUsername ? <span className="text-amber-500/90"> @{it.authorUsername}</span> : null}
                     {it.category ? ` · ${it.category}` : ""}
+                    {it.genre ? ` · ${it.genre}` : ""}
                     {dateStr ? ` · ${dateStr}` : ""}
                   </p>
                 </div>

@@ -604,7 +604,7 @@ export function MovieFeed() {
               </div>
 
               {/* bottom info + video progress */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-20 md:pb-6">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-20 md:pb-28">
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
                   <div
                     className="h-full rounded-full bg-amber-500 transition-[width] duration-300"
@@ -620,7 +620,7 @@ export function MovieFeed() {
               </div>
 
               {/* right action rail */}
-              <div className="absolute bottom-36 right-3 z-20 flex flex-col items-center gap-4 md:bottom-24">
+              <div className="absolute bottom-36 right-3 z-20 flex flex-col items-center gap-4 md:bottom-32">
                 <button
                   onClick={toggleMuted}
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"

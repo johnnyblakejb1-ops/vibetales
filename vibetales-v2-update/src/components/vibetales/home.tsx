@@ -7,7 +7,7 @@ import { GENRES, genresFor } from "@/lib/genres";
 import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp, BookOpenText, Play, Heart, Search, Zap, GraduationCap, Feather, LibraryBig } from "lucide-react";
+import { Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine, Clapperboard, Gem, TrendingUp, BookOpenText, Play, Heart, Search, Zap, GraduationCap, Feather, LibraryBig, Wand2 } from "lucide-react";
 
 const icons = {
   flame: Flame,
@@ -23,6 +23,8 @@ const genreIcons = {
   users: Users,
   cap: GraduationCap,
   feather: Feather,
+  wand: Wand2,
+  flame: Flame,
 };
 
 export function SeriesCover({
@@ -120,6 +122,11 @@ export function HomeView() {
                 className={`group relative overflow-hidden rounded-xl bg-gradient-to-br ${g.card} p-4 text-left transition-transform active:scale-[0.98]`}
               >
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(255,255,255,0.18),transparent_50%)]" />
+                {g.mature && (
+                  <span className="absolute right-2 top-2 rounded-full bg-black/45 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white backdrop-blur">
+                    18+
+                  </span>
+                )}
                 <div className="relative">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 backdrop-blur">
                     <Icon className="h-4 w-4 text-white" />

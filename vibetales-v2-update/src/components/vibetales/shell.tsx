@@ -2,127 +2,78 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useVibe } from "@/lib/store";
+import { useVibe, type View } from "@/lib/store";
 import { site } from "@/config/site";
-import { Flame, Gem, Home, Laugh, BookOpenText, PenLine, Clapperboard, LibraryBig } from "lucide-react";
+import {
+  Flame,
+  Gem,
+  Home,
+  Laugh,
+  BookOpenText,
+  PenLine,
+  Clapperboard,
+  LibraryBig,
+  Users,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthButton } from "./auth";
+import { VibeTickerBar } from "./ticker";
 
 export function AppHeader() {
   const view = useVibe((s) => s.view);
   const navigate = useVibe((s) => s.navigate);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <button
-          onClick={() => navigate({ name: "home" })}
-          className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-          aria-label="VibeTales home"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-rose-600">
-            <Flame className="h-4.5 w-4.5 text-white" />
-          </span>
-          <span className="text-lg font-bold tracking-tight">
-            Vibe<span className="text-amber-500">Tales</span>
-          </span>
-        </button>
-
-        {/* desktop nav */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-          <NavItem
-            active={view.name === "home" || view.name === "series" || view.name === "reader" || view.name === "list"}
-            onClick={() => navigate({ name: "list", category: "ALL" })}
-            icon={<BookOpenText className="h-4 w-4" />}
-            label="Stories"
-          />
-          <NavItem
-            active={view.name === "library"}
-            onClick={() => navigate({ name: "library" })}
-            icon={<LibraryBig className="h-4 w-4" />}
-            label="Library"
-          />
-          <NavItem
-            active={view.name === "jokes"}
-            onClick={() => navigate({ name: "jokes" })}
-            icon={<Laugh className="h-4 w-4" />}
-            label="Jokes"
-          />
-          <Link
-            href="/series"
-            className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Clapperboard className="h-4 w-4" />
-            Drama
-          </Link>
-          <Link
-            href="/community"
-            className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Community
-          </Link>
-          <NavItem
-            active={view.name === "unlock"}
-            onClick={() => navigate({ name: "unlock" })}
-            icon={<Gem className="h-4 w-4" />}
-            label="Unlock"
-          />
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <AuthButton />
-          <Link
-            href="/write"
-            className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 text-sm font-semibold text-amber-500 transition-colors hover:bg-amber-500/20"
-          >
-            <PenLine className="h-4 w-4" />
-            <span className="hidden sm:inline">Write</span>
-          </Link>
+    <div className="sticky top-0 z-40">
+      <header className="border-b border-border/60 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <button
-            onClick={() => navigate({ name: "unlock" })}
-            className="flex h-9 items-center gap-1.5 rounded-full bg-amber-500 px-3 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
-            aria-label="Premium unlocks"
+            onClick={() => navigate({ name: "home" })}
+            className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+            aria-label="VibeTales home"
           >
-            <Gem className="h-4 w-4" />
-            <span className="hidden sm:inline">Premium</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-rose-600">
+              <Flame className="h-4.5 w-4.5 text-white" />
+            </span>
+            <span className="text-lg font-bold tracking-tight">
+              Vibe<span className="text-amber-500">Tales</span>
+            </span>
           </button>
-        </div>
-      </div>
-    </header>
-  );
-}
 
-function NavItem({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active
-          ? "bg-amber-500/15 text-amber-500"
-          : "text-muted-foreground hover:text-foreground hover:bg-accent",
-      )}
-      aria-current={active ? "page" : undefined}
-    >
-      {icon}
-      {label}
-    </button>
+          {/* The old link row used to sit here — now a colourful welcome
+              message passes through underneath the header instead. All
+              the navigation lives in the floating dock at the bottom. */}
+
+          <div className="flex items-center gap-2">
+            <AuthButton />
+            <Link
+              href="/write"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 text-sm font-semibold text-amber-500 transition-colors hover:bg-amber-500/20"
+            >
+              <PenLine className="h-4 w-4" />
+              <span className="hidden sm:inline">Write</span>
+            </Link>
+            <button
+              onClick={() => navigate({ name: "unlock" })}
+              className="flex h-9 items-center gap-1.5 rounded-full bg-amber-500 px-3 text-sm font-semibold text-black transition-colors hover:bg-amber-400"
+              aria-label="Premium unlocks"
+            >
+              <Gem className="h-4 w-4" />
+              <span className="hidden sm:inline">Premium</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <VibeTickerBar />
+    </div>
   );
 }
 
 // ============================================================
-// Bottom nav — the phone reader's home row. Works on every page
-// of the app (main SPA + /series feed + standalone pages).
+// The floating dock — a beautiful rounded banner that floats at
+// the bottom of every screen (phone AND desktop), like the docks
+// on the slickest entertainment apps. Home, Stories, Library,
+// Drama, Jokes, Community and Write — one tap away, always.
 // ============================================================
 export function BottomNav() {
   const view = useVibe((s) => s.view);
@@ -131,22 +82,47 @@ export function BottomNav() {
 
   const items = [
     { key: "home", label: "Home", icon: Home },
+    { key: "stories", label: "Stories", icon: BookOpenText },
     { key: "library", label: "Library", icon: LibraryBig },
     { key: "drama", label: "Drama", icon: Clapperboard },
     { key: "jokes", label: "Jokes", icon: Laugh },
+    { key: "community", label: "Community", icon: Users },
     { key: "write", label: "Write", icon: PenLine },
   ] as const;
 
-  function isActive(key: (typeof items)[number]["key"]): boolean {
+  type Key = (typeof items)[number]["key"];
+
+  const targets: Record<
+    Key,
+    { href?: string; view?: View }
+  > = {
+    home: { view: { name: "home" } },
+    stories: { view: { name: "list", category: "ALL" } },
+    library: { view: { name: "library" } },
+    drama: { href: "/series" },
+    jokes: { view: { name: "jokes" } },
+    community: { href: "/community" },
+    write: { href: "/write" },
+  };
+
+  function isActive(key: Key): boolean {
     if (pathname && pathname !== "/") {
+      if (key === "home") return pathname === "/";
       if (key === "drama") return pathname.startsWith("/series");
       if (key === "write") return pathname.startsWith("/write");
-      if (key === "home") return false;
+      if (key === "community") return pathname.startsWith("/community");
       return false;
     }
     switch (key) {
       case "home":
-        return view.name === "home" || view.name === "reader" || view.name === "list" || view.name === "series" || view.name === "unlock";
+        return view.name === "home";
+      case "stories":
+        return (
+          view.name === "list" ||
+          view.name === "series" ||
+          view.name === "reader" ||
+          view.name === "unlock"
+        );
       case "library":
         return view.name === "library";
       case "jokes":
@@ -157,61 +133,62 @@ export function BottomNav() {
   }
 
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur-md md:hidden"
-      aria-label="Bottom"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    <div
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}
     >
-      <div className="grid grid-cols-5">
+      <nav
+        className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-border/60 bg-background/80 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-1"
+        aria-label="Main navigation"
+      >
         {items.map((it) => {
           const active = isActive(it.key);
           const Icon = it.icon;
-          if (it.key === "drama" || it.key === "write") {
+          const t = targets[it.key];
+          const cls = cn(
+            "flex min-w-[48px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[62px] sm:px-3",
+            active
+              ? "bg-gradient-to-br from-amber-500 to-rose-600 text-white shadow-lg shadow-amber-500/25"
+              : "text-muted-foreground hover:text-foreground hover:bg-accent",
+          );
+          const inner = (
+            <>
+              <Icon className="h-5 w-5" />
+              {it.label}
+            </>
+          );
+          if (t.href) {
             return (
               <Link
                 key={it.key}
-                href={it.key === "write" ? "/write" : "/series"}
-                className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium outline-none focus-visible:bg-accent",
-                  active ? "text-amber-500" : "text-muted-foreground",
-                )}
+                href={t.href}
+                className={cls}
                 aria-current={active ? "page" : undefined}
               >
-                <Icon className="h-5 w-5" />
-                {it.label}
+                {inner}
               </Link>
             );
           }
-          const target =
-            it.key === "home"
-              ? { name: "home" as const }
-              : it.key === "library"
-                ? { name: "library" as const }
-                : { name: "jokes" as const };
           return (
             <button
               key={it.key}
-              onClick={() => navigate(target)}
-              className={cn(
-                "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium outline-none focus-visible:bg-accent",
-                active ? "text-amber-500" : "text-muted-foreground",
-              )}
+              onClick={() => navigate(t.view!)}
+              className={cls}
               aria-current={active ? "page" : undefined}
             >
-              <Icon className="h-5 w-5" />
-              {it.label}
+              {inner}
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </div>
   );
 }
 
 export function AppFooter() {
   return (
     <footer className="mt-auto border-t border-border/60 bg-background">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-1 px-4 pb-24 pt-6 text-center text-xs text-muted-foreground md:pb-6">
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-1 px-4 pb-28 pt-6 text-center text-xs text-muted-foreground md:pb-32">
         <p className="font-semibold text-foreground/80">{site.name}</p>
         <p>{site.tagline}</p>
         <p className="mt-1 text-[11px] opacity-70">

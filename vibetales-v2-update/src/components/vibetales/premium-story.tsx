@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { site } from "@/config/site";
 import { useVibe } from "@/lib/store";
+import { MatureGate } from "./mature-gate";
 import { CheckCircle2, Gem, Loader2, Lock, MessageCircle } from "lucide-react";
 
 const CODE_KEY = "vt_premium_code";
@@ -19,16 +20,25 @@ export function PremiumStoryUnlock({
   id,
   title,
   author,
+  mature = false,
 }: {
   id: number;
   title: string;
   author: string;
+  /** 18+ shelf — readers must confirm their age before the unlock screen. */
+  mature?: boolean;
 }) {
   const [code, setCode] = useState("");
   const [body, setBody] = useState<string | null>(null);
   const [status, setStatus] = useState<"locked" | "loading" | "error">("locked");
   const [error, setError] = useState("");
   const profile = useVibe((s) => s.profile);
+  const matureOk = useVibe((s) => s.matureOk);
+
+  // 18+ gate — covers the whole screen until the reader confirms once.
+  if (mature && !matureOk) {
+    return <MatureGate onDecline={() => window.history.back()} />;
+  }
 
   async function tryCode(tryValue: string, silent = false) {
     if (!tryValue.trim()) return;

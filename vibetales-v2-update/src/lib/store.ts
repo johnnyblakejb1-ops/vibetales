@@ -57,6 +57,7 @@ type VibeState = {
   pendingUnlock: { id: string; ep: number } | null; // the locked episode the reader came from
   serverUnlocked: string[]; // unlocks tied to the reader's account (Owner grants + redeemed codes)
   library: SavedEpisode[]; // episodes saved on this device for offline reading
+  matureOk: boolean; // reader confirmed 18+ for Mature stories on this device
   episodeState: {
     loaded: boolean;
     ready: boolean;
@@ -73,6 +74,7 @@ type VibeState = {
   setServerUnlocked: (ids: string[]) => void;
   saveToLibrary: (item: SavedEpisode) => void;
   removeFromLibrary: (key: string) => void;
+  setMatureOk: (v: boolean) => void;
   loadEpisodeState: () => Promise<void>;
   refreshMyUnlocks: () => Promise<string[]>;
 };
@@ -89,6 +91,7 @@ export const useVibe = create<VibeState>()(
       pendingUnlock: null,
       serverUnlocked: [],
       library: [],
+      matureOk: false,
       episodeState: { loaded: false, ready: true, locks: {}, extras: {} },
       navigate: (v) =>
         set((s) => ({ view: v, history: [...s.history, s.view].slice(-40) })),
@@ -122,6 +125,7 @@ export const useVibe = create<VibeState>()(
         })),
       removeFromLibrary: (key) =>
         set((s) => ({ library: s.library.filter((x) => x.key !== key) })),
+      setMatureOk: (v) => set({ matureOk: v }),
       loadEpisodeState: async () => {
         if (get().episodeState.loaded) return;
         try {
@@ -170,6 +174,7 @@ export const useVibe = create<VibeState>()(
         progress: s.progress,
         profile: s.profile,
         library: s.library,
+        matureOk: s.matureOk,
       }),
     },
   ),

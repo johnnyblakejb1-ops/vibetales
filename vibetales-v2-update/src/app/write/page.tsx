@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useVibe } from "@/lib/store";
+import { GENRES } from "@/lib/genres";
+import { GenreIcon } from "@/components/vibetales/genre-icon";
+import { cn } from "@/lib/utils";
 import { Loader2, PenLine, Send, PartyPopper, ShieldCheck, AtSign } from "lucide-react";
 
 const CATEGORIES = ["Drama", "Drama / Movie", "Short story", "Jokes", "Thriller", "Romance", "Other"];
@@ -18,6 +21,7 @@ export default function WritePage() {
   const [author, setAuthor] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [category, setCategory] = useState("Drama");
+  const [genre, setGenre] = useState("Romance");
   const [body, setBody] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [dramaDesc, setDramaDesc] = useState("");
@@ -60,6 +64,7 @@ export default function WritePage() {
                 author,
                 whatsapp,
                 category,
+                genre,
                 body,
                 website,
                 username: profile?.username ?? null,
@@ -201,6 +206,37 @@ export default function WritePage() {
                   </select>
                 </div>
               </div>
+
+              {!isDrama && (
+                <div className="space-y-1.5">
+                  <Label>Genre</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {GENRES.map((g) => {
+                      const active = genre === g.name;
+                      return (
+                        <button
+                          type="button"
+                          key={g.name}
+                          onClick={() => setGenre(g.name)}
+                          className={cn(
+                            "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            active ? g.chipActive : `${g.chip} hover:brightness-125`,
+                          )}
+                        >
+                          <GenreIcon icon={g.icon} className="h-3.5 w-3.5" />
+                          {g.name}
+                          {g.mature ? " · 18+" : ""}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    Pick the shelf your story belongs on — readers browse by
+                    genre. Mature stories are marked 18+ and sit behind an age
+                    check for grown-up readers only.
+                  </p>
+                </div>
+              )}
 
               {isDrama ? (
                 <>

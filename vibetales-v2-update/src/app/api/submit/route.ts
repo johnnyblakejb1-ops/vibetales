@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import { db, dbReady, ensureTable } from "@/lib/submissions";
 import { authProfile, ensureSocial } from "@/lib/social";
+import { GENRES } from "@/lib/genres";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,9 @@ export async function POST(req: Request) {
     const author = String(data?.author ?? "").trim();
     const whatsapp = String(data?.whatsapp ?? "").trim().slice(0, 30);
     const category = String(data?.category ?? "").trim().slice(0, 30);
+    const genreRaw = String(data?.genre ?? "").trim().slice(0, 30);
+    // Only accept genres the app actually knows — anything else is ignored.
+    const genre = GENRES.some((g) => g.name === genreRaw) ? genreRaw : null;
     const body = String(data?.body ?? "").trim();
 
     if (title.length < 3 || title.length > 120) {
@@ -73,9 +77,9 @@ export async function POST(req: Request) {
     }
 
     await db().query(
-      `INSERT INTO submissions (title, author, whatsapp, category, body, author_username)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [title, author, whatsapp, category, body, authorUsername],
+      `INSERT INTO submissions (title, author, whatsapp, category, genre, body, author_username)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [title, author, whatsapp, category, genre, body, authorUsername],
     );
 
     return NextResponse.json({ ok: true });

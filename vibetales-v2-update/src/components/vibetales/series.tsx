@@ -3,12 +3,14 @@
 import { useVibe } from "@/lib/store";
 import { dramaSeries, aiSeries, series as allSeries, getSeries } from "@/content";
 import { useMergedEpisodes, useSeriesUnlocked, useEpisodeSync, type MergedEpisode } from "@/lib/episodes";
-import { GENRES, genresFor } from "@/lib/genres";
+import { GENRES, genresFor, seriesIsMature } from "@/lib/genres";
 import { SeriesCover } from "./home";
 import { SponsoredLink } from "./monetize";
+import { MatureBadge, MatureGate } from "./mature-gate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Lock, ArrowLeft, CheckCircle2, Heart, Search, Zap, Users, GraduationCap, Feather } from "lucide-react";
+import { Clock, Lock, ArrowLeft, CheckCircle2, Heart, Search, Zap, Users, GraduationCap, Feather, Wand2, Flame } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const genreIcons = {
   heart: Heart,
@@ -17,10 +19,14 @@ const genreIcons = {
   users: Users,
   cap: GraduationCap,
   feather: Feather,
+  wand: Wand2,
+  flame: Flame,
 };
 
 export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"; genre?: string }) {
   const navigate = useVibe((s) => s.navigate);
+  const matureOk = useVibe((s) => s.matureOk);
+  const setMatureOk = useVibe((s) => s.setMatureOk);
   useEpisodeSync();
 
   const base = category === "DRAMA" ? dramaSeries : category === "AI" ? aiSeries : allSeries;
@@ -81,6 +87,24 @@ export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"
         </div>
       </div>
 
+      {/* 18+ confirm for the Mature shelf — needed once per device */}
+      {activeGenre === "Mature" && !matureOk && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-600/10 p-4">
+          <p className="text-sm leading-relaxed text-foreground/90">
+            <span className="font-bold text-red-400">18+ shelf.</span> These
+            stories carry mature themes for adult readers only. Confirm your
+            age once and the shelf opens on this device.
+          </p>
+          <Button
+            size="sm"
+            onClick={() => setMatureOk(true)}
+            className="bg-red-600 font-semibold text-white hover:bg-red-500"
+          >
+            I am 18 or older
+          </Button>
+        </div>
+      )}
+
       <div className="space-y-4">
         {list.map((s) => (
           <SeriesListCard key={s.id} id={s.id} />
@@ -99,6 +123,7 @@ export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"
 
 function SeriesListCard({ id }: { id: string }) {
   const navigate = useVibe((s) => s.navigate);
+  const matureOk = useVibe((s) => s.matureOk);
   const s = getSeries(id);
   const episodes = useMergedEpisodes(s);
   const open = useSeriesUnlocked(id);
@@ -106,6 +131,8 @@ function SeriesListCard({ id }: { id: string }) {
   if (!s) return null;
   const minutes = episodes.reduce((a, e) => a + e.minutes, 0);
   const hasLocked = episodes.some((e) => e.locked);
+  const mature = seriesIsMature(s.id);
+  const blurred = mature && !matureOk;
 
   return (
     <button
@@ -113,11 +140,21 @@ function SeriesListCard({ id }: { id: string }) {
       className="flex w-full items-center gap-4 rounded-xl border border-border/60 bg-card p-4 text-left transition-colors hover:border-amber-500/40"
     >
       <div className="w-24 shrink-0 sm:w-32">
-        <SeriesCover gradient={s.gradient} icon={s.icon} />
+        <div className="relative">
+          <div className={cn(blurred && "blur-[5px] saturate-50")}>
+            <SeriesCover gradient={s.gradient} icon={s.icon} />
+          </div>
+          {blurred && (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <MatureBadge className="bg-background/80" />
+            </span>
+          )}
+        </div>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="truncate font-semibold">{s.title}</p>
+          {mature && <MatureBadge />}
           {open && <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-500" />}
         </div>
         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{s.tagline}</p>
@@ -138,6 +175,7 @@ function SeriesListCard({ id }: { id: string }) {
 export function SeriesView({ id }: { id: string }) {
   const navigate = useVibe((s) => s.navigate);
   const progress = useVibe((s) => s.progress);
+  const matureOk = useVibe((s) => s.matureOk);
   useEpisodeSync();
 
   const s = getSeries(id);
@@ -151,9 +189,13 @@ export function SeriesView({ id }: { id: string }) {
   const lastRead = progress[s.id] ?? 0;
   const lastReadEp = episodes.find((e) => e.n === lastRead);
   const showContinue = lastRead > 0 && episodes.some((e) => e.n === lastRead) && lastRead !== episodes[episodes.length - 1]?.n;
+  const mature = seriesIsMature(s.id);
 
   return (
     <div className="space-y-6">
+      {mature && !matureOk && (
+        <MatureGate onDecline={() => navigate({ name: "home" })} />
+      )}
       <button
         onClick={() => navigate({ name: "home" })}
         className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

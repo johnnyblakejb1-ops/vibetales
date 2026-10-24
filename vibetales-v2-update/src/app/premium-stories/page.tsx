@@ -6,7 +6,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { dbReady, ensureTable, listPremium } from "@/lib/submissions";
+import { genreByName } from "@/lib/genres";
 import { PageShell } from "@/components/vibetales/page-chrome";
+import { MatureBadge } from "@/components/vibetales/mature-gate";
 import { ChevronRight, Gem, Lock, PenLine } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ type Story = {
   title: string;
   author: string;
   category: string | null;
+  genre: string | null;
   body: string;
   createdAt: string | Date;
 };
@@ -93,10 +96,23 @@ export default async function PremiumStoriesPage() {
                       <Lock className="h-3 w-3" /> 500 FCFA
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    by <span className="font-medium text-foreground/80">{s.author}</span>
-                    {s.category ? ` · ${s.category}` : ""}
-                    {dateStr ? ` · ${dateStr}` : ""}
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span>
+                      by <span className="font-medium text-foreground/80">{s.author}</span>
+                      {s.category ? ` · ${s.category}` : ""}
+                      {dateStr ? ` · ${dateStr}` : ""}
+                    </span>
+                    {s.genre ? (
+                      (() => {
+                        const g = genreByName(s.genre);
+                        return (
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${g ? g.chip : "border-border/60"}`}>
+                            {g?.name ?? s.genre}
+                          </span>
+                        );
+                      })()
+                    ) : null}
+                    {(s.genre === "Mature" || s.category === "Mature") && <MatureBadge />}
                   </p>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                     {teaser}

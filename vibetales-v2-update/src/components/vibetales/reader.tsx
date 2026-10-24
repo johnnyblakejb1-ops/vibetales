@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useVibe } from "@/lib/store";
 import { useMergedEpisodes, useSeriesUnlocked, useEpisodeSync } from "@/lib/episodes";
 import { getSeries } from "@/content";
+import { seriesIsMature } from "@/lib/genres";
 import { SponsoredLink } from "./monetize";
 import { ReactionButtons, CommentsPanel } from "./social";
+import { MatureGate } from "./mature-gate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -35,6 +37,7 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
   const refreshMyUnlocks = useVibe((s) => s.refreshMyUnlocks);
   const library = useVibe((s) => s.library);
   const saveToLibrary = useVibe((s) => s.saveToLibrary);
+  const matureOk = useVibe((s) => s.matureOk);
   const { toast } = useToast();
   useEpisodeSync();
 
@@ -242,6 +245,9 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
 
   return (
     <article className="mx-auto max-w-2xl">
+      {seriesIsMature(id) && !matureOk && (
+        <MatureGate onDecline={() => navigate({ name: "series", id })} />
+      )}
       <button
         onClick={() => navigate({ name: "series", id: series.id })}
         className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

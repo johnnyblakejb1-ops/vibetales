@@ -7,13 +7,15 @@
 
 export type Genre = {
   name: string;
-  icon: "heart" | "search" | "zap" | "users" | "cap" | "feather";
+  icon: "heart" | "search" | "zap" | "users" | "cap" | "feather" | "wand" | "flame";
   /** small filter chip */
   chip: string;
   chipActive: string;
   /** gradient for the big browse cards */
   card: string;
   blurb: string;
+  /** 18+ — readers must confirm their age before opening these stories */
+  mature?: boolean;
 };
 
 export const GENRES: Genre[] = [
@@ -65,6 +67,23 @@ export const GENRES: Genre[] = [
     card: "from-emerald-600 to-teal-700",
     blurb: "Quick, gripping reads you finish in one sit",
   },
+  {
+    name: "Fantasy",
+    icon: "wand",
+    chip: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-400",
+    chipActive: "border-fuchsia-500 bg-fuchsia-500 text-white",
+    card: "from-fuchsia-600 to-purple-900",
+    blurb: "Magic, myth and worlds beyond our own",
+  },
+  {
+    name: "Mature",
+    icon: "flame",
+    chip: "border-red-500/40 bg-red-500/10 text-red-400",
+    chipActive: "border-red-500 bg-red-500 text-white",
+    card: "from-red-700 to-rose-950",
+    blurb: "Bold, spicy stories — strictly for grown-ups",
+    mature: true,
+  },
 ];
 
 /** Which genres each story belongs to (mapped by id, stable). */
@@ -81,4 +100,14 @@ export function genresFor(seriesId: string): string[] {
 
 export function genreByName(name: string): Genre | undefined {
   return GENRES.find((g) => g.name === name);
+}
+
+/** True when any of the given genre names is the 18+ Mature shelf. */
+export function isMatureGenres(names: (string | null | undefined)[]): boolean {
+  return names.some((n) => n === "Mature");
+}
+
+/** True when a story (by its genre list) sits on the 18+ shelf. */
+export function seriesIsMature(seriesId: string): boolean {
+  return genresFor(seriesId).includes("Mature");
 }

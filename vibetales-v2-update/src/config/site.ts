@@ -13,7 +13,7 @@ export const site = {
   // match the name MTN shows when readers send money, so they can verify.
   momo: {
     number: "652 991 492",
-    name: "VibeTales", // name registered on the MoMo account
+    name: "Prince Alorge", // name registered on the MoMo account
     price: 500, // FCFA per premium series unlock
     currency: "FCFA",
   },

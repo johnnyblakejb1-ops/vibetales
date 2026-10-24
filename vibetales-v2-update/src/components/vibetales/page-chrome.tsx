@@ -32,7 +32,7 @@ export function PageHeader({ backLabel = "Back to stories" }: { backLabel?: stri
 export function PageFooter() {
   return (
     <footer className="mt-auto border-t border-border/60 bg-background">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-1 px-4 pb-8 pt-6 text-center text-xs text-muted-foreground">
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-1 px-4 pb-28 pt-6 text-center text-xs text-muted-foreground md:pb-32">
         <p className="font-semibold text-foreground/80">{site.name}</p>
         <p>{site.tagline}</p>
         <p className="mt-1 text-[11px] opacity-70">
@@ -54,7 +54,7 @@ export function PageShell({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <PageHeader backLabel={backLabel} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:pb-32">{children}</main>
       <PageFooter />
       <BottomNav />
     </div>

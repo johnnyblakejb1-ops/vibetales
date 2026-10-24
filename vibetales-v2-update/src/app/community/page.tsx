@@ -23,6 +23,7 @@ type Story = {
   author: string;
   author_username: string | null;
   category: string | null;
+  genre: string | null;
   body: string;
   createdAt: string | Date;
 };
@@ -48,6 +49,7 @@ export default async function CommunityPage() {
     author: s.author,
     authorUsername: s.author_username ?? null,
     category: s.category,
+    genre: s.genre ?? null,
     body: s.body,
     createdAt: typeof s.createdAt === "string" ? s.createdAt : s.createdAt.toISOString(),
   }));

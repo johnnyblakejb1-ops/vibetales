@@ -44,7 +44,7 @@ export default async function PremiumStoryPage({ params }: Props) {
   const numId = Number(id);
 
   let story:
-    | { id: number; title: string; author: string; category: string | null; body: string; createdAt: Date }
+    | { id: number; title: string; author: string; category: string | null; genre: string | null; body: string; createdAt: Date }
     | null = null;
   let problem: "db" | "notfound" | "badid" | null = null;
 
@@ -56,11 +56,11 @@ export default async function PremiumStoryPage({ params }: Props) {
     try {
       await ensureTable();
       const result = await db().query(
-        `SELECT id, title, author, category, body, created_at FROM submissions WHERE id = $1 AND status = 'premium' LIMIT 1`,
+        `SELECT id, title, author, category, genre, body, created_at FROM submissions WHERE id = $1 AND status = 'premium' LIMIT 1`,
         [numId],
       );
       const row = result.rows[0] as
-        | { id: number; title: string; author: string; category: string | null; body: string; created_at: Date }
+        | { id: number; title: string; author: string; category: string | null; genre: string | null; body: string; created_at: Date }
         | undefined;
       if (row) {
         story = { ...row, createdAt: row.created_at };
@@ -143,7 +143,12 @@ export default async function PremiumStoryPage({ params }: Props) {
           …
         </p>
 
-        <PremiumStoryUnlock id={story!.id} title={story!.title} author={story!.author} />
+        <PremiumStoryUnlock
+          id={story!.id}
+          title={story!.title}
+          author={story!.author}
+          mature={story!.genre === "Mature" || story!.category === "Mature"}
+        />
       </article>
     </PageShell>
   );

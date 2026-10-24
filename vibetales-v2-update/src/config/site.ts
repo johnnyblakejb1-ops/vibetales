@@ -30,15 +30,9 @@ export const site = {
   sponsorUrl: "https://asiafilm.org/4/bbfa1263015f3f2ddd4074094b42d54e",
 
   // ---- Unlock codes ----
-  // After you confirm a MoMo payment on WhatsApp, send the reader a code
-  // from this list. Typing any code below unlocks ALL premium series.
-  // Add or remove codes freely — each reader gets one code, so you know
-  // roughly who paid. Codes cannot be "used twice" tracked, but the unlock
-  // lives only in each reader's own browser.
-  unlockCodes: ["VIBE-PAID-01", "VIBE-PAID-02"],
-
-  // Demo code is switched OFF for launch (empty string = hidden and
-  // inactive). If you ever need it for testing again, put "VIBE-DEMO"
-  // back in unlockCodes above AND here.
-  demoCode: "",
+  // Codes now live ONLY on the server (src/lib/codes.ts) — readers can
+  // never see them in the page source. Edit that file to add/remove codes.
+  // The main way readers get unlocked now: you tap "Unlock for a reader"
+  // in the Owner Room after their MoMo payment — tied to their @name,
+  // works on every device they sign in from.
 };

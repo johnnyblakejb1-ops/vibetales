@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useVibe, isUnlocked } from "@/lib/store";
+import { useVibe, allUnlocked } from "@/lib/store";
 import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
 import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +61,7 @@ export function HomeView() {
   const navigate = useVibe((s) => s.navigate);
   const progress = useVibe((s) => s.progress);
   const unlocked = useVibe((s) => s.unlocked);
+  const serverUnlocked = useVibe((s) => s.serverUnlocked);
 
   const continueId = Object.keys(progress)[0];
   const continueSeries = continueId
@@ -172,7 +173,7 @@ export function HomeView() {
                 <p className="line-clamp-2 text-xs text-muted-foreground">{s.tagline}</p>
                 <div className="flex items-center gap-2 pt-1 text-[11px] text-muted-foreground">
                   <Clock className="h-3 w-3" /> {totalMinutes(s)} min
-                  {isUnlocked(unlocked, s.id) && (
+                  {allUnlocked(unlocked, serverUnlocked, s.id) && (
                     <Badge variant="outline" className="h-5 border-amber-500/40 px-1.5 text-[10px] text-amber-500">
                       Unlocked
                     </Badge>

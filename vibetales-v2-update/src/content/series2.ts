@@ -135,6 +135,7 @@ They had been a test of what the others would do to her, once she was found.`,
       n: 5,
       title: "The Codicil",
       minutes: 6,
+      premium: true,
       hook: "A stranger walked into the parlour and asked for forty percent. Tabi stood up to swear for him.",
       body: `Day thirty arrived the way judgements do — quietly, with everybody already seated.
 

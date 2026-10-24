@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { site } from "@/config/site";
+import { useVibe } from "@/lib/store";
 import { CheckCircle2, Gem, Loader2, Lock, MessageCircle } from "lucide-react";
 
 const CODE_KEY = "vt_premium_code";
@@ -27,6 +28,7 @@ export function PremiumStoryUnlock({
   const [body, setBody] = useState<string | null>(null);
   const [status, setStatus] = useState<"locked" | "loading" | "error">("locked");
   const [error, setError] = useState("");
+  const profile = useVibe((s) => s.profile);
 
   async function tryCode(tryValue: string, silent = false) {
     if (!tryValue.trim()) return;
@@ -35,7 +37,11 @@ export function PremiumStoryUnlock({
       const res = await fetch("/api/premium-story", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, code: tryValue.trim() }),
+        body: JSON.stringify({
+          id,
+          code: tryValue.trim(),
+          ...(profile ? { username: profile.username, token: profile.token } : {}),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -73,6 +79,29 @@ export function PremiumStoryUnlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  // The Owner can unlock this story for a reader's ACCOUNT (Owner Room →
+  // "Unlock for a reader"). Signed-in readers check silently on open.
+  useEffect(() => {
+    if (!profile) return;
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/premium-story", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, username: profile.username, token: profile.token }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (alive && res.ok && data.ok) setBody(data.body as string);
+      } catch {
+        // offline — the code entry still works
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [id, profile]);
+
   if (body !== null) {
     return (
       <div className="mt-6 space-y-4">
@@ -87,7 +116,7 @@ export function PremiumStoryUnlock({
   }
 
   const waText = encodeURIComponent(
-    `Hi VibeTales! I want to read "${title}" on the Premium shelf. I am sending ${site.momo.price} ${site.momo.currency} to ${site.momo.number} (${site.momo.name}) now. My name is:`,
+    `Hi VibeTales! I want to read "${title}" on the Premium shelf. I am sending ${site.momo.price} ${site.momo.currency} to ${site.momo.number} (${site.momo.name}) now.${profile ? ` My reader name is @${profile.username}.` : ""} Transaction ID:`,
   );
 
   return (
@@ -122,7 +151,14 @@ export function PremiumStoryUnlock({
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-500">
               2
             </span>
-            <span>Send the proof on WhatsApp — we reply with your code, usually within minutes.</span>
+            <span>
+              Send the proof on WhatsApp{profile ? (
+                <> — your name <strong>@{profile.username}</strong> is already in the message</>
+              ) : (
+                <> — we reply with your code, usually within minutes</>
+              )}
+              .
+            </span>
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-500">

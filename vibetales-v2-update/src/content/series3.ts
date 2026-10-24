@@ -122,6 +122,7 @@ It ends where every campus rumour starts: at the door of Room 12, at two o'clock
       n: 5,
       title: "Demolition",
       minutes: 6,
+      premium: true,
       hook: "The school gave Block C seven days. The order had a signature. The recording had a voice. They matched.",
       body: `The notice went up on a Monday, laminated, official, the colour of bad news:
 

@@ -251,3 +251,66 @@ text, then you paste it into the /write page — same result.
 **Names fix in this version:** joining no longer rejects names with
 spaces or capitals — "Johnny Blake" becomes @johnny_blake
 automatically, on the form and behind the scenes.
+
+---
+
+## v4.2 — Every episode in YOUR hands (locks, per-reader unlocks, new chapters)
+
+**The rule of the house:** once a story goes on sale, every episode
+after the first locked one is locked too. That rule was broken by
+accident — Hostel 12 Ep 5 ("Demolition") and Papa's Will Ep 5
+("The Codicil") were free while Ep 4 was on sale. Fixed in this
+version: both Ep 5s are locked like their Ep 4, and no episode can
+accidentally ship free again — new chapters are locked by default.
+
+### Your two new Owner Room cards
+
+**1. "Stories & Episodes" (amber card)**
+- Every story is listed with its episode count and how many are
+  locked/free. Tap "Manage" to see every chapter.
+- Next to each episode there is a switch:
+  - "Free" button on a locked episode = make it free for everybody.
+  - "Lock" button on a free episode = put it behind the 500 FCFA paywall.
+  Changes apply to every reader's phone immediately, no redeploy.
+- **Add an episode to an existing story:** pick the story, write the
+  title and the text (empty line between paragraphs), leave
+  "Lock this episode" ticked, press "Add episode". The story
+  automatically knows it is the next chapter — readers continue
+  exactly where they stopped. Episodes YOU added can also be edited
+  (pencil) or deleted (bin) later.
+
+**2. "Unlock for a reader" (purple card) — the lock that opens for ONE reader**
+- When a reader pays the 500 FCFA and sends proof on WhatsApp, their
+  message already contains their @name (the site puts it there).
+- Type the @name, choose the story (or "EVERYTHING"), press
+  "Open the lock for this reader".
+- The unlock is saved on their ACCOUNT: it opens on every phone they
+  sign in from, they keep it, and you can Revoke it anytime.
+- The app checks the name for you — if nobody joined with that @name
+  yet, it tells you instead of silently failing.
+- Every unlock you grant is listed with your MoMo note.
+
+### What the reader experiences
+1. Opens a locked episode -> sees a teaser + the payment steps.
+2. If they have no account: "Join free first" (20 seconds) — because
+   the unlock needs a name to attach to.
+3. Pays 500 FCFA, taps WhatsApp — @name + story title pre-filled.
+4. You grant the unlock in the Owner Room.
+5. Reader presses "I've paid — check now" -> the episode opens and
+   they continue exactly where they stopped. Readers who were granted
+   while offline just open the episode normally — the app checks
+   their account automatically.
+
+### Unlock codes — safer now
+- The codes (VIBE-PAID-01 / VIBE-PAID-02) are no longer visible in
+  the page source. They are checked on the server only.
+- A code now unlocks the reader's ACCOUNT (they must Join/sign in
+  first), so an unlock is never lost when they change phone.
+- Edit codes in `vibetales-v2-update/src/lib/codes.ts`.
+- Premium shelf stories work the same: the Owner grant opens them,
+  and a code typed while signed in is remembered on the account.
+
+**Still required (one-time, already done if you followed v2):** the
+Vercel database (Storage tab) — locks, added episodes and reader
+unlocks all live there. If the database is ever disconnected the app
+falls back to the lock states shipped inside the code and tells you.

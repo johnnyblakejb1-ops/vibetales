@@ -25,15 +25,49 @@ type Story = {
   category: string | null;
   genre: string | null;
   body: string;
-  createdAt: string | Date;
+  createdAt: string | Date | null;
 };
 
-async function getApprovedStories(): Promise<{ stories: Story[]; error: boolean }> {
+/** Any date-ish value -> ISO string, or "" when missing/invalid.
+ *  Never throws — the card treats "" as "no date shown". */
+function isoOf(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (v instanceof Date) return isNaN(v.getTime()) ? "" : v.toISOString();
+  if (v === null || v === undefined) return "";
+  const d = new Date(v as string);
+  return isNaN(d.getTime()) ? "" : d.toISOString();
+}
+
+async function getApprovedStories(): Promise<{
+  stories: {
+    id: number;
+    title: string;
+    author: string;
+    authorUsername: string | null;
+    category: string | null;
+    genre: string | null;
+    body: string;
+    createdAt: string;
+  }[];
+  error: boolean;
+}> {
   if (!dbReady()) return { stories: [], error: false };
   try {
     await ensureTable();
-    const rows = await listApproved();
-    return { stories: rows as unknown as Story[], error: false };
+    const rows = (await listApproved()) as unknown as Story[];
+    // Reshaping happens INSIDE the guard on purpose: if the database ever
+    // hands us something unexpected, the page must still render.
+    const cards = rows.map((s) => ({
+      id: s.id,
+      title: s.title,
+      author: s.author,
+      authorUsername: s.author_username ?? null,
+      category: s.category,
+      genre: s.genre ?? null,
+      body: s.body,
+      createdAt: isoOf(s.createdAt),
+    }));
+    return { stories: cards, error: false };
   } catch (err) {
     console.error("community load error:", err);
     return { stories: [], error: true };
@@ -42,17 +76,6 @@ async function getApprovedStories(): Promise<{ stories: Story[]; error: boolean 
 
 export default async function CommunityPage() {
   const { stories, error } = await getApprovedStories();
-
-  const cards = stories.map((s) => ({
-    id: s.id,
-    title: s.title,
-    author: s.author,
-    authorUsername: s.author_username ?? null,
-    category: s.category,
-    genre: s.genre ?? null,
-    body: s.body,
-    createdAt: typeof s.createdAt === "string" ? s.createdAt : s.createdAt.toISOString(),
-  }));
 
   return (
     <PageShell backLabel="Back to stories">
@@ -74,7 +97,7 @@ export default async function CommunityPage() {
             <p>Community stories are warming up. Please check back in a little while.</p>
           </div>
         ) : (
-          <CommunityCards stories={cards} />
+          <CommunityCards stories={stories} />
         )}
 
         <Link

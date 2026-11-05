@@ -79,9 +79,25 @@ export async function ensureTable() {
   await db().query(`ALTER TABLE submissions ADD COLUMN IF NOT EXISTS genre TEXT`);
 }
 
+/** One DB row reshaped for the app: created_at -> createdAt (ISO string).
+ *  Postgres hands us snake_case Date objects; every page in the app
+ *  expects camelCase strings, so we rename ONCE here at the source. */
+function shapeRow(row: Record<string, unknown>) {
+  const { created_at, ...rest } = row;
+  return {
+    ...rest,
+    createdAt:
+      created_at instanceof Date
+        ? created_at.toISOString()
+        : typeof created_at === "string"
+          ? created_at
+          : null,
+  };
+}
+
 /** Stories the owner approved — shown on the Community page. */
 export async function listApproved(): Promise<
-  { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; created_at: string }[]
+  { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; createdAt: string | null }[]
 > {
   const result = await db().query(
     `SELECT id, title, author, author_username, category, genre, body, created_at
@@ -90,12 +106,12 @@ export async function listApproved(): Promise<
      ORDER BY created_at DESC
      LIMIT 100`,
   );
-  return result.rows as { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; created_at: string }[];
+  return (result.rows as Record<string, unknown>[]).map(shapeRow) as { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; createdAt: string | null }[];
 }
 
 /** Stories the owner put on sale — shown on the Premium shelf (paid unlocks). */
 export async function listPremium(): Promise<
-  { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; created_at: string }[]
+  { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; createdAt: string | null }[]
 > {
   const result = await db().query(
     `SELECT id, title, author, author_username, category, genre, body, created_at
@@ -104,7 +120,7 @@ export async function listPremium(): Promise<
      ORDER BY created_at DESC
      LIMIT 100`,
   );
-  return result.rows as { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; created_at: string }[];
+  return (result.rows as Record<string, unknown>[]).map(shapeRow) as { id: number; title: string; author: string; author_username: string | null; category: string | null; genre: string | null; body: string; createdAt: string | null }[];
 }
 
 /** One premium story by id — used by the unlock API to deliver the full text. */

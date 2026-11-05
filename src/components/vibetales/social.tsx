@@ -45,7 +45,7 @@ export function RichText({ text, onTag }: RichProps) {
               onClick={onTag ? () => onTag(p) : undefined}
               className={cn(
                 "font-medium",
-                p[0] === "#" ? "text-amber-500 hover:underline" : "text-rose-400 hover:underline",
+                p[0] === "#" ? "text-violet-300 hover:underline" : "text-rose-400 hover:underline",
                 !onTag && "cursor-default hover:no-underline",
               )}
             >
@@ -136,7 +136,7 @@ export function ReactionButtons({
           "inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors",
           btn,
           state.mine === 1
-            ? "border-amber-500/50 bg-amber-500/15 text-amber-500"
+            ? "border-violet-500/50 bg-violet-500/15 text-violet-300"
             : "border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground",
         )}
         aria-label="Like"
@@ -329,7 +329,7 @@ export function CommentsPanel({ target }: { target: string }) {
           size="sm"
           onClick={send}
           disabled={sending || !draft.trim()}
-          className="bg-amber-500 font-semibold text-black hover:bg-amber-400"
+          className="btn-gold font-bold text-[#241604]"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Post"}
         </Button>
@@ -404,7 +404,7 @@ function CommentBubble({
   return (
     <div className="rounded-xl border border-border/60 bg-card px-3.5 py-2.5">
       <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className={cn("font-semibold", me === c.username ? "text-amber-500" : "text-foreground/85")}>
+        <span className={cn("font-semibold", me === c.username ? "text-violet-300" : "text-foreground/85")}>
           @{c.username}
         </span>
         <span className="text-muted-foreground">{timeAgo(c.created_at)}</span>
@@ -513,7 +513,7 @@ export function FollowButton({ username, compact }: { username: string; compact?
         compact ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-1.5 text-xs",
         following
           ? "border-border/60 bg-muted text-muted-foreground"
-          : "border-amber-500/50 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20",
+          : "border-violet-500/50 bg-violet-500/10 text-violet-300 hover:bg-violet-500/20",
       )}
     >
       {busy ? (

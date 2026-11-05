@@ -80,7 +80,7 @@ export function LibraryView() {
           </p>
           <Button
             onClick={() => navigate({ name: "list", category: "ALL" })}
-            className="mt-4 bg-amber-500 font-semibold text-black hover:bg-amber-400"
+            className="mt-4 btn-gold font-bold text-[#241604]"
           >
             Find a story to save
           </Button>

@@ -129,9 +129,9 @@ export function PushNotifications() {
 
   return (
     <div className="fixed inset-x-0 bottom-20 z-50 px-4 md:bottom-6 md:right-6 md:left-auto md:max-w-sm">
-      <div className="rounded-2xl border border-amber-500/40 bg-card/95 p-4 shadow-xl backdrop-blur">
+      <div className="rounded-2xl border border-violet-500/40 bg-card/95 p-4 shadow-xl backdrop-blur">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-600">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500">
             <BellRing className="h-5 w-5 text-white" />
           </span>
           <div className="min-w-0">
@@ -156,7 +156,7 @@ export function PushNotifications() {
           <Button
             onClick={enable}
             disabled={busy}
-            className="mt-3 w-full bg-amber-500 font-semibold text-black hover:bg-amber-400"
+            className="mt-3 w-full btn-neon font-bold"
           >
             <Bell className="mr-2 h-4 w-4" />
             {busy ? "Switching on…" : "Turn on alerts"}

@@ -132,7 +132,7 @@ export default async function PremiumStoriesPage() {
           className="group flex items-center justify-between rounded-xl border border-amber-500/40 bg-amber-500/[0.08] p-5 transition-colors hover:bg-amber-500/[0.14]"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-rose-600">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600">
               <PenLine className="h-5 w-5 text-white" />
             </span>
             <div>

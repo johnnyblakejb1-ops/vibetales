@@ -439,7 +439,7 @@ export function MovieFeed() {
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <span className="pointer-events-none flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur">
-          <Flame className="h-4 w-4 text-amber-500" /> Drama Series
+          <Flame className="h-4 w-4 text-fuchsia-400" /> Drama Series
         </span>
         <button
           onClick={() => {
@@ -456,7 +456,7 @@ export function MovieFeed() {
       {/* transient hint */}
       {hint && (
         <div className="pointer-events-none absolute left-1/2 top-20 z-30 -translate-x-1/2">
-          <span className="rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-black shadow-lg">
+          <span className="rounded-full btn-gold px-4 py-1.5 text-xs font-bold text-[#241604] shadow-lg">
             {hint}
           </span>
         </div>
@@ -607,7 +607,7 @@ export function MovieFeed() {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-20 md:pb-28">
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
                   <div
-                    className="h-full rounded-full bg-amber-500 transition-[width] duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-[width] duration-300"
                     style={{ width: `${Math.round((isActive ? progress : 0) * 100)}%` }}
                   />
                 </div>
@@ -706,7 +706,7 @@ export function MovieFeed() {
                 <button
                   key={m.id}
                   onClick={() => choose(m.id)}
-                  className="group overflow-hidden rounded-xl border border-white/10 bg-card text-left transition-colors hover:border-amber-500/50"
+                  className="group overflow-hidden rounded-xl border border-white/10 bg-card text-left transition-colors hover:border-violet-500/50"
                 >
                   <div className={cn("relative flex h-28 items-center justify-center bg-gradient-to-br", m.gradient)}>
                     {yt ? (

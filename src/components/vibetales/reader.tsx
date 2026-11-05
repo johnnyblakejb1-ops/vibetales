@@ -284,7 +284,7 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
               <div className="mt-5 space-y-3 text-center">
                 <Button
                   onClick={() => setAuthOpen(true)}
-                  className="w-full bg-amber-500 font-semibold text-black hover:bg-amber-400"
+                  className="w-full btn-gold font-bold text-[#241604]"
                 >
                   <UserPlus className="mr-1.5 h-4 w-4" /> Join free first — it takes 20 seconds
                 </Button>
@@ -337,7 +337,7 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
                 <Button
                   onClick={checkNow}
                   disabled={checking}
-                  className="bg-amber-500 font-semibold text-black hover:bg-amber-400"
+                  className="btn-gold font-bold text-[#241604]"
                 >
                   {checking ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1.5 h-4 w-4" />}
                   I&apos;ve paid — check now
@@ -368,7 +368,7 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
         </div>
       ) : bodyState === "loading" ? (
         <div className="mt-10 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-amber-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-fuchsia-400" />
         </div>
       ) : bodyState === "error" ? (
         <div className="mt-8 rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-center">
@@ -425,7 +425,7 @@ export function ReaderView({ id, ep }: { id: string; ep: number }) {
               {next ? (
                 <Button
                   onClick={() => navigate({ name: "reader", id: series.id, ep: next.n })}
-                  className="bg-amber-500 font-semibold text-black hover:bg-amber-400"
+                  className="btn-gold font-bold text-[#241604]"
                 >
                   {next.locked && !storyUnlocked ? (
                     <>

@@ -21,10 +21,10 @@ export function SponsoredLink({
       href={site.sponsorUrl}
       target="_blank"
       rel="sponsored noopener noreferrer"
-      className={`group flex items-center justify-between rounded-xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-transparent to-rose-500/10 px-4 py-3 transition-colors hover:border-amber-500/50 ${className}`}
+      className={`group flex items-center justify-between rounded-xl border border-violet-500/25 bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 px-4 py-3 transition-colors hover:border-violet-500/50 ${className}`}
     >
       <span className="flex items-center gap-2">
-        <Badge variant="outline" className="border-amber-500/40 text-[10px] uppercase tracking-wider text-amber-500">
+        <Badge variant="outline" className="border-cyan-500/40 text-[10px] uppercase tracking-wider text-cyan-300">
           Ad
         </Badge>
         <span className="text-sm font-medium">{label}</span>

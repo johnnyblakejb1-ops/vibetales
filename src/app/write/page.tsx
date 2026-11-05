@@ -89,7 +89,7 @@ export default function WritePage() {
     <PageShell backLabel="Back to stories">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-600">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-rose-600">
             <PenLine className="h-6 w-6 text-white" />
           </div>
           <div>
@@ -101,8 +101,8 @@ export default function WritePage() {
         </div>
 
         {sent ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-6 text-center">
-            <PartyPopper className="mx-auto h-10 w-10 text-amber-500" />
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-6 text-center">
+            <PartyPopper className="mx-auto h-10 w-10 text-emerald-400" />
             <h2 className="mt-3 text-xl font-bold">{isDrama ? "Drama sent!" : "Story sent!"}</h2>
             <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
               {isDrama ? (
@@ -135,7 +135,7 @@ export default function WritePage() {
                 setVideoUrl("");
                 setDramaDesc("");
               }}
-              className="mt-5 bg-amber-500 font-semibold text-black hover:bg-amber-400"
+              className="mt-5 btn-gold font-bold text-[#241604]"
             >
               Send another story
             </Button>
@@ -313,7 +313,7 @@ export default function WritePage() {
             <Button
               type="submit"
               disabled={!canSend}
-              className="h-11 w-full bg-amber-500 text-base font-semibold text-black hover:bg-amber-400"
+              className="h-11 w-full btn-gold text-base font-bold text-[#241604]"
             >
               {sending ? (
                 <>
@@ -327,7 +327,7 @@ export default function WritePage() {
             </Button>
 
             <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
               Your story stays yours. Nothing is published without approval, and if we sell it as
               premium, we agree on your share on WhatsApp first.
             </p>

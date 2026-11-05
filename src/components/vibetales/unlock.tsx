@@ -135,7 +135,7 @@ export function UnlockView() {
       </button>
 
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-600">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600">
           <Gem className="h-6 w-6 text-white" />
         </div>
         <div>
@@ -156,7 +156,7 @@ export function UnlockView() {
             You were reading: {pendingSeries?.title ?? "a story"} — Episode {pendingUnlock.ep}
           </p>
           {open ? (
-            <Button onClick={continueReading} className="mt-3 w-full bg-amber-500 font-semibold text-black hover:bg-amber-400">
+            <Button onClick={continueReading} className="mt-3 w-full btn-gold font-bold text-[#241604]">
               Continue reading <ArrowRight className="ml-1.5 h-4 w-4" />
             </Button>
           ) : (
@@ -203,7 +203,7 @@ export function UnlockView() {
                   Tip: <span className="font-semibold text-foreground">Join free</span> before paying — your @name
                   is how we find you, and the unlock follows you onto every phone you sign in on.
                 </p>
-                <Button onClick={() => setAuthOpen(true)} size="sm" className="mt-2 bg-amber-500 font-semibold text-black hover:bg-amber-400">
+                <Button onClick={() => setAuthOpen(true)} size="sm" className="mt-2 btn-gold font-bold text-[#241604]">
                   <UserPlus className="mr-1.5 h-3.5 w-3.5" /> Join free
                 </Button>
               </div>
@@ -241,7 +241,7 @@ export function UnlockView() {
             <Button
               onClick={redeemCode}
               disabled={busy || !code.trim()}
-              className="mt-3 w-full bg-amber-500 font-semibold text-black hover:bg-amber-400"
+              className="mt-3 w-full btn-gold font-bold text-[#241604]"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Unlock on my account"}
             </Button>

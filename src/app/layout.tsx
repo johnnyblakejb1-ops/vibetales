@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { PwaRegister } from "@/components/vibetales/pwa";
 import { PushNotifications } from "@/components/vibetales/push-invite";
 import { AuthDialog } from "@/components/vibetales/auth";
+import { Aurora } from "@/components/vibetales/fx";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,12 +17,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://vibetales.vercel.app"),
   title: "VibeTales — Stories you can't stop reading",
   description:
-    "Binge-worthy drama series, cliffhanger episodes, fresh original jokes and stories from new writers. Read free, unlock premium.",
-  keywords: ["VibeTales", "drama series", "stories", "jokes", "swipe stories", "Cameroon", "binge reading"],
+    "The global entertainment nexus — binge-worthy drama series, cliffhanger episodes, fresh original jokes and stories from new writers worldwide. Read free, unlock premium.",
+  keywords: ["VibeTales", "drama series", "stories", "jokes", "swipe stories", "global entertainment", "binge reading"],
   authors: [{ name: "VibeTales" }],
   applicationName: "VibeTales",
   manifest: "/manifest.json",
@@ -59,7 +65,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#0a0a18",
   width: "device-width",
   initialScale: 1,
 };
@@ -72,8 +78,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased bg-background text-foreground`}
       >
+        <Aurora />
         {children}
         <Toaster />
         <PwaRegister />

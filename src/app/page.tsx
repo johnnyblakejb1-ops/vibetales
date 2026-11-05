@@ -27,7 +27,7 @@ export default function App() {
           : view.name;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col text-foreground">
       <AppHeader />
 
       {history.length > 0 && view.name !== "home" && (
@@ -38,7 +38,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 md:pb-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:pb-10">
         <AnimatePresence mode="wait">
           <motion.div
             key={key}

@@ -37,7 +37,7 @@ function JokeCard({ id, setup, punchline, tag }: { id: string; setup: string; pu
       <div className="mt-3 flex items-center justify-between gap-3">
         <button
           onClick={() => setOpen((o) => !o)}
-          className="text-left text-sm font-medium text-amber-500 transition-colors hover:text-amber-400"
+          className="text-left text-sm font-medium text-fuchsia-300 transition-colors hover:text-fuchsia-300"
           aria-expanded={open}
         >
           {open ? "Punchline:" : "Tap for punchline..."}
@@ -69,7 +69,7 @@ export function JokesView() {
     <div className="space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Laugh className="h-6 w-6 text-amber-500" /> Jokes
+          <Laugh className="h-6 w-6 text-fuchsia-400" /> Jokes
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Original, home-grown humour. Tap to reveal, laugh, react, argue in the comments.

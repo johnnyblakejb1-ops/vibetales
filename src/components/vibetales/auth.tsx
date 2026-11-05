@@ -143,7 +143,7 @@ export function AuthDialog() {
           <Button
             type="submit"
             disabled={busy || !username.trim() || password.length < 4}
-            className="w-full bg-amber-500 font-semibold text-black hover:bg-amber-400"
+            className="w-full btn-neon font-bold"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -185,7 +185,7 @@ export function AuthButton() {
   return (
     <div className="flex items-center gap-1.5">
       <span
-        className="flex h-9 items-center rounded-full bg-amber-500/15 px-3 text-sm font-semibold text-amber-500"
+        className="flex h-9 items-center rounded-full bg-violet-500/15 px-3 text-sm font-semibold text-violet-300"
         title="You are signed in"
       >
         <UserRoundPlus className="mr-1.5 h-4 w-4" />

@@ -62,7 +62,7 @@ export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"
             onClick={() => navigate({ name: "list", category })}
             className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               !activeGenre
-                ? "border-amber-500 bg-amber-500 text-black"
+                ? "border-violet-500 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white"
                 : "border-border/60 bg-card text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -137,7 +137,7 @@ function SeriesListCard({ id }: { id: string }) {
   return (
     <button
       onClick={() => navigate({ name: "series", id: s.id })}
-      className="flex w-full items-center gap-4 rounded-xl border border-border/60 bg-card p-4 text-left transition-colors hover:border-amber-500/40"
+      className="flex w-full items-center gap-4 rounded-xl border border-border/60 bg-card p-4 text-left transition-colors hover:border-violet-500/40"
     >
       <div className="w-24 shrink-0 sm:w-32">
         <div className="relative">
@@ -155,7 +155,7 @@ function SeriesListCard({ id }: { id: string }) {
         <div className="flex items-center gap-2">
           <p className="truncate font-semibold">{s.title}</p>
           {mature && <MatureBadge />}
-          {open && <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-500" />}
+          {open && <CheckCircle2 className="h-4 w-4 shrink-0 text-fuchsia-400" />}
         </div>
         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{s.tagline}</p>
         <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
@@ -235,7 +235,7 @@ export function SeriesView({ id }: { id: string }) {
       {showContinue && lastReadEp && (
         <Button
           onClick={() => navigate({ name: "reader", id: s.id, ep: lastReadEp.n })}
-          className="w-full bg-amber-500 font-semibold text-black hover:bg-amber-400"
+          className="w-full btn-gold font-bold text-[#241604]"
         >
           Continue — Episode {lastReadEp.n}: {lastReadEp.title}
         </Button>
@@ -252,7 +252,7 @@ export function SeriesView({ id }: { id: string }) {
               className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-colors ${
                 locked
                   ? "border-amber-500/25 bg-amber-500/[0.04] hover:border-amber-500/50"
-                  : "border-border/60 bg-card hover:border-amber-500/40"
+                  : "border-border/60 bg-card hover:border-violet-500/40"
               }`}
             >
               <div

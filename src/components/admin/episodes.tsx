@@ -13,8 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   BookOpen, Loader2, Lock, LockOpen, Pencil, Plus, RefreshCw, Trash2, X,
 } from "lucide-react";
-import { Panel, FieldLabel } from "./panel";
-import type { ExtraMeta, StoriesState } from "./shared";
+import { Panel, FieldLabel } from "./kit";
+import type { ExtraMeta, StoriesState } from "./types";
 
 export function EpisodesCard({ password }: { password: string }) {
   const [data, setData] = useState<StoriesState | null>(null);

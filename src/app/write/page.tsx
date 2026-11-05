@@ -88,20 +88,23 @@ export default function WritePage() {
   return (
     <PageShell backLabel="Back to stories">
       <div className="mx-auto max-w-2xl space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-rose-600">
-            <PenLine className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">Write for VibeTales</h1>
-            <p className="text-sm text-muted-foreground">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-white/[0.02] p-6 sm:p-8">
+          <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.72_0.19_328/0.4),transparent_65%)] blur-3xl" />
+          <div className="scanlines pointer-events-none absolute inset-0 opacity-20" />
+          <div className="relative">
+            <p className="eyebrow mb-2">The writer programme</p>
+            <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <PenLine className="h-8 w-8 text-fuchsia-400" />
+              <span className="grad-kinetic">Write for VibeTales</span>
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
               Your story could be read by thousands — and make you money.
             </p>
           </div>
         </div>
 
         {sent ? (
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-6 text-center">
+          <div className="glass glass-top rounded-3xl border-emerald-500/30 p-6 text-center">
             <PartyPopper className="mx-auto h-10 w-10 text-emerald-400" />
             <h2 className="mt-3 text-xl font-bold">{isDrama ? "Drama sent!" : "Story sent!"}</h2>
             <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
@@ -142,7 +145,7 @@ export default function WritePage() {
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
+            <div className="glass glass-top rounded-2xl border-white/[0.08] p-5 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="title">Story title</Label>
@@ -313,7 +316,7 @@ export default function WritePage() {
             <Button
               type="submit"
               disabled={!canSend}
-              className="h-11 w-full btn-gold text-base font-bold text-[#241604]"
+              className="btn-gold h-12 w-full rounded-xl font-display text-base font-bold tracking-wide"
             >
               {sending ? (
                 <>

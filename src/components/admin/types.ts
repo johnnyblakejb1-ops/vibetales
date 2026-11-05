@@ -1,6 +1,9 @@
 // ============================================================
-// Shared types + status styles for the Owner Room modules.
+// Owner Room — types & status language.
+// ONE file that names everything the admin talks about:
+// submissions, dramas, episodes, grants. No logic lives here.
 // ============================================================
+
 export type Submission = {
   id: number;
   title: string;
@@ -14,7 +17,7 @@ export type Submission = {
   createdAt: string;
 };
 
-export const STORAGE_KEY = "vt_owner_password";
+export type DecideAction = "publish" | "premium" | "reject" | "unpublish" | "delete";
 
 export const STATUS_STYLES: Record<Submission["status"], { label: string; className: string }> = {
   pending: { label: "Waiting for you", className: "border-violet-500/50 bg-violet-500/10 text-violet-300" },
@@ -55,5 +58,3 @@ export type SuggestedReader = {
   unlocked: boolean;
   commenter: boolean;
 };
-
-export type DecideAction = "publish" | "premium" | "reject" | "unpublish" | "delete";

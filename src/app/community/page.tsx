@@ -1,14 +1,14 @@
 // ============================================================
 // /community — the free-story feed of the VibeTales nexus.
 // Only stories the owner approved in the Owner Room appear here.
-// Readers can react, comment, reply and follow the writers.
+// The masthead is the stage door; CommunityCards is the show.
 // ============================================================
 import Link from "next/link";
 import type { Metadata } from "next";
 import { dbReady, ensureTable, listApproved } from "@/lib/submissions";
 import { PageShell } from "@/components/vibetales/page-chrome";
 import { CommunityCards } from "@/components/vibetales/community-cards";
-import { PenLine, Users, ChevronRight, Gem, Radio } from "lucide-react";
+import { PenLine, ChevronRight, Gem, Radio } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -78,43 +78,51 @@ export default async function CommunityPage() {
   const { stories, error } = await getApprovedStories();
 
   const writers = new Set(stories.map((s) => s.authorUsername || s.author)).size;
+  const words = stories.reduce((n, s) => n + s.body.split(/\s+/).length, 0);
 
   return (
-    <PageShell backLabel="Back to stories">
-      <div className="space-y-7">
-        {/* ============ FEED MASTHEAD ============ */}
-        <section className="neon-frame relative overflow-hidden rounded-3xl p-6 sm:p-8">
-          <div className="grid-overlay pointer-events-none absolute inset-0 opacity-70" />
-          <div className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.62_0.25_295/0.4),transparent_65%)] blur-3xl" />
+    <PageShell backLabel="Back to stories" width="max-w-5xl">
+      <div className="space-y-8">
+        {/* ============ MASTHEAD ============ */}
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/[0.09] bg-white/[0.015] p-6 sm:p-9">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,oklch(0.62_0.25_295/0.42),transparent_65%)] blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-14 h-56 w-56 rounded-full bg-[radial-gradient(circle,oklch(0.7_0.14_215/0.3),transparent_65%)] blur-3xl" />
+          <div className="scanlines pointer-events-none absolute inset-0 opacity-20" />
+          <div className="scan-beam" />
+
           <div className="relative">
-            <p className="eyebrow mb-2 flex items-center gap-2">
-              <span className="live-dot" /> Open frequency — everyone can read, free
+            <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.3em] text-cyan-200/90">
+              <span className="live-dot live-halo relative" />
+              Open frequency — everyone reads free
             </p>
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Community <span className="grad-text">stories</span>
+            <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+              <span className="grad-kinetic">Community</span>
+              <br />
+              stories
             </h1>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
               Written by readers, picked by the VibeTales team. Like, comment, follow — the
-              freshest voices on the planet land here first.
+              freshest voices on the planet land here first, then take over the whole screen.
             </p>
-            <div className="mt-5 grid max-w-sm grid-cols-3 gap-2">
-              <div className="glass rounded-xl px-3 py-2.5">
-                <p className="font-display text-lg font-bold leading-none text-violet-300 [text-shadow:0_0_16px_oklch(0.67_0.23_310/0.6)]">
+
+            <div className="mt-7 grid max-w-md grid-cols-3 gap-3">
+              <div className="glass glass-top rounded-2xl px-4 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-violet-300 [text-shadow:0_0_16px_oklch(0.67_0.23_310/0.6)]">
                   {stories.length}
                 </p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Stories</p>
+                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Stories</p>
               </div>
-              <div className="glass rounded-xl px-3 py-2.5">
-                <p className="font-display text-lg font-bold leading-none text-fuchsia-300 [text-shadow:0_0_16px_oklch(0.72_0.19_328/0.6)]">
+              <div className="glass glass-top rounded-2xl px-4 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-fuchsia-300 [text-shadow:0_0_16px_oklch(0.72_0.19_328/0.6)]">
                   {writers}
                 </p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Writers</p>
+                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Writers</p>
               </div>
-              <div className="glass rounded-xl px-3 py-2.5">
-                <p className="font-display text-lg font-bold leading-none text-cyan-300 [text-shadow:0_0_16px_oklch(0.79_0.13_215/0.6)]">
-                  {new Set(stories.map((s) => s.genre).filter(Boolean)).size}
+              <div className="glass glass-top rounded-2xl px-4 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-cyan-300 [text-shadow:0_0_16px_oklch(0.79_0.13_215/0.6)]">
+                  {words > 999 ? `${(words / 1000).toFixed(1)}k` : words}
                 </p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Genres</p>
+                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Words</p>
               </div>
             </div>
           </div>
@@ -134,10 +142,7 @@ export default async function CommunityPage() {
 
         {/* ============ NEXT FREQUENCIES ============ */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Link
-            href="/premium-stories"
-            className="glass card-neon group rounded-2xl p-5"
-          >
+          <Link href="/premium-stories" className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-5">
             <span className="btn-gold flex h-11 w-11 items-center justify-center rounded-xl">
               <Gem className="h-5 w-5" />
             </span>
@@ -151,7 +156,7 @@ export default async function CommunityPage() {
             </span>
           </Link>
 
-          <Link href="/write" className="glass card-neon group rounded-2xl p-5">
+          <Link href="/write" className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-5">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-rose-600 text-white shadow-[0_0_22px_-6px_oklch(0.72_0.19_328/0.9)]">
               <PenLine className="h-5 w-5" />
             </span>

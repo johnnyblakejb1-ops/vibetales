@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Loader2, LogIn, LogOut, UserRoundPlus } from "lucide-react";
+import { VibeMark } from "./mark";
 import { useToast } from "@/hooks/use-toast";
 
 /** Tidies the name while typing: spaces become _, odd symbols fall away. */
@@ -84,7 +85,10 @@ export function AuthDialog() {
     <Dialog open={authOpen} onOpenChange={setAuthOpen}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>{mode === "join" ? "Join VibeTales" : "Welcome back"}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2.5">
+            <VibeMark size={30} orbit={false} />
+            {mode === "join" ? "Join VibeTales" : "Welcome back"}
+          </DialogTitle>
           <DialogDescription>
             {mode === "join"
               ? "Pick a name and a password — that's the whole form. Like, comment, reply and follow your writers."
@@ -143,7 +147,7 @@ export function AuthDialog() {
           <Button
             type="submit"
             disabled={busy || !username.trim() || password.length < 4}
-            className="w-full btn-neon font-bold"
+            className="btn-neon h-11 w-full rounded-xl font-display font-bold tracking-wide"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />

@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, BellRing } from "lucide-react";
-import { Panel, FieldLabel } from "./panel";
+import { Panel, FieldLabel } from "./kit";
 
 export function BroadcastCard({ password }: { password: string }) {
   const [title, setTitle] = useState("VibeTales");

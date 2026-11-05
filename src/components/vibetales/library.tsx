@@ -58,20 +58,22 @@ export function LibraryView() {
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
 
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600">
-          <LibraryBig className="h-6 w-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold">Your Library</h1>
-          <p className="text-sm text-muted-foreground">
+      <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-white/[0.02] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.7_0.17_162/0.4),transparent_65%)] blur-3xl" />
+        <div className="relative">
+          <p className="eyebrow mb-2">Your shelf</p>
+          <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <LibraryBig className="h-8 w-8 text-emerald-400" />
+            <span className="grad-kinetic">Library</span>
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Episodes you saved on this phone. They open even without internet.
           </p>
         </div>
       </div>
 
       {library.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/60 bg-card p-8 text-center">
+        <div className="glass rounded-3xl p-8 text-center">
           <BookMarked className="mx-auto h-9 w-9 text-muted-foreground/60" />
           <p className="mt-3 font-semibold">Your shelf is empty</p>
           <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -92,7 +94,7 @@ export function LibraryView() {
           </p>
           <div className="space-y-3">
             {library.map((item) => (
-              <article key={item.key} className="rounded-xl border border-border/60 bg-card p-4">
+              <article key={item.key} className="glass glass-top rounded-2xl p-4">
                 <div className="flex items-start gap-3.5">
                   <button
                     onClick={() => navigate({ name: "reader", id: item.seriesId, ep: item.ep })}
@@ -126,7 +128,7 @@ export function LibraryView() {
                   <Button
                     size="sm"
                     onClick={() => navigate({ name: "reader", id: item.seriesId, ep: item.ep })}
-                    className="h-8 bg-amber-500 px-3 text-xs font-semibold text-black hover:bg-amber-400"
+                    className="btn-gold h-8 rounded-full px-3.5 text-xs font-bold"
                   >
                     Read
                   </Button>

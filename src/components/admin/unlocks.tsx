@@ -10,8 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Check, Gem, KeyRound, Loader2, RefreshCw, Undo2 } from "lucide-react";
-import { Panel, FieldLabel } from "./panel";
-import type { GrantRow, SuggestedReader } from "./shared";
+import { Panel, FieldLabel } from "./kit";
+import type { GrantRow, SuggestedReader } from "./types";
 
 export function UnlocksCard({ password }: { password: string }) {
   const [grants, setGrants] = useState<GrantRow[]>([]);

@@ -21,13 +21,15 @@ export default function MarketsPage() {
   return (
     <PageShell backLabel="Back to stories">
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600">
-            <TrendingUp className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">Market prices</h1>
-            <p className="text-sm text-muted-foreground">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-white/[0.02] p-6 sm:p-8">
+          <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.7_0.17_162/0.4),transparent_65%)] blur-3xl" />
+          <div className="relative">
+            <p className="eyebrow mb-2">The feeds</p>
+            <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <TrendingUp className="h-8 w-8 text-emerald-400" />
+              <span className="grad-kinetic">Market prices</span>
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
               What the world pays for what Cameroon grows — in FCFA, refreshed for you.
             </p>
           </div>
@@ -49,7 +51,7 @@ export default function MarketsPage() {
             return (
               <article
                 key={c.name}
-                className="rounded-xl border border-border/60 bg-card p-5 transition-colors hover:border-emerald-500/40"
+                className="glass glass-top card-neon rounded-2xl p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -89,7 +91,7 @@ export default function MarketsPage() {
         </div>
 
         {/* local watch */}
-        <section className="rounded-xl border border-border/60 bg-card p-5">
+        <section className="glass glass-top rounded-2xl p-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             <Sprout className="h-4 w-4 text-emerald-500" /> Local market watch
           </h2>
@@ -104,7 +106,7 @@ export default function MarketsPage() {
         </section>
 
         {/* also worth watching */}
-        <section className="rounded-xl border border-border/60 bg-card p-5">
+        <section className="glass glass-top rounded-2xl p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             Also worth watching
           </h2>

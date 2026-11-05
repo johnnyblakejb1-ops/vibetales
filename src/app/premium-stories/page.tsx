@@ -44,24 +44,27 @@ export default async function PremiumStoriesPage() {
   return (
     <PageShell backLabel="Back to stories">
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-rose-600">
-            <Gem className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">Premium shelf</h1>
-            <p className="text-sm text-muted-foreground">
+        <div className="relative overflow-hidden rounded-3xl border border-purple-500/20 bg-white/[0.02] p-6 sm:p-8">
+          <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.62_0.22_300/0.42),transparent_65%)] blur-3xl" />
+          <div className="scanlines pointer-events-none absolute inset-0 opacity-20" />
+          <div className="relative">
+            <p className="eyebrow mb-2">Members only</p>
+            <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <Gem className="h-8 w-8 text-purple-400" />
+              <span className="grad-kinetic">Premium shelf</span>
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
               The strongest stories we found — 500 FCFA each, the writer gets a cut.
             </p>
           </div>
         </div>
 
         {error ? (
-          <div className="rounded-xl border border-border/60 bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="glass rounded-2xl p-6 text-center text-sm text-muted-foreground">
             The premium shelf is warming up. Please check back in a little while.
           </div>
         ) : stories.length === 0 ? (
-          <div className="rounded-xl border border-border/60 bg-card p-8 text-center">
+          <div className="glass rounded-3xl p-8 text-center">
             <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
             <p className="mt-2 font-semibold">Nothing on sale yet</p>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -88,7 +91,7 @@ export default async function PremiumStoriesPage() {
                 <Link
                   key={s.id}
                   href={`/premium-stories/${s.id}`}
-                  className="group block rounded-xl border border-purple-500/25 bg-card p-5 transition-colors hover:border-purple-500/60"
+                  className="glass glass-top card-neon group block rounded-2xl p-5"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="text-lg font-bold">{s.title}</h2>
@@ -129,7 +132,7 @@ export default async function PremiumStoriesPage() {
 
         <Link
           href="/write"
-          className="group flex items-center justify-between rounded-xl border border-amber-500/40 bg-amber-500/[0.08] p-5 transition-colors hover:bg-amber-500/[0.14]"
+          className="glass glass-top card-neon group flex items-center justify-between rounded-2xl border-amber-500/30 p-5"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600">

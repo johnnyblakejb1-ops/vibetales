@@ -1,5 +1,10 @@
 "use client";
 
+// ============================================================
+// Stories & Series v2 — poster grid for browsing, a cinematic
+// detail stage for each story, and an episode timeline with
+// free / locked nodes.
+// ============================================================
 import { useVibe } from "@/lib/store";
 import { dramaSeries, aiSeries, series as allSeries, getSeries } from "@/content";
 import { useMergedEpisodes, useSeriesUnlocked, useEpisodeSync, type MergedEpisode } from "@/lib/episodes";
@@ -9,7 +14,7 @@ import { SponsoredLink } from "./monetize";
 import { MatureBadge, MatureGate } from "./mature-gate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Lock, ArrowLeft, CheckCircle2, Heart, Search, Zap, Users, GraduationCap, Feather, Wand2, Flame } from "lucide-react";
+import { Clock, Lock, ArrowLeft, CheckCircle2, Heart, Search, Zap, Users, GraduationCap, Feather, Wand2, Flame, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const genreIcons = {
@@ -50,9 +55,15 @@ export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{heading}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{sub}</p>
+      <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-white/[0.02] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.62_0.25_295/0.4),transparent_65%)] blur-3xl" />
+        <div className="relative">
+          <p className="eyebrow mb-2">The shelf</p>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <span className="grad-kinetic">{heading}</span>
+          </h1>
+          <p className="mt-2 max-w-lg text-sm text-muted-foreground">{sub}</p>
+        </div>
       </div>
 
       {/* genre chips */}
@@ -105,12 +116,13 @@ export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"
         </div>
       )}
 
-      <div className="space-y-4">
+      {/* poster grid */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((s) => (
-          <SeriesListCard key={s.id} id={s.id} />
+          <SeriesPosterCard key={s.id} id={s.id} />
         ))}
         {list.length === 0 && (
-          <p className="rounded-xl border border-dashed border-border/60 bg-card p-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border border-dashed border-border/60 bg-card p-6 text-center text-sm text-muted-foreground sm:col-span-2 lg:col-span-3">
             Nothing in this genre yet — new stories land every week.
           </p>
         )}
@@ -121,7 +133,7 @@ export function ListView({ category, genre }: { category: "DRAMA" | "AI" | "ALL"
   );
 }
 
-function SeriesListCard({ id }: { id: string }) {
+function SeriesPosterCard({ id }: { id: string }) {
   const navigate = useVibe((s) => s.navigate);
   const matureOk = useVibe((s) => s.matureOk);
   const s = getSeries(id);
@@ -137,35 +149,37 @@ function SeriesListCard({ id }: { id: string }) {
   return (
     <button
       onClick={() => navigate({ name: "series", id: s.id })}
-      className="flex w-full items-center gap-4 rounded-xl border border-border/60 bg-card p-4 text-left transition-colors hover:border-violet-500/40"
+      className="glass card-neon group overflow-hidden rounded-2xl text-left"
     >
-      <div className="w-24 shrink-0 sm:w-32">
-        <div className="relative">
-          <div className={cn(blurred && "blur-[5px] saturate-50")}>
-            <SeriesCover gradient={s.gradient} icon={s.icon} />
-          </div>
-          {blurred && (
-            <span className="absolute inset-0 flex items-center justify-center">
-              <MatureBadge className="bg-background/80" />
-            </span>
-          )}
+      <div className="relative">
+        <div className={cn(blurred && "blur-[6px] saturate-50")}>
+          <SeriesCover gradient={s.gradient} icon={s.icon} size="lg" />
         </div>
+        {blurred && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <MatureBadge className="bg-background/80" />
+          </span>
+        )}
+        {open && (
+          <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/25 backdrop-blur">
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          </span>
+        )}
+        {/* hover play orb */}
+        <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white opacity-0 shadow-[0_0_20px_-4px_oklch(0.67_0.26_315/0.9)] transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          <Play className="ml-0.5 h-4 w-4" />
+        </span>
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="space-y-1.5 p-4">
         <div className="flex items-center gap-2">
-          <p className="truncate font-semibold">{s.title}</p>
+          <p className="truncate font-display text-sm font-bold">{s.title}</p>
           {mature && <MatureBadge />}
-          {open && <CheckCircle2 className="h-4 w-4 shrink-0 text-fuchsia-400" />}
         </div>
-        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{s.tagline}</p>
-        <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+        <p className="line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">{s.tagline}</p>
+        <div className="flex items-center gap-2 pt-0.5 text-[11px] text-muted-foreground">
           <Clock className="h-3 w-3" /> {minutes} min
-          <span>·</span> {episodes.length} episodes
-          {hasLocked && (
-            <Badge variant="outline" className="h-5 border-amber-500/40 px-1.5 text-[10px] text-amber-500">
-              Premium
-            </Badge>
-          )}
+          <span className="opacity-40">·</span> {episodes.length} eps
+          {hasLocked && <Lock className="h-3 w-3 text-amber-400" />}
         </div>
       </div>
     </button>
@@ -190,6 +204,7 @@ export function SeriesView({ id }: { id: string }) {
   const lastReadEp = episodes.find((e) => e.n === lastRead);
   const showContinue = lastRead > 0 && episodes.some((e) => e.n === lastRead) && lastRead !== episodes[episodes.length - 1]?.n;
   const mature = seriesIsMature(s.id);
+  const minutes = episodes.reduce((a, e) => a + e.minutes, 0);
 
   return (
     <div className="space-y-6">
@@ -203,12 +218,25 @@ export function SeriesView({ id }: { id: string }) {
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
 
-      <section className="overflow-hidden rounded-2xl border border-border/60">
-        <SeriesCover gradient={s.gradient} icon={s.icon} size="lg" />
-        <div className="space-y-2 p-5">
-          <h1 className="text-2xl font-bold">{s.title}</h1>
-          <p className="text-sm text-muted-foreground">{s.tagline}</p>
-          <div className="flex flex-wrap gap-1.5 pt-1">
+      {/* cinematic stage */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/[0.09]">
+        <div className={`relative flex h-56 items-end bg-gradient-to-br p-6 sm:h-72 sm:p-8 ${s.gradient}`}>
+          <div className="grid-overlay absolute inset-0 opacity-60" />
+          <div className="scanlines absolute inset-0 opacity-30" />
+          <Flame className="animate-flame absolute right-8 top-8 h-16 w-16 text-white/25 sm:h-24 sm:w-24" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[oklch(0.12_0.024_290/0.95)] to-transparent" />
+          <div className="relative">
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/75">
+              VibeTales original · {episodes.length} episodes · {minutes} min
+            </p>
+            <h1 className="max-w-xl font-display text-3xl font-extrabold leading-tight text-white drop-shadow-[0_2px_18px_oklch(0.1_0.02_290/0.7)] sm:text-5xl">
+              {s.title}
+            </h1>
+          </div>
+        </div>
+        <div className="space-y-4 bg-white/[0.02] p-5 sm:p-6">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{s.tagline}</p>
+          <div className="flex flex-wrap gap-1.5">
             {genresFor(s.id).map((gname) => {
               const g = GENRES.find((x) => x.name === gname);
               return g ? (
@@ -222,60 +250,65 @@ export function SeriesView({ id }: { id: string }) {
                 {t}
               </Badge>
             ))}
-            <Badge variant="secondary" className="text-[11px]">
-              {episodes.reduce((a, e) => a + e.minutes, 0)} min total
-            </Badge>
-            <Badge variant="secondary" className="text-[11px]">
-              {episodes.length} episodes
-            </Badge>
           </div>
+          {showContinue && lastReadEp && (
+            <Button
+              onClick={() => navigate({ name: "reader", id: s.id, ep: lastReadEp.n })}
+              className="btn-neon h-11 w-full rounded-full font-display text-sm font-bold tracking-wide sm:w-auto sm:px-8"
+            >
+              <Play className="mr-2 h-4 w-4" />
+              Continue — Episode {lastReadEp.n}: {lastReadEp.title}
+            </Button>
+          )}
         </div>
       </section>
 
-      {showContinue && lastReadEp && (
-        <Button
-          onClick={() => navigate({ name: "reader", id: s.id, ep: lastReadEp.n })}
-          className="w-full btn-gold font-bold text-[#241604]"
-        >
-          Continue — Episode {lastReadEp.n}: {lastReadEp.title}
-        </Button>
-      )}
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Episodes</h2>
-        {episodes.map((e: MergedEpisode) => {
-          const locked = e.locked && !open;
-          return (
-            <button
-              key={`${e.extra ? "x" : "s"}-${e.n}`}
-              onClick={() => navigate({ name: "reader", id: s.id, ep: e.n })}
-              className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-colors ${
-                locked
-                  ? "border-amber-500/25 bg-amber-500/[0.04] hover:border-amber-500/50"
-                  : "border-border/60 bg-card hover:border-violet-500/40"
-              }`}
-            >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                  locked ? "bg-amber-500/15 text-amber-500" : "bg-accent text-foreground"
-                }`}
-              >
-                {locked ? <Lock className="h-4 w-4" /> : e.n}
+      {/* episode timeline */}
+      <section className="space-y-1">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          Episode timeline
+        </h2>
+        <div className="relative space-y-2">
+          {episodes.map((e: MergedEpisode, i) => {
+            const locked = e.locked && !open;
+            const isLast = i === episodes.length - 1;
+            return (
+              <div key={`${e.extra ? "x" : "s"}-${e.n}`} className="relative flex gap-3">
+                {/* the line */}
+                <div className="relative flex w-10 shrink-0 flex-col items-center">
+                  <span
+                    className={cn(
+                      "z-10 flex h-9 w-9 items-center justify-center rounded-full border font-mono text-xs font-bold",
+                      locked
+                        ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
+                        : "border-violet-500/40 bg-violet-500/10 text-violet-200",
+                    )}
+                  >
+                    {locked ? <Lock className="h-3.5 w-3.5" /> : String(e.n).padStart(2, "0")}
+                  </span>
+                  {!isLast && <span className="absolute top-9 bottom-[-8px] w-px bg-gradient-to-b from-violet-500/40 to-white/[0.05]" />}
+                </div>
+                <button
+                  onClick={() => navigate({ name: "reader", id: s.id, ep: e.n })}
+                  className={cn(
+                    "mb-2 flex-1 rounded-xl border p-3.5 text-left transition-all hover:translate-x-0.5",
+                    locked
+                      ? "border-amber-500/25 bg-amber-500/[0.04] hover:border-amber-500/50"
+                      : "border-white/[0.07] bg-white/[0.03] hover:border-violet-500/40",
+                  )}
+                >
+                  <p className="truncate font-display text-sm font-bold">{e.title}</p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{e.hook}</p>
+                  <p className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground/80">
+                    {e.minutes} min read
+                    {locked && <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[9px] font-bold text-amber-300">500 FCFA</span>}
+                    {e.extra && <span className="rounded-full bg-fuchsia-500/15 px-1.5 py-px text-[9px] font-bold uppercase text-fuchsia-300">New</span>}
+                  </p>
+                </button>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{e.title}</p>
-                <p className="line-clamp-1 text-xs text-muted-foreground">{e.hook}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground/80">
-                  {e.minutes} min read{locked ? " · Premium" : ""}
-                  {e.extra ? " · New" : ""}
-                </p>
-              </div>
-              {locked && (
-                <Badge className="shrink-0 bg-amber-500 text-black hover:bg-amber-500">500 FCFA</Badge>
-              )}
-            </button>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
       <SponsoredLink />

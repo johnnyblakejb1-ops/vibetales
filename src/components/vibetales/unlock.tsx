@@ -134,12 +134,14 @@ export function UnlockView() {
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
 
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600">
-          <Gem className="h-6 w-6 text-white" />
+      <div className="relative overflow-hidden rounded-3xl border border-amber-500/20 bg-white/[0.02] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-[radial-gradient(circle,oklch(0.83_0.16_85/0.35),transparent_65%)] blur-3xl" />
+        <div className="relative flex items-center gap-3">
+        <div className="btn-gold flex h-12 w-12 items-center justify-center rounded-2xl">
+          <Gem className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold">Premium unlocks</h1>
+          <h1 className="font-display text-2xl font-extrabold sm:text-3xl"><span className="grad-text-gold">Premium</span> unlocks</h1>
           <p className="text-sm text-muted-foreground">
             {everything
               ? "Everything is unlocked on your account. Enjoy."
@@ -147,6 +149,7 @@ export function UnlockView() {
                 ? `Signed in as @${profile.username} · ${account.filter((u) => u !== "*" && !u.startsWith("story:")).length} stor${account.length === 1 ? "y" : "ies"} unlocked for you`
                 : "Pay once — the whole story opens on YOUR account, on every phone."}
           </p>
+        </div>
         </div>
       </div>
 

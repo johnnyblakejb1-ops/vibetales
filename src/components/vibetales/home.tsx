@@ -1,31 +1,40 @@
 "use client";
 
 // ============================================================
-// VibeTales 2050 home — the front page of the story nexus.
-// Cinematic hero transmission, neon genre grid, ranked story
-// rail, live drama banner. Same data, same behaviour — a whole
-// new century of look.
+// VibeTales 2050 home v2 — built from zero, not painted.
+// 1. CINEMA BILLBOARD  — auto-rotating full-bleed hero with
+//    kinetic type, ambient cover light and episode progress.
+// 2. CONTINUE READING  — the resume deck.
+// 3. CHART             — a real leaderboard, numbered rows.
+// 4. GENRE WORLDS      — a snap rail of glowing worlds.
+// 5. TRANSMISSION      — watch / read / write portal tiles.
+// 6. COMEDY WIRE       — jokes on a marquee.
+// Same data and behaviour as before — a different building.
 // ============================================================
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useVibe, allUnlocked } from "@/lib/store";
 import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
+import type { Series } from "@/content/types";
 import { GENRES, genresFor } from "@/lib/genres";
 import { SponsoredLink } from "./monetize";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "./fx";
+import { GenreIcon } from "./genre-icon";
 import { cn } from "@/lib/utils";
 import {
-  Clock, Flame, Sparkles, Laugh, ChevronRight, ChevronUp, Lock, Users, PenLine,
-  Clapperboard, Gem, TrendingUp, Play, Heart, Search, Zap, GraduationCap,
-  Feather, LibraryBig, Wand2, BookOpenText, Radio,
+  Clock, Flame, ChevronRight, ChevronUp, Lock, Users, PenLine,
+  Clapperboard, Gem, TrendingUp, Play, Heart, Search, Zap,
+  GraduationCap, Feather, Wand2, LibraryBig, BookOpenText, Radio,
 } from "lucide-react";
 
 const icons = {
   flame: Flame,
   crown: Flame,
   door: Flame,
-  sparkles: Sparkles,
+  sparkles: Flame,
 };
 
 const genreIcons = {
@@ -39,18 +48,19 @@ const genreIcons = {
   flame: Flame,
 };
 
-/** Neon glow classes per genre — keeps every genre its own colour. */
-const genreGlow: Record<string, { chip: string; shadow: string; fog: string }> = {
-  Romance: { chip: "bg-rose-500/15 text-rose-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.7_0.2_15/0.7)]", fog: "bg-rose-500/10" },
-  Mystery: { chip: "bg-violet-500/15 text-violet-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.62_0.25_295/0.7)]", fog: "bg-violet-500/10" },
-  Thriller: { chip: "bg-red-500/15 text-red-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.63_0.24_25/0.7)]", fog: "bg-red-500/10" },
-  Family: { chip: "bg-amber-500/15 text-amber-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.8_0.16_85/0.7)]", fog: "bg-amber-500/10" },
-  Campus: { chip: "bg-sky-500/15 text-sky-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.68_0.16_240/0.7)]", fog: "bg-sky-500/10" },
-  Shorts: { chip: "bg-emerald-500/15 text-emerald-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.7_0.17_162/0.7)]", fog: "bg-emerald-500/10" },
-  Fantasy: { chip: "bg-fuchsia-500/15 text-fuchsia-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.66_0.28_328/0.7)]", fog: "bg-fuchsia-500/10" },
-  Mature: { chip: "bg-red-500/15 text-red-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.63_0.24_25/0.7)]", fog: "bg-red-500/10" },
+/** Neon glow classes per genre — every world its own colour. */
+const genreGlow: Record<string, { chip: string; shadow: string; fog: string; ring: string }> = {
+  Romance: { chip: "bg-rose-500/15 text-rose-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.7_0.2_15/0.7)]", fog: "bg-rose-500/10", ring: "from-rose-500/40" },
+  Mystery: { chip: "bg-violet-500/15 text-violet-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.62_0.25_295/0.7)]", fog: "bg-violet-500/10", ring: "from-violet-500/40" },
+  Thriller: { chip: "bg-red-500/15 text-red-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.63_0.24_25/0.7)]", fog: "bg-red-500/10", ring: "from-red-500/40" },
+  Family: { chip: "bg-amber-500/15 text-amber-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.8_0.16_85/0.7)]", fog: "bg-amber-500/10", ring: "from-amber-500/40" },
+  Campus: { chip: "bg-sky-500/15 text-sky-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.68_0.16_240/0.7)]", fog: "bg-sky-500/10", ring: "from-sky-500/40" },
+  Shorts: { chip: "bg-emerald-500/15 text-emerald-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.7_0.17_162/0.7)]", fog: "bg-emerald-500/10", ring: "from-emerald-500/40" },
+  Fantasy: { chip: "bg-fuchsia-500/15 text-fuchsia-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.66_0.28_328/0.7)]", fog: "bg-fuchsia-500/10", ring: "from-fuchsia-500/40" },
+  Mature: { chip: "bg-red-500/15 text-red-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.63_0.24_25/0.7)]", fog: "bg-red-500/10", ring: "from-red-500/40" },
 };
 
+/** Poster art — gradient stage, scanlines, light bloom, flame sigil. */
 export function SeriesCover({
   gradient,
   icon,
@@ -60,27 +70,171 @@ export function SeriesCover({
   icon: keyof typeof icons;
   size?: "md" | "lg";
 }) {
-  const Icon = icons[icon];
-  const h = size === "lg" ? "h-40" : "h-32";
+  const h = size === "lg" ? "h-44" : "h-32";
   return (
-    <div
-      className={`sheen relative flex ${h} items-center justify-center overflow-hidden rounded-t-2xl bg-gradient-to-br ${gradient}`}
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_18%,oklch(1_0_0/0.16),transparent_55%)]" />
-      {/* scan lines for the 2050 broadcast feel */}
-      <div
-        className="absolute inset-0 opacity-30"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(0deg, oklch(1 0 0 / 5%) 0 1px, transparent 1px 4px)",
-        }}
-      />
-      <Icon className="relative h-10 w-10 text-white/85 drop-shadow-[0_0_12px_oklch(1_0_0/0.45)]" />
+    <div className={`sheen relative flex ${h} items-center justify-center overflow-hidden bg-gradient-to-br ${gradient}`}>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_14%,oklch(1_0_0/0.2),transparent_55%)]" />
+      <div className="scanlines absolute inset-0 opacity-40" />
+      <div className="absolute -bottom-10 left-1/2 h-24 w-40 -translate-x-1/2 rounded-full bg-white/15 blur-2xl" />
+      <Flame className="animate-flame relative h-10 w-10 text-white/90 drop-shadow-[0_0_16px_oklch(1_0_0/0.55)]" />
     </div>
   );
 }
 
-/** One icon chip in the top quick-jump row. */
+/* ============================================================
+   1 · CINEMA BILLBOARD — auto-rotating hero
+   ============================================================ */
+const BILLBOARD_MS = 7000;
+
+function CinemaBillboard({ stories }: { stories: Series[] }) {
+  const navigate = useVibe((s) => s.navigate);
+  const [i, setI] = useState(0);
+  const [cycle, setCycle] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setI((v) => (v + 1) % stories.length);
+      setCycle((c) => c + 1);
+    }, BILLBOARD_MS);
+    return () => clearInterval(t);
+  }, [stories.length]);
+
+  const s = stories[i];
+  const allStories = [...dramaSeries, ...aiSeries];
+  const totalEpisodes = allStories.reduce((n, x) => n + x.episodes.length, 0);
+  const totalMinutesAll = allStories.reduce((n, x) => n + totalMinutes(x), 0);
+
+  return (
+    <section className="relative overflow-hidden rounded-[2rem]">
+      {/* ambient light from the current poster */}
+      <AnimatePresence mode="popLayout">
+        <motion.div
+          key={`bg-${s.id}`}
+          initial={{ opacity: 0, scale: 1.06 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.1, ease: "easeOut" }}
+          className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${s.gradient} opacity-[0.34]`}
+        />
+      </AnimatePresence>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_0%,transparent_30%,oklch(0.12_0.024_290/0.88)_78%)]" />
+      <div className="scanlines pointer-events-none absolute inset-0 opacity-25" />
+      <div className="scan-beam" />
+
+      <div className="relative border border-white/[0.09] bg-white/[0.015] p-6 backdrop-blur-[2px] sm:p-10">
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2.5">
+            <span className="live-dot live-halo relative" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-cyan-200/90">
+              Tonight&apos;s binge
+            </span>
+          </span>
+          {/* slide selector */}
+          <div className="flex items-center gap-1.5">
+            {stories.map((x, xi) => (
+              <button
+                key={x.id}
+                onClick={() => { setI(xi); setCycle((c) => c + 1); }}
+                aria-label={`Show ${x.title}`}
+                className="group relative h-1.5 overflow-hidden rounded-full bg-white/15 transition-all"
+                style={{ width: xi === i ? 34 : 14 }}
+              >
+                {xi === i && (
+                  <motion.span
+                    key={`bar-${cycle}`}
+                    initial={{ width: "0%" }}
+                    animate={{ width: "100%" }}
+                    transition={{ duration: BILLBOARD_MS / 1000, ease: "linear" }}
+                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={s.id}
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -18 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 grid items-center gap-8 lg:grid-cols-[1fr_auto]"
+          >
+            <div className="min-w-0">
+              <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-fuchsia-300/90">
+                {genresFor(s.id)[0] ?? "Original"} · VibeTales original
+              </p>
+              <h1 className="mt-3 font-display text-[2.1rem] font-extrabold leading-[1.04] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+                <span className="grad-kinetic">{s.title}</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/75 sm:text-base">
+                {s.tagline}
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button
+                  onClick={() => navigate({ name: "series", id: s.id })}
+                  className="btn-neon h-12 rounded-full px-7 font-display text-sm font-bold tracking-wide transition-all"
+                >
+                  <Play className="mr-2 h-4 w-4" /> Start Episode 1
+                  <ChevronRight className="ml-1.5 h-4 w-4" />
+                </Button>
+                <div className="glass flex items-center gap-2 rounded-full px-4 py-2.5 text-xs text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5 text-cyan-300" />
+                  {totalMinutes(s)} min · {s.episodes.length} episodes
+                </div>
+              </div>
+            </div>
+
+            {/* floating poster */}
+            <button
+              onClick={() => navigate({ name: "series", id: s.id })}
+              className="animate-float-y relative hidden lg:block"
+              aria-label={`Open ${s.title}`}
+            >
+              <div className="absolute -inset-6 rounded-[2.2rem] bg-gradient-to-br from-violet-600/45 via-fuchsia-500/25 to-cyan-400/45 blur-2xl" />
+              <div className="holo-frame relative w-52 overflow-hidden rounded-3xl">
+                <div className={`relative flex h-64 items-center justify-center bg-gradient-to-br ${s.gradient}`}>
+                  <div className="grid-overlay absolute inset-0 opacity-60" />
+                  <div className="scanlines absolute inset-0 opacity-35" />
+                  <Flame className="animate-flame h-20 w-20 text-white/90 drop-shadow-[0_0_22px_oklch(1_0_0/0.55)]" />
+                </div>
+                <div className="flex items-center justify-between bg-black/45 px-4 py-2.5 backdrop-blur">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-cyan-300">
+                    Now showing
+                  </span>
+                  <Play className="h-3.5 w-3.5 text-fuchsia-300" />
+                </div>
+              </div>
+            </button>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* nexus stats */}
+        <div className="relative mt-9 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-6 sm:max-w-lg">
+          {[
+            { v: allStories.length, l: "Series", c: "text-violet-300 [text-shadow:0_0_16px_oklch(0.67_0.23_310/0.6)]" },
+            { v: totalEpisodes, l: "Episodes", c: "text-fuchsia-300 [text-shadow:0_0_16px_oklch(0.72_0.19_328/0.6)]" },
+            { v: `${Math.round(totalMinutesAll / 60)}h+`, l: "Of drama", c: "text-cyan-300 [text-shadow:0_0_16px_oklch(0.79_0.13_215/0.6)]" },
+          ].map((x) => (
+            <div key={x.l}>
+              <p className={cn("font-display text-2xl font-extrabold leading-none sm:text-3xl", x.c)}>{x.v}</p>
+              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {x.l}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   Quick-jump row
+   ============================================================ */
 function QuickIcon({
   onClick,
   icon,
@@ -96,9 +250,7 @@ function QuickIcon({
 }) {
   const cls = cn(
     "group flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 transition-all card-neon",
-    accent
-      ? "border border-violet-500/40 bg-violet-500/[0.09]"
-      : "glass",
+    accent ? "border border-violet-500/40 bg-violet-500/[0.09]" : "glass",
   );
   const inner = (
     <>
@@ -142,92 +294,13 @@ export function HomeView() {
     : undefined;
   const continueEp = continueSeries ? progress[continueSeries.id] : 0;
 
-  const hot = dramaSeries[0];
-
   const allStories = [...dramaSeries, ...aiSeries];
-  const totalEpisodes = allStories.reduce((n, s) => n + s.episodes.length, 0);
-  const totalMinutesAll = allStories.reduce((n, s) => n + totalMinutes(s), 0);
 
   return (
-    <div className="space-y-10">
-      {/* ============ HERO TRANSMISSION ============ */}
-      <section className="neon-frame group relative overflow-hidden rounded-3xl p-6 sm:p-8">
-        <div className="grid-overlay pointer-events-none absolute inset-0 opacity-70" />
-        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,oklch(0.62_0.26_318/0.4),transparent_65%)] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-[radial-gradient(circle,oklch(0.7_0.14_215/0.28),transparent_65%)] blur-3xl" />
+    <div className="space-y-12">
+      <CinemaBillboard stories={dramaSeries} />
 
-        <div className="relative grid items-center gap-6 sm:grid-cols-[1fr_auto]">
-          <div>
-            <Badge className="mb-4 gap-1.5 border border-cyan-400/40 bg-cyan-400/10 text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-300 hover:bg-cyan-400/10">
-              <span className="live-dot" /> Tonight&apos;s binge
-            </Badge>
-            <h1 className="font-display text-3xl font-bold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
-              {hot.title}
-            </h1>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {hot.tagline}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <Button
-                onClick={() => navigate({ name: "series", id: hot.id })}
-                className="btn-neon h-11 rounded-full px-6 font-display text-sm font-bold tracking-wide transition-all"
-              >
-                <Play className="mr-1.5 h-4 w-4" /> Start Episode 1
-                <ChevronRight className="ml-1 h-4 w-4" />
-              </Button>
-              <div className="glass flex items-center gap-2 rounded-full px-3.5 py-2 text-xs text-muted-foreground">
-                <Clock className="h-3.5 w-3.5 text-cyan-300" />
-                {totalMinutes(hot)} min · {hot.episodes.length} episodes
-              </div>
-            </div>
-          </div>
-
-          {/* floating cover */}
-          <button
-            onClick={() => navigate({ name: "series", id: hot.id })}
-            className="animate-float-y relative hidden sm:block"
-            aria-label={`Open ${hot.title}`}
-          >
-            <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-violet-600/40 via-fuchsia-500/25 to-cyan-400/40 blur-2xl" />
-            <div className="neon-frame relative w-44 overflow-hidden rounded-2xl">
-              <div className={`relative flex h-52 items-center justify-center bg-gradient-to-br ${hot.gradient}`}>
-                <div className="grid-overlay absolute inset-0 opacity-50" />
-                <Flame className="h-16 w-16 text-white/90 drop-shadow-[0_0_18px_oklch(1_0_0/0.5)]" />
-              </div>
-              <div className="flex items-center justify-between bg-[oklch(0.14_0.03_292/85%)] px-3 py-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
-                  Featured
-                </span>
-                <Play className="h-3.5 w-3.5 text-violet-300" />
-              </div>
-            </div>
-          </button>
-        </div>
-
-        {/* nexus stats strip */}
-        <div className="relative mt-6 grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-5 sm:max-w-md">
-          <div>
-            <p className="font-display text-xl font-bold text-violet-300 [text-shadow:0_0_16px_oklch(0.67_0.23_310/0.6)]">
-              {allStories.length}
-            </p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Series</p>
-          </div>
-          <div>
-            <p className="font-display text-xl font-bold text-fuchsia-300 [text-shadow:0_0_16px_oklch(0.72_0.19_328/0.6)]">
-              {totalEpisodes}
-            </p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Episodes</p>
-          </div>
-          <div>
-            <p className="font-display text-xl font-bold text-cyan-300 [text-shadow:0_0_16px_oklch(0.79_0.13_215/0.6)]">
-              {Math.round(totalMinutesAll / 60)}h+
-            </p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Of drama</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ QUICK JUMP ============ */}
+      {/* quick jump */}
       <nav aria-label="Quick jump" className="grid grid-cols-4 gap-2.5 sm:gap-3">
         <QuickIcon onClick={() => navigate({ name: "list", category: "ALL" })} icon={<BookOpenText className="h-5 w-5" />} label="Stories" />
         <QuickIcon href="/series" accent icon={<Clapperboard className="h-5 w-5" />} label="Watch" />
@@ -235,13 +308,13 @@ export function HomeView() {
         <QuickIcon href="/community" icon={<Users className="h-5 w-5" />} label="Community" />
       </nav>
 
-      {/* ============ CONTINUE READING ============ */}
+      {/* CONTINUE READING */}
       {continueSeries && continueEp > 0 && (
         <section>
-          <SectionHead eyebrow="Resume transmission" title="Continue reading" />
+          <SectionHead index="00" eyebrow="Resume transmission" title="Continue reading" />
           <button
             onClick={() => navigate({ name: "reader", id: continueSeries.id, ep: continueEp })}
-            className="glass card-neon flex w-full items-center gap-4 rounded-2xl p-4 text-left"
+            className="glass glass-top card-neon relative flex w-full items-center gap-4 overflow-hidden rounded-2xl p-4 text-left"
           >
             <div className="w-24 shrink-0 overflow-hidden rounded-xl">
               <SeriesCover gradient={continueSeries.gradient} icon={continueSeries.icon} />
@@ -268,72 +341,96 @@ export function HomeView() {
         </section>
       )}
 
-      {/* ============ FEATURED RAIL ============ */}
+      {/* THE CHART — leaderboard rows, not cards */}
       <section>
         <SectionHead
+          index="01"
           eyebrow="Trending across the galaxy"
-          title="Featured stories"
+          title="The VibeTales chart"
           action="See all"
           onAction={() => navigate({ name: "list", category: "ALL" })}
         />
-        <div className="rail sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:overflow-visible">
-          {dramaSeries.map((s, i) => (
-            <button
-              key={s.id}
-              onClick={() => navigate({ name: "series", id: s.id })}
-              className="glass card-neon group overflow-hidden rounded-2xl text-left"
-            >
-              <div className="relative">
-                <SeriesCover gradient={s.gradient} icon={s.icon} />
-                <span className="absolute left-3 top-3 font-display text-3xl font-bold text-white/25 [text-shadow:0_0_12px_oklch(1_0_0/0.25)]">
+        <div className="glass glass-top overflow-hidden rounded-2xl">
+          {dramaSeries.map((s, i) => {
+            const lockedEp = s.episodes.some((e) => e.premium);
+            return (
+              <button
+                key={s.id}
+                onClick={() => navigate({ name: "series", id: s.id })}
+                className={cn(
+                  "group relative flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-white/[0.045] sm:gap-5",
+                  i > 0 && "border-t border-white/[0.06]",
+                )}
+              >
+                {/* rank */}
+                <span
+                  className={cn(
+                    "w-12 shrink-0 text-center font-display text-3xl font-extrabold leading-none transition-colors sm:text-4xl",
+                    i === 0 ? "grad-text-gold" : "text-white/15 group-hover:text-white/30",
+                  )}
+                >
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                {s.episodes.some((e) => e.premium) && (
-                  <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full border border-amber-400/40 bg-black/40 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur">
-                    <Lock className="h-3 w-3" /> PREMIUM
+                {/* mini poster */}
+                <span className="hidden w-14 shrink-0 overflow-hidden rounded-lg sm:block">
+                  <span className="block h-16">
+                    <SeriesCover gradient={s.gradient} icon={s.icon} />
                   </span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-display text-sm font-bold sm:text-base">{s.title}</span>
+                    {i === 0 && (
+                      <Badge className="h-5 gap-1 border-amber-400/40 bg-amber-400/10 px-1.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">
+                        <Flame className="h-2.5 w-2.5" /> No.1
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">{s.tagline}</span>
+                  <span className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <Clock className="h-3 w-3 text-cyan-300/80" /> {totalMinutes(s)} min
+                    <span className="opacity-40">·</span> {s.episodes.length} eps
+                    {lockedEp && <Lock className="h-3 w-3 text-amber-400" />}
+                  </span>
+                </span>
+                {/* hover play */}
+                <span className="relative hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-cyan-300 transition-all group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-violet-600 group-hover:to-fuchsia-600 group-hover:text-white sm:flex">
+                  <Play className="ml-0.5 h-4 w-4" />
+                </span>
+                {allUnlocked(unlocked, serverUnlocked, s.id) && (
+                  <Badge variant="outline" className="hidden h-5 shrink-0 border-amber-400/40 px-1.5 text-[10px] text-amber-300 md:inline-flex">
+                    Unlocked
+                  </Badge>
                 )}
-              </div>
-              <div className="space-y-1.5 p-4">
-                <p className="truncate font-display font-bold">{s.title}</p>
-                <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{s.tagline}</p>
-                <div className="flex items-center gap-2 pt-1 text-[11px] text-muted-foreground">
-                  <Clock className="h-3 w-3 text-cyan-300/80" /> {totalMinutes(s)} min
-                  {allUnlocked(unlocked, serverUnlocked, s.id) && (
-                    <Badge variant="outline" className="h-5 border-amber-400/40 px-1.5 text-[10px] text-amber-300">
-                      Unlocked
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* ============ GENRE GRID ============ */}
+      {/* GENRE WORLDS — snap rail of glowing orbs */}
       <section>
-        <SectionHead eyebrow="Choose your world" title="Browse by genre" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <SectionHead index="02" eyebrow="Choose your world" title="Genre worlds" />
+        <div className="rail pb-2 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible lg:grid-cols-4">
           {GENRES.map((g) => {
             const Icon = genreIcons[g.icon];
             const count = allStories.filter((s) => genresFor(s.id).includes(g.name)).length;
-            const glow = genreGlow[g.name] ?? { chip: "bg-white/[0.06] text-violet-300", shadow: "", fog: "bg-white/[0.05]" };
+            const glow = genreGlow[g.name] ?? { chip: "bg-white/[0.06] text-violet-300", shadow: "", fog: "bg-white/[0.05]", ring: "from-white/20" };
             return (
               <button
                 key={g.name}
                 onClick={() => navigate({ name: "list", category: "ALL", genre: g.name })}
                 className="glass card-neon group relative overflow-hidden rounded-2xl p-4 text-left"
               >
-                <div
-                  className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl ${glow.fog}`}
-                />
+                <div className={`pointer-events-none absolute -right-7 -top-7 h-24 w-24 rounded-full blur-2xl transition-opacity ${glow.fog} opacity-70 group-hover:opacity-100`} />
+                {/* orbiting ring on hover */}
+                <span className={cn("pointer-events-none absolute -right-3 -top-3 h-14 w-14 rounded-full border border-transparent bg-gradient-to-br to-transparent opacity-0 blur-[2px] transition-opacity group-hover:opacity-60", glow.ring)} />
                 <div className="relative">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${glow.chip} ${glow.shadow} transition-transform group-hover:scale-110`}>
-                    <Icon className="h-4 w-4" />
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${glow.chip} ${glow.shadow} transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6`}>
+                    <Icon className="h-4.5 w-4.5" />
                   </span>
-                  <p className="mt-3 font-display font-bold">{g.name}</p>
-                  <p className="text-[11px] leading-snug text-muted-foreground">
+                  <p className="mt-3 font-display text-sm font-bold">{g.name}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                     {count === 0 ? "Coming soon" : `${count} stor${count === 1 ? "y" : "ies"}`}
                   </p>
                 </div>
@@ -348,28 +445,38 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* ============ DRAMA / MOVIE FEED BANNER ============ */}
+      {/* TRANSMISSION — the watch banner with film-strip edge */}
       <section>
-        <SectionHead eyebrow="Watch · Swipe · Repeat" title="Drama Series" />
+        <SectionHead index="03" eyebrow="Watch · Swipe · Repeat" title="The Drama Feed" />
         <Link
           href="/series"
-          className="neon-frame group relative block overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-[0_0_50px_-12px_oklch(0.67_0.26_315/0.5)] sm:p-8"
+          className="holo-frame group relative block overflow-hidden rounded-3xl transition-shadow hover:shadow-[0_0_60px_-14px_oklch(0.67_0.26_315/0.55)]"
         >
-          <div className="grid-overlay pointer-events-none absolute inset-0 opacity-60" />
-          <div className="pointer-events-none absolute -right-10 -top-14 flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/25 to-cyan-400/25 blur-3xl" />
-          <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-fuchsia-300">
+          {/* film perforations */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-6 opacity-50"
+            style={{ backgroundImage: "radial-gradient(circle, oklch(1 0 0/0.28) 2.5px, transparent 3px)", backgroundSize: "12px 18px" }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 opacity-50"
+            style={{ backgroundImage: "radial-gradient(circle, oklch(1 0 0/0.28) 2.5px, transparent 3px)", backgroundSize: "12px 18px" }}
+          />
+          <div className="scan-beam" />
+          <div className="relative px-8 py-9 sm:px-12 sm:py-11">
+            <span className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-300">
               <span className="live-dot" style={{ background: "#e879f9", boxShadow: "0 0 10px 2px oklch(0.72 0.19 328 / 0.8)" }} />
               Now streaming
             </span>
-            <p className="mt-4 max-w-xl font-display text-2xl font-bold leading-snug sm:text-3xl">
-              Movies you can&apos;t stop watching
+            <p className="mt-4 max-w-2xl font-display text-2xl font-extrabold leading-snug sm:text-4xl">
+              Movies that <span className="grad-kinetic">watch you back.</span>
             </p>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
               Binge drama series one swipe at a time. Finish an episode and the next one plays
               itself. The feed learns what grips you and keeps it coming.
             </p>
-            <span className="btn-neon mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold tracking-wide transition-all">
+            <span className="btn-neon mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-display text-sm font-bold tracking-wide transition-all">
               <Play className="h-4 w-4" />
               Start watching
               <ChevronUp className="h-4 w-4 animate-bounce" />
@@ -378,28 +485,39 @@ export function HomeView() {
         </Link>
       </section>
 
-      {/* ============ FRESH JOKES ============ */}
-      <section>
+      {/* COMEDY WIRE — marquee of joke chips */}
+      <section className="relative">
         <SectionHead
+          index="04"
           eyebrow="Signal boost · comedy channel"
-          title="Fresh jokes"
-          action="See all"
+          title="The Comedy Wire"
+          action="Open jokes"
           onAction={() => navigate({ name: "jokes" })}
         />
-        <div className="grid gap-3 md:grid-cols-3">
-          {allJokes.slice(0, 3).map((j) => (
-            <div key={j.id} className="glass card-neon relative rounded-2xl p-4 pl-5">
-              <span className="absolute inset-y-4 left-0 w-[3px] rounded-full bg-gradient-to-b from-violet-500 via-fuchsia-500 to-cyan-400" />
-              <p className="text-sm leading-relaxed">{j.setup}</p>
-              <p className="mt-2 text-sm font-semibold text-cyan-300">{j.punchline}</p>
-            </div>
-          ))}
+        <div className="marquee-mask overflow-hidden">
+          <div className="animate-marquee flex w-max gap-3">
+            {[...allJokes.slice(0, 6), ...allJokes.slice(0, 6)].map((j, i) => (
+              <button
+                key={`${j.id}-${i}`}
+                onClick={() => navigate({ name: "jokes" })}
+                className="glass flex max-w-[340px] shrink-0 items-start gap-3 rounded-2xl px-4 py-3 text-left transition-colors hover:border-fuchsia-400/40"
+              >
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-fuchsia-500/15 font-display text-[11px] font-bold text-fuchsia-300">
+                  {(i % 6) + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="line-clamp-1 block text-xs font-semibold text-foreground/90">{j.setup}</span>
+                  <span className="mt-0.5 block text-[11px] text-cyan-300/90">{j.punchline}</span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ============ PORTALS ============ */}
+      {/* PORTALS */}
       <section>
-        <SectionHead eyebrow="Explore the nexus" title="More worlds to enter" />
+        <SectionHead index="05" eyebrow="Explore the nexus" title="More worlds to enter" />
         <div className="grid gap-4 sm:grid-cols-2">
           <PortalCard
             href="/community"
@@ -463,7 +581,7 @@ function PortalCard({
   ctaCls: string;
 }) {
   return (
-    <Link href={href} className="glass card-neon group rounded-2xl p-5">
+    <Link href={href} className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-5">
       <div className="flex items-start justify-between">
         <span className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${iconCls}`}>
           {icon}

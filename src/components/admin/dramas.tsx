@@ -8,8 +8,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Check, Clapperboard, EyeOff, Loader2, Trash2, Undo2 } from "lucide-react";
-import { Panel, FieldLabel } from "./panel";
-import { DRAMA_STATUS, type DramaRowUi } from "./shared";
+import { Panel, FieldLabel } from "./kit";
+import { DRAMA_STATUS, type DramaRowUi } from "./types";
 
 export function DramasCard({ password }: { password: string }) {
   const [rows, setRows] = useState<DramaRowUi[]>([]);

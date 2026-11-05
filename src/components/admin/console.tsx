@@ -1,11 +1,11 @@
 "use client";
 
 // ============================================================
-// OwnerConsole — the mission-control shell. Everything that used
-// to be one endless scroll now lives in six focused tabs:
-// Overview, Inbox, Episodes, Dramas, Unlocks, Broadcast.
+// OwnerConsole — the mission-control shell. Six focused tabs,
+// one `room` object from useOwnerRoom() (no prop avalanches).
+// Overview · Inbox · Episodes · Dramas · Unlocks · Broadcast.
 // ============================================================
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   BellRing, BookOpen, Clapperboard, Gem, Gauge, Inbox, LogOut, RefreshCw,
@@ -17,7 +17,8 @@ import { EpisodesCard } from "./episodes";
 import { DramasCard } from "./dramas";
 import { UnlocksCard } from "./unlocks";
 import { BroadcastCard } from "./broadcast";
-import type { DecideAction, DramaRowUi, Submission } from "./shared";
+import { Loader, StatCard, GuideCard } from "./kit";
+import type { OwnerRoom } from "./use-owner";
 
 type Tab = "overview" | "inbox" | "episodes" | "dramas" | "unlocks" | "broadcast";
 
@@ -30,55 +31,9 @@ const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: "broadcast", label: "Broadcast", icon: BellRing },
 ];
 
-export function OwnerConsole({
-  password,
-  items,
-  loading,
-  busyId,
-  error,
-  onDecide,
-  onRefresh,
-  onLock,
-}: {
-  password: string;
-  items: Submission[];
-  loading: boolean;
-  busyId: number | null;
-  error: string;
-  onDecide: (id: number, action: DecideAction) => void;
-  onRefresh: () => void;
-  onLock: () => void;
-}) {
+export function OwnerConsole({ room }: { room: OwnerRoom }) {
   const [tab, setTab] = useState<Tab>("overview");
-  const [liveDramas, setLiveDramas] = useState<number | null>(null);
-
-  const pending = items.filter((it) => it.status === "pending");
-  const rest = items.filter((it) => it.status !== "pending");
-  const approved = items.filter((it) => it.status === "approved").length;
-  const premium = items.filter((it) => it.status === "premium").length;
-
-  // light fetch for the Overview stat — same call the Dramas tab uses
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/dramas/manage", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password, action: "list" }),
-        });
-        const d = await res.json().catch(() => ({}));
-        if (alive && res.ok && d.ok) {
-          setLiveDramas(((d.dramas || []) as DramaRowUi[]).filter((r) => r.status === "live").length);
-        }
-      } catch {
-        // offline — the stat just stays unknown
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [password]);
+  const { pending, decided, loading, busyId, error, liveDramas } = room;
 
   return (
     <div className="space-y-6">
@@ -111,10 +66,10 @@ export function OwnerConsole({
             );
           })}
           <span className="mx-1 h-5 w-px shrink-0 bg-white/10" />
-          <Button variant="ghost" size="sm" onClick={onRefresh} disabled={loading} className="h-8 shrink-0 gap-1.5 rounded-xl px-2.5 text-xs text-muted-foreground">
+          <Button variant="ghost" size="sm" onClick={() => room.load(room.password)} disabled={loading} className="h-8 shrink-0 gap-1.5 rounded-xl px-2.5 text-xs text-muted-foreground">
             {loading ? <Loader /> : <RefreshCw className="h-3.5 w-3.5" />} Refresh
           </Button>
-          <Button variant="ghost" size="sm" onClick={onLock} className="h-8 shrink-0 gap-1.5 rounded-xl px-2.5 text-xs text-muted-foreground hover:text-destructive">
+          <Button variant="ghost" size="sm" onClick={room.lock} className="h-8 shrink-0 gap-1.5 rounded-xl px-2.5 text-xs text-muted-foreground hover:text-destructive">
             <LogOut className="h-3.5 w-3.5" /> Lock
           </Button>
         </div>
@@ -132,15 +87,9 @@ export function OwnerConsole({
           <SectionHead eyebrow="Mission control" title="Overview" />
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard
-              value={pending.length}
-              label="Waiting for you"
-              hint="new submissions"
-              tone="violet"
-              onClick={() => setTab("inbox")}
-            />
-            <StatCard value={approved} label="Live stories" hint="on Community" tone="emerald" onClick={() => setTab("inbox")} />
-            <StatCard value={premium} label="On sale" hint="Premium shelf" tone="gold" onClick={() => setTab("inbox")} />
+            <StatCard value={pending.length} label="Waiting for you" hint="new submissions" tone="violet" onClick={() => setTab("inbox")} />
+            <StatCard value={room.items.filter((it) => it.status === "approved").length} label="Live stories" hint="on Community" tone="emerald" onClick={() => setTab("inbox")} />
+            <StatCard value={room.items.filter((it) => it.status === "premium").length} label="On sale" hint="Premium shelf" tone="gold" onClick={() => setTab("inbox")} />
             <StatCard
               value={liveDramas === null ? "—" : liveDramas}
               label="Dramas playing"
@@ -153,7 +102,7 @@ export function OwnerConsole({
           {pending.length > 0 && (
             <button
               onClick={() => setTab("inbox")}
-              className="neon-frame group flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left"
+              className="holo-frame group flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left"
             >
               <span className="flex items-center gap-3">
                 <span className="live-dot" />
@@ -213,105 +162,25 @@ export function OwnerConsole({
       {/* ============ INBOX ============ */}
       {tab === "inbox" && (
         <div className="space-y-6">
-          {loading && items.length === 0 ? (
+          {loading && room.items.length === 0 ? (
             <div className="flex justify-center py-14">
               <Loader big />
             </div>
-          ) : items.length === 0 ? (
+          ) : room.items.length === 0 ? (
             <EmptyInbox />
           ) : (
             <>
-              <StoryList
-                title="Waiting for your decision"
-                items={pending}
-                busyId={busyId}
-                onDecide={onDecide}
-              />
-              <StoryList
-                title="Already decided"
-                items={rest}
-                busyId={busyId}
-                onDecide={onDecide}
-              />
+              <StoryList title="Waiting for your decision" items={pending} busyId={busyId} onDecide={room.decide} />
+              <StoryList title="Already decided" items={decided} busyId={busyId} onDecide={room.decide} />
             </>
           )}
         </div>
       )}
 
-      {tab === "episodes" && <EpisodesCard password={password} />}
-      {tab === "dramas" && <DramasCard password={password} />}
-      {tab === "unlocks" && <UnlocksCard password={password} />}
-      {tab === "broadcast" && <BroadcastCard password={password} />}
+      {tab === "episodes" && <EpisodesCard password={room.password} />}
+      {tab === "dramas" && <DramasCard password={room.password} />}
+      {tab === "unlocks" && <UnlocksCard password={room.password} />}
+      {tab === "broadcast" && <BroadcastCard password={room.password} />}
     </div>
-  );
-}
-
-function Loader({ big = false }: { big?: boolean }) {
-  return (
-    <svg
-      className={cn("animate-spin text-fuchsia-400", big ? "h-7 w-7" : "h-3.5 w-3.5")}
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <circle className="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function StatCard({
-  value,
-  label,
-  hint,
-  tone,
-  onClick,
-}: {
-  value: number | string;
-  label: string;
-  hint: string;
-  tone: "violet" | "emerald" | "gold" | "cyan";
-  onClick: () => void;
-}) {
-  const tones: Record<string, { text: string; shadow: string }> = {
-    violet: { text: "text-violet-300", shadow: "[text-shadow:0_0_18px_oklch(0.67_0.23_310/0.65)]" },
-    emerald: { text: "text-emerald-300", shadow: "[text-shadow:0_0_18px_oklch(0.75_0.17_162/0.65)]" },
-    gold: { text: "text-amber-300", shadow: "[text-shadow:0_0_18px_oklch(0.83_0.16_85/0.6)]" },
-    cyan: { text: "text-cyan-300", shadow: "[text-shadow:0_0_18px_oklch(0.79_0.13_215/0.65)]" },
-  };
-  const t = tones[tone];
-  return (
-    <button onClick={onClick} className="glass card-neon rounded-2xl p-4 text-left">
-      <p className={cn("font-display text-3xl font-bold leading-none", t.text, t.shadow)}>{value}</p>
-      <p className="mt-2 text-xs font-bold">{label}</p>
-      <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{hint}</p>
-    </button>
-  );
-}
-
-function GuideCard({
-  icon,
-  tone,
-  title,
-  body,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  tone: "violet" | "cyan" | "fuchsia" | "gold";
-  title: string;
-  body: string;
-  onClick: () => void;
-}) {
-  const tones: Record<string, string> = {
-    violet: "bg-violet-500/12 text-violet-300",
-    cyan: "bg-cyan-500/12 text-cyan-300",
-    fuchsia: "bg-fuchsia-500/12 text-fuchsia-300",
-    gold: "bg-amber-500/12 text-amber-300",
-  };
-  return (
-    <button onClick={onClick} className="glass card-neon rounded-2xl p-4 text-left">
-      <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", tones[tone])}>{icon}</span>
-      <p className="mt-3 font-display text-sm font-bold">{title}</p>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{body}</p>
-    </button>
   );
 }

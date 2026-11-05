@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Check, EyeOff, Gem, MessageCircle, Trash2, Undo2, Inbox as InboxIcon,
 } from "lucide-react";
-import { STATUS_STYLES, type DecideAction, type Submission } from "./shared";
+import { STATUS_STYLES, type DecideAction, type Submission } from "./types";
 
 export function StoryList({
   title,

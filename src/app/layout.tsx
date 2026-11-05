@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Space_Grotesk, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { PwaRegister } from "@/components/vibetales/pwa";
@@ -7,26 +7,37 @@ import { PushNotifications } from "@/components/vibetales/push-invite";
 import { AuthDialog } from "@/components/vibetales/auth";
 import { Aurora } from "@/components/vibetales/fx";
 
-const geistSans = Geist({
+// ------------------------------------------------------------------
+// All four families are SELF-HOSTED (src/fonts) — the build never
+// touches Google Fonts, so deploys cannot fail on a font fetch.
+// ------------------------------------------------------------------
+const geistSans = localFont({
+  src: "../fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = localFont({
+  src: [
+    { path: "../fonts/space-grotesk-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
+  ],
   variable: "--font-space-grotesk",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 // The 2050 display voice — wide, engineered, unmistakably future.
-const unbounded = Unbounded({
+const unbounded = localFont({
+  src: [
+    { path: "../fonts/unbounded-latin-wght-normal.woff2", weight: "200 900", style: "normal" },
+  ],
   variable: "--font-unbounded",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {

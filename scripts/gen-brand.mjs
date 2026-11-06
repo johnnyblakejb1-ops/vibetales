@@ -1,6 +1,6 @@
 // ============================================================
 // Regenerate every VibeTales brand image from the ORIGINAL
-// bolt-tile mark (run once after logo changes):
+// flame-tile mark (run once after logo changes):
 //   node scripts/gen-brand.mjs
 // Outputs into public/: logo.svg, icons/icon-192.png,
 // icon-512.png, icon-maskable-512.png, apple-touch-icon.png,
@@ -11,24 +11,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 const OUT = new URL("../public/", import.meta.url).pathname;
 
-// ---------- the classic bolt tile, standalone ----------
-// The exact mark the site launched with: a dark rounded tile,
-// a white rim and the white Z-bolt with its breathing glow.
+// ---------- the classic flame tile, standalone ----------
+// The exact mark the site launched with: the amber→rose
+// gradient rounded tile with the white flame.
 function tileSVG() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="512" height="512">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="512" height="512">
 <defs>
-  <style type="text/css">
-    .z-breathe { animation: breathe 2.5s ease-in-out infinite; }
-    @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-  </style>
+  <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f59e0b"/>
+    <stop offset="1" stop-color="#e11d48"/>
+  </linearGradient>
 </defs>
-<g>
-  <path fill="#2D2D2D" stroke="#FFFFFF" stroke-width="0.75" stroke-miterlimit="10" d="M24.51,28.51H5.49c-2.21,0-4-1.79-4-4V5.49c0-2.21,1.79-4,4-4h19.03c2.21,0,4,1.79,4,4v19.03C28.51,26.72,26.72,28.51,24.51,28.51z"/>
-  <g class="z-breathe">
-    <path fill="#FFFFFF" d="M15.47,7.1l-1.3,1.85c-0.2,0.29-0.54,0.47-0.9,0.47h-7.1V7.09C6.16,7.1,15.47,7.1,15.47,7.1z"/>
-    <polygon fill="#FFFFFF" points="24.3,7.1 13.14,22.91 5.7,22.91 16.86,7.1"/>
-    <path fill="#FFFFFF" d="M14.53,22.91l1.31-1.86c0.2-0.29,0.54-0.47,0.9-0.47h7.09v2.33H14.53z"/>
-  </g>
+<rect x="5" y="5" width="38" height="38" rx="9.5" fill="url(#tile)"/>
+<g transform="translate(13.5 13.5) scale(0.875)">
+  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+    fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </svg>`;
 }
@@ -52,11 +49,11 @@ await renderIcon(192, OUT + "icons/icon-192.png");
 await renderIcon(512, OUT + "icons/icon-512.png");
 await renderIcon(180, OUT + "icons/apple-touch-icon.png");
 
-// maskable: the bolt centered inside the safe zone, on a deep-space tile
+// maskable: the flame centered inside the safe zone, on a warm ember tile
 const maskableBg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
   <defs>
     <radialGradient id="bg" cx="50%" cy="38%" r="75%">
-      <stop offset="0%" stop-color="#241a3d"/><stop offset="100%" stop-color="#0c0a14"/>
+      <stop offset="0%" stop-color="#3d241a"/><stop offset="100%" stop-color="#140c0a"/>
     </radialGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
@@ -90,8 +87,8 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   </g>
   <text x="330" y="300" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="92" fill="#ffffff" letter-spacing="4">VIBETALES</text>
   <text x="333" y="352" font-family="DejaVu Sans, sans-serif" font-size="30" fill="#8a94a8">Stories you can't stop reading</text>
-  <rect x="333" y="402" rx="14" width="330" height="34" fill="none" stroke="#67e8f9" stroke-opacity="0.5"/>
-  <text x="351" y="425" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#67e8f9" letter-spacing="3">BUILD 2050.2 - AURORA</text>
+  <rect x="333" y="402" rx="14" width="330" height="34" fill="none" stroke="#fbbf24" stroke-opacity="0.5"/>
+  <text x="351" y="425" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#fbbf24" letter-spacing="3">BUILD 2050.3 - AURORA</text>
 </svg>`;
 const ogTile = await sharp(Buffer.from(tileSVG())).resize(190, 190).png().toBuffer();
 await sharp(Buffer.from(og))

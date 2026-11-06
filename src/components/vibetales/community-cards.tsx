@@ -59,6 +59,111 @@ function readMinutes(body: string): number {
 }
 
 /* ============================================================
+   ARENA STATS — the shelf's live pulse: stories · writers ·
+   reading time on the shelf, in one holo strip.
+   ============================================================ */
+function ArenaStats({ stories }: { stories: CommunityStory[] }) {
+  const stats = useMemo(() => {
+    const writers = new Set(stories.map((s) => s.authorUsername || s.author)).size;
+    const minutes = stories.reduce((acc, s) => acc + readMinutes(s.body), 0);
+    return { stories: stories.length, writers, minutes };
+  }, [stories]);
+
+  return (
+    <div className="holo-frame relative overflow-hidden rounded-2xl px-5 py-4">
+      <div className="grid-overlay pointer-events-none absolute inset-0 opacity-50" />
+      <div className="relative flex items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-cyan-300/80">
+            The Writers' Arena · live shelf
+          </p>
+          <p className="mt-1.5 font-display text-lg font-bold sm:text-xl">
+            <span className="grad-text">{stats.stories}</span>&nbsp;stories ·&nbsp;
+            <span className="grad-text">{stats.writers}</span>&nbsp;voices ·&nbsp;
+            <span className="grad-text">{stats.minutes}+</span>&nbsp;min of free reading
+          </p>
+        </div>
+        <span className="live-dot live-halo hidden shrink-0 sm:inline-block" />
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   SPOTLIGHT — the newest story gets the big stage: a full-
+   width broadcast card with giant title art and a live chip.
+   ============================================================ */
+function SpotlightCard({ story, onOpen }: { story: CommunityStory; onOpen: () => void }) {
+  const g = story.genre ? genreByName(story.genre) : undefined;
+  const mature = story.genre === "Mature" || story.category === "Mature";
+  const excerpt = story.body.split(/\n{2,}/)[0] ?? story.body;
+  const clipped = excerpt.length > 220 ? `${excerpt.slice(0, 220).trimEnd()}…` : excerpt;
+
+  return (
+    <article className="glass glass-top card-neon group relative overflow-hidden rounded-3xl">
+      <button onClick={onOpen} className="relative block w-full text-left" aria-label={`Read ${story.title}`}>
+        <div className={cn("sheen relative h-52 overflow-hidden bg-gradient-to-br sm:h-64", coverFor(story))}>
+          <div className="scanlines absolute inset-0 opacity-30" />
+          <div className="pointer-events-none absolute -right-6 -top-14 select-none font-display text-[15rem] font-extrabold leading-none text-white/[0.12] transition-transform duration-700 group-hover:scale-105">
+            {(story.title || "?").trim().charAt(0).toUpperCase()}
+          </div>
+          <div className="pointer-events-none absolute -bottom-16 left-1/4 h-32 w-72 rounded-full bg-white/10 blur-3xl" />
+
+          <div className="absolute left-4 top-4 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/40 bg-black/40 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200 backdrop-blur">
+              <span className="live-dot" style={{ width: 5, height: 5 }} /> Latest transmission
+            </span>
+            {story.genre ? (
+              <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur", g ? g.chip : "border-white/25 bg-black/30 text-white")}>
+                {g ? <GenreIcon icon={g.icon} className="h-3 w-3" /> : null}
+                {story.genre}
+              </span>
+            ) : null}
+            {mature && <MatureBadge />}
+          </div>
+
+          <div className="absolute inset-x-4 bottom-4 sm:inset-x-6">
+            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-white/75">
+              <Clock className="h-3 w-3" /> {readMinutes(story.body)} min · Free read
+            </p>
+            <h2 className="font-display text-2xl font-extrabold leading-tight text-white drop-shadow-[0_2px_18px_oklch(0.1_0.02_290/0.8)] sm:text-4xl">
+              {story.title}
+            </h2>
+          </div>
+        </div>
+      </button>
+
+      <div className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 font-display text-xs font-bold text-white shadow-[0_0_14px_-2px_oklch(0.67_0.26_315/0.7)]">
+              {(story.authorUsername || story.author).slice(0, 1).toUpperCase()}
+            </span>
+            <span>
+              <span className="font-semibold text-foreground/90">{story.author}</span>
+              {story.authorUsername ? <span className="text-violet-300"> @{story.authorUsername}</span> : null}
+              {dateLabel(story.createdAt) ? <span className="text-muted-foreground/70"> · {dateLabel(story.createdAt)}</span> : ""}
+            </span>
+          </span>
+          {story.authorUsername && <FollowButton username={story.authorUsername} compact />}
+        </div>
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-foreground/80">{clipped}</p>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+          <ReactionButtons target={`story:${story.id}`} size="sm" />
+          <Button
+            onClick={onOpen}
+            size="sm"
+            className="btn-neon h-9 rounded-full px-5 font-display text-xs font-bold tracking-wide"
+          >
+            Open the spotlight
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ============================================================
    WRITER SPOTLIGHT
    ============================================================ */
 function WriterSpotlight({ stories }: { stories: CommunityStory[] }) {
@@ -439,6 +544,8 @@ export function CommunityCards({ stories }: { stories: CommunityStory[] }) {
 
   return (
     <div className="space-y-5">
+      <ArenaStats stories={stories} />
+
       <WriterSpotlight stories={stories} />
 
       {/* control bar */}
@@ -488,8 +595,13 @@ export function CommunityCards({ stories }: { stories: CommunityStory[] }) {
         </div>
       )}
 
+      {/* the newest story takes the big stage — only when no filter narrows the shelf */}
+      {!genreFilter && !followingFilter && sort === "new" && visible[0] && (
+        <SpotlightCard story={visible[0]} onOpen={() => setOpenId(visible[0].id)} />
+      )}
+
       <div className="grid gap-5 lg:grid-cols-2">
-        {visible.map((s) => (
+        {visible.slice(visible.length > 1 && !genreFilter && !followingFilter && sort === "new" ? 1 : 0).map((s) => (
           <StoryCard key={s.id} story={s} onOpen={() => setOpenId(s.id)} />
         ))}
       </div>

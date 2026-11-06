@@ -515,9 +515,12 @@ export function HomeView() {
         </div>
       </section>
 
+      {/* COMMUNITY SPOTLIGHT — live from the Writers' Arena */}
+      <CommunitySpotlight />
+
       {/* PORTALS */}
       <section>
-        <SectionHead index="05" eyebrow="Explore the nexus" title="More worlds to enter" />
+        <SectionHead index="06" eyebrow="Explore the nexus" title="More worlds to enter" />
         <div className="grid gap-4 sm:grid-cols-2">
           <PortalCard
             href="/community"
@@ -560,6 +563,87 @@ export function HomeView() {
 
       <SponsoredLink />
     </div>
+  );
+}
+
+/* ============================================================
+   COMMUNITY SPOTLIGHT — the newest voices from the Writers'
+   Arena, fetched live from /api/community/latest. Hidden
+   entirely when the shelf is empty or the DB is offline.
+   ============================================================ */
+type LatestStory = {
+  id: number;
+  title: string;
+  author: string;
+  authorUsername: string | null;
+  genre: string | null;
+  excerpt: string;
+  createdAt: string;
+};
+
+function CommunitySpotlight() {
+  const [stories, setStories] = useState<LatestStory[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/community/latest", { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (alive && res.ok && data.ok) setStories((data.stories as LatestStory[]) ?? []);
+      } catch {
+        if (alive) setStories([]); // offline — hide quietly
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (!stories || stories.length === 0) return null;
+
+  return (
+    <section>
+      <SectionHead
+        index="05"
+        eyebrow="Fresh voices · the Writers' Arena"
+        title="Community spotlight"
+        action="Open the shelf"
+        onAction={() => {
+          window.location.href = "/community";
+        }}
+      />
+      <div className="grid gap-3 sm:grid-cols-3">
+        {stories.map((s, i) => (
+          <Link
+            key={s.id}
+            href="/community"
+            className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 font-display text-[11px] font-bold text-white shadow-[0_0_12px_-2px_oklch(0.67_0.26_315/0.7)]">
+                  {(s.authorUsername || s.author).slice(0, 1).toUpperCase()}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-bold text-foreground/90">{s.author}</span>
+                  <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                    {s.genre ?? "Community"}
+                  </span>
+                </span>
+              </span>
+              {i === 0 && <span className="live-dot" style={{ width: 6, height: 6 }} />}
+            </div>
+            <p className="mt-3 line-clamp-1 font-display text-sm font-bold">{s.title}</p>
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{s.excerpt}</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-cyan-300">
+              Read free
+              <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 

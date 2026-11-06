@@ -1,15 +1,20 @@
 "use client";
 
 // ============================================================
-// VibeTales 2050 shell v2 — command header with the VibeMark,
-// the floating morphing dock (one glass island, one sliding
-// active pill) and the transmission footer.
+// VibeTales NEXUS shell v3 — the broadcast console.
+// · Command bar: wordmark + REAL desktop navigation + actions
+//   (the old header had no nav links on desktop at all).
+// · Live Signal Strip: one slim wire with real platform counts
+//   and a rotating broadcast line — replaces the old banner.
+// · The dock: a glass island with a sliding active pill,
+//   magnifying on hover, docked bottom-centre on every screen.
 // ============================================================
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { useVibe, type View } from "@/lib/store";
 import { site } from "@/config/site";
+import { series, allJokes, totalMinutes } from "@/content";
 import {
   Gem,
   Home,
@@ -23,25 +28,85 @@ import {
 import { cn } from "@/lib/utils";
 import { VibeWordmark } from "./mark";
 import { AuthButton } from "./auth";
-import { VibeTickerBar } from "./ticker";
+import { LiveSignalStrip } from "./ticker";
+
+/* ---------- desktop navigation model ---------- */
+const NAV = [
+  { key: "home", label: "Home", view: { name: "home" } as View },
+  { key: "stories", label: "Stories", view: { name: "list", category: "ALL" } as View },
+  { key: "library", label: "Library", view: { name: "library" } as View },
+  { key: "drama", label: "Drama", href: "/series" },
+  { key: "community", label: "Community", href: "/community" },
+  { key: "jokes", label: "Jokes", view: { name: "jokes" } as View },
+  { key: "markets", label: "Markets", href: "/markets" },
+] as const;
+
+type NavKey = (typeof NAV)[number]["key"];
 
 export function AppHeader() {
   const navigate = useVibe((s) => s.navigate);
+  const view = useVibe((s) => s.view);
+  const pathname = usePathname();
+
+  function isActive(it: (typeof NAV)[number]): boolean {
+    if ("href" in it && it.href) {
+      return (pathname ?? "/").startsWith(it.href);
+    }
+    if (pathname && pathname !== "/") return false;
+    if (!("view" in it) || it.view.name !== view.name) return false;
+    if (view.name === "list") return true; // any list/series/reader state counts as Stories
+    return true;
+  }
 
   return (
     <div className="sticky top-0 z-40">
-      <header className="border-b border-white/[0.07] bg-background/55 backdrop-blur-2xl">
+      <header className="border-b border-white/[0.07] bg-background/60 backdrop-blur-2xl">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/60 to-transparent" />
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4">
           <button
             onClick={() => navigate({ name: "home" })}
-            className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="VibeTales home"
           >
             <VibeWordmark />
           </button>
 
-          <div className="flex items-center gap-2">
+          {/* real navigation — desktop */}
+          <nav aria-label="Primary" className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
+            {NAV.map((it) => {
+              const active = isActive(it);
+              const cls = cn(
+                "relative rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              );
+              const inner = (
+                <>
+                  {active && (
+                    <motion.span
+                      layoutId="vt-nav-pill"
+                      transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                      className="absolute inset-0 rounded-full border border-violet-400/30 bg-violet-500/[0.14] shadow-[0_0_18px_-6px_oklch(0.67_0.26_315/0.8)]"
+                    />
+                  )}
+                  <span className="relative z-10">{it.label}</span>
+                </>
+              );
+              if ("href" in it && it.href) {
+                return (
+                  <Link key={it.key} href={it.href} className={cls} aria-current={active ? "page" : undefined}>
+                    {inner}
+                  </Link>
+                );
+              }
+              return (
+                <button key={it.key} onClick={() => navigate(it.view)} className={cls} aria-current={active ? "page" : undefined}>
+                  {inner}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <AuthButton />
             <Link
               href="/write"
@@ -61,7 +126,7 @@ export function AppHeader() {
           </div>
         </div>
       </header>
-      <VibeTickerBar />
+      <LiveSignalStrip />
     </div>
   );
 }
@@ -141,8 +206,8 @@ export function BottomNav() {
           const Icon = it.icon;
           const t = DOCK_TARGETS[it.key];
           const cls = cn(
-            "relative flex min-w-[48px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[62px] sm:px-3",
-            active ? "text-white" : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
+            "relative flex min-w-[48px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] font-semibold outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[62px] sm:px-3",
+            active ? "scale-105 text-white" : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
           );
           const inner = (
             <>
@@ -225,7 +290,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.3em] opacity-40">
-          Build 2050.2 · AURORA · Nov 2026
+          Build 2050.3 · NEXUS · Nov 2026
         </p>
       </div>
     </footer>

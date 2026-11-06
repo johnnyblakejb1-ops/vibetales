@@ -223,6 +223,10 @@ export function AppFooter() {
           <span className="live-dot" style={{ width: 5, height: 5 }} />
           VibeTales · The story nexus · Broadcasting since now
         </p>
+        {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
+        <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.3em] opacity-40">
+          Build 2050.2 · AURORA · Nov 2026
+        </p>
       </div>
     </footer>
   );

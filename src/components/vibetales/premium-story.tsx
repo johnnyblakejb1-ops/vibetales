@@ -35,11 +35,6 @@ export function PremiumStoryUnlock({
   const profile = useVibe((s) => s.profile);
   const matureOk = useVibe((s) => s.matureOk);
 
-  // 18+ gate — covers the whole screen until the reader confirms once.
-  if (mature && !matureOk) {
-    return <MatureGate onDecline={() => window.history.back()} />;
-  }
-
   async function tryCode(tryValue: string, silent = false) {
     if (!tryValue.trim()) return;
     if (!silent) setStatus("loading");
@@ -111,6 +106,13 @@ export function PremiumStoryUnlock({
       alive = false;
     };
   }, [id, profile]);
+
+  // 18+ gate — covers the whole screen until the reader confirms once.
+  // IMPORTANT: this early-return must sit BELOW every hook above, so the
+  // hook count never changes between renders (Rules of Hooks).
+  if (mature && !matureOk) {
+    return <MatureGate onDecline={() => window.history.back()} />;
+  }
 
   if (body !== null) {
     return (

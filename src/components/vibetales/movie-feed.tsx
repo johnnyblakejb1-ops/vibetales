@@ -15,6 +15,7 @@ import Link from "next/link";
 import { getMovie, allMovies, registerMovies } from "@/content/movies";
 import type { Movie } from "@/content/movies";
 import { useVibe } from "@/lib/store";
+import { VibeMark } from "./mark";
 import {
   ArrowLeft,
   Clock,
@@ -722,7 +723,7 @@ export function MovieFeed() {
                     ) : (
                       <div className="absolute inset-0 bg-black/25" />
                     )}
-                    <Flame className="relative h-8 w-8 text-white/85" />
+                    <VibeMark size={34} orbit={false} glow={false} className="relative" />
                   </div>
                   <div className="p-4">
                     <p className="font-semibold text-white">{m.title}</p>

@@ -101,7 +101,7 @@ export function LibraryView() {
                     className="w-16 shrink-0 outline-none"
                     aria-label={`Open ${item.seriesTitle} episode ${item.ep}`}
                   >
-                    <SeriesCover gradient={item.gradient} icon={item.icon as "flame"} />
+                    <SeriesCover gradient={item.gradient} icon={item.icon as "flame"} letter={item.seriesTitle} />
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">

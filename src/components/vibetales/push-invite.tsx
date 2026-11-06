@@ -128,7 +128,7 @@ export function PushNotifications() {
   if (!show && !iosHelp) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-50 px-4 md:bottom-6 md:right-6 md:left-auto md:max-w-sm">
+    <div className="fixed inset-x-0 bottom-24 z-50 px-4 md:bottom-8 md:right-6 md:left-auto md:max-w-sm">
       <div className="rounded-2xl border border-violet-500/40 bg-card/95 p-4 shadow-xl backdrop-blur">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500">

@@ -428,6 +428,10 @@
 @keyframes vt-orbit {
   to { transform: rotate(360deg); }
 }
+@keyframes vt-z-breathe {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
 @keyframes vt-coach-up {
   0% { transform: translateY(46px) scale(0.92); opacity: 0; }
   25% { opacity: 1; }
@@ -440,11 +444,12 @@
 .animate-marquee { animation: vt-marquee 26s linear infinite; }
 .animate-flame { animation: vt-flame-breathe 2.6s ease-in-out infinite; transform-origin: 50% 78%; }
 .animate-orbit { animation: vt-orbit 22s linear infinite; }
+.animate-z-breathe { animation: vt-z-breathe 2.6s ease-in-out infinite; }
 .vt-coach-hand { animation: vt-coach-up 1.7s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-aurora, .animate-float-y, .animate-spin-slow, .animate-marquee,
-  .animate-flame, .animate-orbit, .grad-kinetic, .scan-beam {
+  .animate-flame, .animate-orbit, .animate-z-breathe, .grad-kinetic, .scan-beam {
     animation: none !important;
   }
 }

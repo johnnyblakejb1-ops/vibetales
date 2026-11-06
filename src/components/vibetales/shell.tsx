@@ -286,11 +286,11 @@ export function AppFooter() {
         </div>
         <p className="mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] opacity-50">
           <span className="live-dot" style={{ width: 5, height: 5 }} />
-          VibeTales · The story nexus · Broadcasting since now
+          VibeTales · The Aurora Broadcast · Global entertainment network
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
-        <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.3em] opacity-40">
-          Build 2050.3 · NEXUS · Nov 2026
+        <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
+          Build 2050.2 - AURORA
         </p>
       </div>
     </footer>

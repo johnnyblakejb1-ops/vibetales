@@ -19,6 +19,7 @@ import { dramaSeries, aiSeries, totalMinutes, allJokes } from "@/content";
 import type { Series } from "@/content/types";
 import { GENRES, genresFor } from "@/lib/genres";
 import { SponsoredLink } from "./monetize";
+import { VibeMark } from "./mark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHead } from "./fx";
@@ -28,13 +29,14 @@ import {
   Clock, Flame, ChevronRight, ChevronUp, Lock, Users, PenLine,
   Clapperboard, Gem, TrendingUp, Play, Heart, Search, Zap,
   GraduationCap, Feather, Wand2, LibraryBig, BookOpenText, Radio,
+  Crown, DoorOpen, Sparkles,
 } from "lucide-react";
 
 const icons = {
-  flame: Flame,
-  crown: Flame,
-  door: Flame,
-  sparkles: Flame,
+  flame: Zap,
+  crown: Crown,
+  door: DoorOpen,
+  sparkles: Sparkles,
 };
 
 const genreIcons = {
@@ -60,23 +62,58 @@ const genreGlow: Record<string, { chip: string; shadow: string; fog: string; rin
   Mature: { chip: "bg-red-500/15 text-red-300", shadow: "shadow-[0_0_24px_-6px_oklch(0.63_0.24_25/0.7)]", fog: "bg-red-500/10", ring: "from-red-500/40" },
 };
 
-/** Poster art — gradient stage, scanlines, light bloom, flame sigil. */
+/** Poster art — gradient stage, generated title art, scanlines,
+ *  light bloom and the brand sigil. No bitmaps needed: every
+ *  poster is drawn live from the story title. sm = row thumbs,
+ *  md = cards, lg = the big browse grid. */
 export function SeriesCover({
   gradient,
   icon,
   size = "md",
+  letter,
 }: {
   gradient: string;
   icon: keyof typeof icons;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
+  /** title of the story — its first letter becomes the poster art */
+  letter?: string;
 }) {
-  const h = size === "lg" ? "h-44" : "h-32";
+  const h = size === "lg" ? "h-44" : size === "sm" ? "h-16" : "h-32";
+  const initial = (letter ?? "").trim().charAt(0).toUpperCase();
   return (
     <div className={`sheen relative flex ${h} items-center justify-center overflow-hidden bg-gradient-to-br ${gradient}`}>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_14%,oklch(1_0_0/0.2),transparent_55%)]" />
+      {initial ? (
+        size === "lg" ? (
+          <>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-1 -top-4 select-none font-display text-[7rem] font-extrabold leading-none text-white/[0.17]"
+            >
+              {initial}
+            </span>
+            <span className="absolute left-2.5 top-2.5">
+              <VibeMark size={26} orbit={false} glow={false} />
+            </span>
+          </>
+        ) : (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[2.5rem] font-extrabold leading-none text-white/30"
+          >
+            {initial}
+          </span>
+        )
+      ) : (
+        <VibeMark
+          size={size === "lg" ? 56 : size === "sm" ? 24 : 42}
+          orbit={false}
+          glow={false}
+          className="relative drop-shadow-[0_0_16px_oklch(1_0_0/0.45)]"
+        />
+      )}
       <div className="scanlines absolute inset-0 opacity-40" />
       <div className="absolute -bottom-10 left-1/2 h-24 w-40 -translate-x-1/2 rounded-full bg-white/15 blur-2xl" />
-      <Flame className="animate-flame relative h-10 w-10 text-white/90 drop-shadow-[0_0_16px_oklch(1_0_0/0.55)]" />
     </div>
   );
 }
@@ -196,10 +233,22 @@ function CinemaBillboard({ stories }: { stories: Series[] }) {
             >
               <div className="absolute -inset-6 rounded-[2.2rem] bg-gradient-to-br from-violet-600/45 via-fuchsia-500/25 to-cyan-400/45 blur-2xl" />
               <div className="holo-frame relative w-52 overflow-hidden rounded-3xl">
-                <div className={`relative flex h-64 items-center justify-center bg-gradient-to-br ${s.gradient}`}>
+                <div className={`relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-br ${s.gradient}`}>
                   <div className="grid-overlay absolute inset-0 opacity-60" />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute -right-3 -top-6 select-none font-display text-[11rem] font-extrabold leading-none text-white/[0.15]"
+                  >
+                    {s.title.trim().charAt(0).toUpperCase()}
+                  </span>
                   <div className="scanlines absolute inset-0 opacity-35" />
-                  <Flame className="animate-flame h-20 w-20 text-white/90 drop-shadow-[0_0_22px_oklch(1_0_0/0.55)]" />
+                  <VibeMark size={64} orbit={false} glow={false} className="relative drop-shadow-[0_0_22px_oklch(1_0_0/0.5)]" />
+                  {/* the cover's own title — so the poster reads as art, not a placeholder */}
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent px-4 pb-3.5 pt-12 text-left">
+                    <p className="font-display text-lg font-extrabold leading-tight text-white drop-shadow-[0_2px_10px_oklch(0_0_0/0.7)]">
+                      {s.title}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between bg-black/45 px-4 py-2.5 backdrop-blur">
                   <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-cyan-300">
@@ -297,7 +346,7 @@ export function HomeView() {
   const allStories = [...dramaSeries, ...aiSeries];
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       <CinemaBillboard stories={dramaSeries} />
 
       {/* quick jump */}
@@ -317,7 +366,7 @@ export function HomeView() {
             className="glass glass-top card-neon relative flex w-full items-center gap-4 overflow-hidden rounded-2xl p-4 text-left"
           >
             <div className="w-24 shrink-0 overflow-hidden rounded-xl">
-              <SeriesCover gradient={continueSeries.gradient} icon={continueSeries.icon} />
+              <SeriesCover gradient={continueSeries.gradient} icon={continueSeries.icon} letter={continueSeries.title} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-display font-bold">{continueSeries.title}</p>
@@ -374,7 +423,7 @@ export function HomeView() {
                 {/* mini poster */}
                 <span className="hidden w-14 shrink-0 overflow-hidden rounded-lg sm:block">
                   <span className="block h-16">
-                    <SeriesCover gradient={s.gradient} icon={s.icon} />
+                    <SeriesCover gradient={s.gradient} icon={s.icon} size="sm" letter={s.title} />
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">
@@ -382,7 +431,7 @@ export function HomeView() {
                     <span className="truncate font-display text-sm font-bold sm:text-base">{s.title}</span>
                     {i === 0 && (
                       <Badge className="h-5 gap-1 border-amber-400/40 bg-amber-400/10 px-1.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">
-                        <Flame className="h-2.5 w-2.5" /> No.1
+                        <Zap className="h-2.5 w-2.5" /> No.1
                       </Badge>
                     )}
                   </span>
@@ -520,7 +569,7 @@ export function HomeView() {
 
       {/* PORTALS */}
       <section>
-        <SectionHead index="06" eyebrow="Explore the nexus" title="More worlds to enter" />
+        <SectionHead index="06" eyebrow="Explore the network" title="More worlds to enter" />
         <div className="grid gap-4 sm:grid-cols-2">
           <PortalCard
             href="/community"

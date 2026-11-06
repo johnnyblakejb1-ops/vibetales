@@ -10,6 +10,7 @@ import { dramaSeries, aiSeries, series as allSeries, getSeries } from "@/content
 import { useMergedEpisodes, useSeriesUnlocked, useEpisodeSync, type MergedEpisode } from "@/lib/episodes";
 import { GENRES, genresFor, seriesIsMature } from "@/lib/genres";
 import { SeriesCover } from "./home";
+import { VibeMark } from "./mark";
 import { SponsoredLink } from "./monetize";
 import { MatureBadge, MatureGate } from "./mature-gate";
 import { Badge } from "@/components/ui/badge";
@@ -153,7 +154,7 @@ function SeriesPosterCard({ id }: { id: string }) {
     >
       <div className="relative">
         <div className={cn(blurred && "blur-[6px] saturate-50")}>
-          <SeriesCover gradient={s.gradient} icon={s.icon} size="lg" />
+          <SeriesCover gradient={s.gradient} icon={s.icon} size="lg" letter={s.title} />
         </div>
         {blurred && (
           <span className="absolute inset-0 flex items-center justify-center">
@@ -223,7 +224,9 @@ export function SeriesView({ id }: { id: string }) {
         <div className={`relative flex h-56 items-end bg-gradient-to-br p-6 sm:h-72 sm:p-8 ${s.gradient}`}>
           <div className="grid-overlay absolute inset-0 opacity-60" />
           <div className="scanlines absolute inset-0 opacity-30" />
-          <Flame className="animate-flame absolute right-8 top-8 h-16 w-16 text-white/25 sm:h-24 sm:w-24" />
+          <span className="absolute right-6 top-6 block scale-75 opacity-80 sm:right-8 sm:top-8 sm:scale-100">
+            <VibeMark size={88} orbit={false} glow={false} />
+          </span>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[oklch(0.12_0.024_290/0.95)] to-transparent" />
           <div className="relative">
             <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/75">

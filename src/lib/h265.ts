@@ -32,13 +32,15 @@ export function hevcMseSupported(): boolean {
   return cachedHevc;
 }
 
-/** True when the browser can hand an HLS URL straight to the video element (Safari). */
+/** True when the browser can hand an HLS URL straight to the video element.
+ *  Safari reports "probably"; Chrome only says "maybe" but cannot actually
+ *  play HLS natively — so we require "probably" to stay out of trouble. */
 export function nativeHlsSupported(): boolean {
   if (typeof window === "undefined") return false;
   if (cachedNative !== null) return cachedNative;
   try {
     const v = document.createElement("video");
-    cachedNative = v.canPlayType("application/vnd.apple.mpegurl") !== "";
+    cachedNative = v.canPlayType("application/vnd.apple.mpegurl") === "probably";
   } catch {
     cachedNative = false;
   }

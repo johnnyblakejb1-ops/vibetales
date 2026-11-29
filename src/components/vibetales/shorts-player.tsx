@@ -185,8 +185,12 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           );
         }
         video.addEventListener("loadeddata", () => {
-          disarmWatchdog();
-          tryPlay();
+          // only trust it when a real frame decoded — some browsers
+          // fire loadeddata for streams they cannot actually show
+          if (video.videoWidth > 0) {
+            disarmWatchdog();
+            tryPlay();
+          }
         }, { once: true });
         video.addEventListener("playing", onFirstFrame, { once: true });
         armWatchdog();
@@ -228,7 +232,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           else setPhase("error");
         });
         armWatchdog();
-      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      } else if (video.canPlayType("application/vnd.apple.mpegurl") === "probably") {
         video.src = src;
         if (startAt > 3) {
           video.addEventListener(
@@ -244,8 +248,10 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           );
         }
         video.addEventListener("loadeddata", () => {
-          disarmWatchdog();
-          tryPlay();
+          if (video.videoWidth > 0) {
+            disarmWatchdog();
+            tryPlay();
+          }
         }, { once: true });
         video.addEventListener("playing", onFirstFrame, { once: true });
         armWatchdog();

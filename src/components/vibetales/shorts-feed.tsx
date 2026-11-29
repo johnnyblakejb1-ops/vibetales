@@ -183,8 +183,10 @@ function FeedPanel({
       if (nativeHlsSupported()) {
         video.src = src;
         video.addEventListener("loadeddata", () => {
-          disarmWatchdog();
-          tryPlay();
+          if (video.videoWidth > 0) {
+            disarmWatchdog();
+            tryPlay();
+          }
         }, { once: true });
         video.addEventListener("playing", () => disarmWatchdog(), { once: true });
         armWatchdog();
@@ -227,11 +229,13 @@ function FeedPanel({
           }
         });
         armWatchdog();
-      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      } else if (video.canPlayType("application/vnd.apple.mpegurl") === "probably") {
         video.src = src;
         video.addEventListener("loadeddata", () => {
-          disarmWatchdog();
-          tryPlay();
+          if (video.videoWidth > 0) {
+            disarmWatchdog();
+            tryPlay();
+          }
         }, { once: true });
         video.addEventListener("playing", () => disarmWatchdog(), { once: true });
         armWatchdog();

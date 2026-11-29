@@ -21,6 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Debug search API raw response
+        run: |
+          curl -s 'https://archive.org/advancedsearch.php?q=title%3A%28%22Detour%22%29+AND+mediatype%3A%28movies%29+AND+collection%3A%28feature_films%29&fl%5B%5D=identifier&rows=3&output=json' | head -c 900 || true
+          echo
+          curl -s 'https://archive.org/advancedsearch.php?q=detour+AND+mediatype%3A%28movies%29&fl%5B%5D=identifier&fl%5B%5D=year&rows=3&output=json' | head -c 900 || true
       - name: Build verified catalog
         run: python tools/ia_catalog.py
       - name: Commit catalog updates

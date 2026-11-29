@@ -23,6 +23,7 @@ import {
   PenLine,
   Clapperboard,
   LibraryBig,
+  MonitorPlay,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ const NAV = [
   { key: "stories", label: "Stories", view: { name: "list", category: "ALL" } as View },
   { key: "library", label: "Library", view: { name: "library" } as View },
   { key: "drama", label: "Drama", href: "/series" },
+  { key: "shorts", label: "Shorts", href: "/shorts" },
   { key: "community", label: "Community", href: "/community" },
   { key: "jokes", label: "Jokes", view: { name: "jokes" } as View },
   { key: "markets", label: "Markets", href: "/markets" },
@@ -141,6 +143,7 @@ const DOCK_ITEMS = [
   { key: "stories", label: "Stories", icon: BookOpenText },
   { key: "library", label: "Library", icon: LibraryBig },
   { key: "drama", label: "Drama", icon: Clapperboard },
+  { key: "shorts", label: "Shorts", icon: MonitorPlay },
   { key: "jokes", label: "Jokes", icon: Laugh },
   { key: "community", label: "Community", icon: Users },
   { key: "write", label: "Write", icon: PenLine },
@@ -153,6 +156,7 @@ const DOCK_TARGETS: Record<DockKey, { href?: string; view?: View }> = {
   stories: { view: { name: "list", category: "ALL" } },
   library: { view: { name: "library" } },
   drama: { href: "/series" },
+  shorts: { href: "/shorts" },
   jokes: { view: { name: "jokes" } },
   community: { href: "/community" },
   write: { href: "/write" },
@@ -167,6 +171,7 @@ export function BottomNav() {
     if (pathname && pathname !== "/") {
       if (key === "home") return pathname === "/";
       if (key === "drama") return pathname.startsWith("/series");
+      if (key === "shorts") return pathname.startsWith("/shorts");
       if (key === "write") return pathname.startsWith("/write");
       if (key === "community") return pathname.startsWith("/community");
       if (key === "library") return false;

@@ -110,12 +110,21 @@ function FeedPanel({
     }
   }, []);
 
+  const codecRef = useRef<"h264" | "hevc" | "unknown">("unknown");
+  useEffect(() => {
+    codecRef.current = data?.videoCodec ?? "unknown";
+  }, [data]);
+
   const armWatchdog = useCallback(() => {
     disarmWatchdog();
     watchdogRef.current = window.setTimeout(() => {
+      // no first frame in 12s — dead mirror or undecodable codec:
+      // one fresh mirror resolve, then the honest screen
       setAttempt((a) => a + 1);
       setData(null); // force a fresh mirror resolution on the retry
-      if (attempt >= 1) setPhase("error");
+      if (attempt >= 1) {
+        setPhase(codecRef.current === "hevc" ? "unsupported" : "error");
+      }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, 12000);
   }, [disarmWatchdog, attempt]);
@@ -200,7 +209,6 @@ function FeedPanel({
         hls.loadSource(src);
         hls.attachMedia(video);
         hls.on(HlsCtor.Events.MANIFEST_PARSED, tryPlay);
-        hls.on(HlsCtor.Events.FRAG_LOADED, disarmWatchdog);
         hls.on(HlsCtor.Events.ERROR, (_e: unknown, d: { fatal?: boolean }) => {
           if (!d?.fatal || dead) return;
           if (!recovered) {
@@ -214,7 +222,9 @@ function FeedPanel({
           }
           setAttempt((a) => a + 1);
           setData(null); // force a fresh mirror resolution on the retry
-          if (attempt >= 1) setPhase("error");
+          if (attempt >= 1) {
+            setPhase(codecRef.current === "hevc" ? "unsupported" : "error");
+          }
         });
         armWatchdog();
       } else if (video.canPlayType("application/vnd.apple.mpegurl")) {

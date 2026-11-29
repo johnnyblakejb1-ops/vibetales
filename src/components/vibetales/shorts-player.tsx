@@ -80,12 +80,18 @@ export function ShortsPlayer({ slug }: { slug: string }) {
     }
   }, []);
 
+  const codecRef = useRef<"h264" | "hevc" | "unknown">("unknown");
+  useEffect(() => {
+    codecRef.current = data?.videoCodec ?? "unknown";
+  }, [data]);
+
   const armWatchdog = useCallback(() => {
     disarmWatchdog();
     watchdogRef.current = window.setTimeout(() => {
-      // no first frame in 12s — the stream is dead or undecodable:
-      // one fresh mirror resolve, then the honest error screen
+      // no first frame in 12s — dead mirror or a codec the device can't
+      // decode: one fresh mirror resolve, then the honest screen
       if (attemptRef.current === 0) setAttempt(1);
+      else if (codecRef.current === "hevc") setPhase("unsupported");
       else setPhase("error");
     }, 12000);
   }, [disarmWatchdog]);
@@ -209,7 +215,6 @@ export function ShortsPlayer({ slug }: { slug: string }) {
         hls.loadSource(src);
         hls.attachMedia(video);
         hls.on(HlsCtor.Events.MANIFEST_PARSED, tryPlay);
-        hls.on(HlsCtor.Events.FRAG_LOADED, disarmWatchdog);
         hls.on(HlsCtor.Events.ERROR, (_e, d) => {
           if (!d?.fatal || dead) return;
           if (d.type === HlsCtor.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
@@ -219,6 +224,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           }
           // dead stream — re-resolve the mirror once, then give up gracefully
           if (attemptRef.current === 0) setAttempt(1);
+          else if (codecRef.current === "hevc") setPhase("unsupported");
           else setPhase("error");
         });
         armWatchdog();

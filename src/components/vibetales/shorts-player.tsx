@@ -14,6 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   RefreshCw,
@@ -22,6 +24,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useScreenFit } from "@/lib/fit";
 
 type Episode = { n: number; src: string };
 type DramaResp = {
@@ -43,6 +46,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
   const [started, setStarted] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const [progress, setProgress] = useState(0);
+  const { fit, toggleFit } = useScreenFit();
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -256,10 +260,14 @@ export function ShortsPlayer({ slug }: { slug: string }) {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black">
-      {/* the video */}
+      {/* the video — "Fit" shows the whole frame (no cropped characters),
+          "Fill" covers the screen edge to edge. Persisted choice. */}
       <video
         ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover"
+        className={cn(
+          "absolute inset-0 h-full w-full bg-black",
+          fit === "contain" ? "object-contain" : "object-cover",
+        )}
         playsInline
         muted={muted}
         preload="auto"
@@ -431,6 +439,18 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           aria-label={muted ? "Turn sound on" : "Mute"}
         >
           {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+        </button>
+        {/* the screen-size control Blake asked for */}
+        <button
+          onClick={toggleFit}
+          className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"
+          aria-label={fit === "contain" ? "Fill the screen (crop edges)" : "Fit the whole picture (no crop)"}
+          title={fit === "contain" ? "Screen size: Fit — tap to Fill" : "Screen size: Fill — tap to Fit"}
+        >
+          {fit === "contain" ? <Maximize className="h-5 w-5" /> : <Minimize className="h-5 w-5" />}
+          <span className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 text-[9px] font-bold text-white/80">
+            {fit === "contain" ? "FILL" : "FIT"}
+          </span>
         </button>
         <button
           onClick={() => switchEp(n + 1)}

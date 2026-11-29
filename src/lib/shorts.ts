@@ -449,3 +449,132 @@ export async function rewrittenPlaylistForUpstream(upstreamUrl: string): Promise
   if (!parsed) return null;
   return rewritePlaylist(parsed.href);
 }
+
+// ---------- full catalog + trope browsing (the "more dramas" engine) ----------
+// The upstream exposes the whole 4,500+ catalog through paginated trope
+// shelves (/trope/<slug>, /trope/<slug>/2, …, 48 cards per page, each card
+// carrying cover id + title + slug) and a /new shelf. We mirror that
+// pagination 1:1 server-side, so the visitor can page through EVERYTHING.
+
+export type TropeInfo = { slug: string; label: string };
+
+export type TaggedCard = ShortCard & { trope?: string; tropeLabel?: string; hint?: number };
+
+function humanizeTrope(slug: string): string {
+  return slug
+    .split("-")
+    .map((w) => (w.length <= 2 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ")
+    .trim();
+}
+
+const TROPE_LIST_TTL = 6 * 60 * 60 * 1000;
+let tropeListCache: { data: string[]; ts: number } | null = null;
+
+/** Every trope shelf slug, straight from the upstream sitemap (cached 6h). */
+export async function shortsTropeSlugs(): Promise<string[]> {
+  if (tropeListCache && Date.now() - tropeListCache.ts < TROPE_LIST_TTL) return tropeListCache.data;
+  const xml = await fetchText(`${DM_BASE}/sitemap-pages.xml`, 15000);
+  if (!xml) return tropeListCache?.data ?? [];
+  const slugs: string[] = [];
+  const seen = new Set<string>();
+  const re = /<loc>https:\/\/dramamango\.com\/trope\/([a-z0-9-]+)\/?<\/loc>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(xml))) {
+    const slug = m[1];
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+    slugs.push(slug);
+  }
+  if (slugs.length) tropeListCache = { data: slugs, ts: Date.now() };
+  return slugs;
+}
+
+export async function shortsTropes(): Promise<TropeInfo[]> {
+  const slugs = await shortsTropeSlugs();
+  return slugs.map((slug) => ({ slug, label: humanizeTrope(slug) }));
+}
+
+const H1_RE = /<h1[^>]*>([\s\S]*?)<\/h1>/i;
+
+/** One trope shelf page — up to 48 cards with covers, cached 30 min. */
+export async function shortsTropeCards(
+  trope: string,
+  page = 1,
+): Promise<{ label: string; items: TaggedCard[] } | null> {
+  const clean = trope.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60);
+  if (!clean) return null;
+  const pageNo = Math.min(Math.max(1, page), 400);
+  const key = `trope:${clean}#${pageNo}`;
+  const cached = cacheGet(cacheList, key, TTL_LIST * 6);
+  if (cached) return cached as { label: string; items: TaggedCard[] };
+  const path = pageNo > 1 ? `/trope/${clean}/${pageNo}` : `/trope/${clean}`;
+  const html = await dmFetch(path);
+  if (!html) return null;
+  const labelRaw = H1_RE.exec(html);
+  const label = labelRaw
+    ? decodeEntities(labelRaw[1].replace(/<[^>]*>/g, ""))
+    : humanizeTrope(clean);
+  const items = parseCards(html).map((c) => ({
+    ...c,
+    cover: coverProxy(c.id),
+    trope: clean,
+    tropeLabel: label,
+  }));
+  const out = { label, items };
+  cacheList.set(key, { data: out, ts: Date.now() });
+  return out;
+}
+
+/** The /new shelf — freshest additions, cached 30 min. */
+export async function shortsNewCards(): Promise<TaggedCard[]> {
+  const key = "new";
+  const cached = cacheGet(cacheList, key, TTL_LIST * 6);
+  if (cached) return cached as TaggedCard[];
+  const html = await dmFetch("/new");
+  if (!html) return [];
+  const items = parseCards(html).map((c) => ({ ...c, cover: coverProxy(c.id) }));
+  cacheList.set(key, { data: items, ts: Date.now() });
+  return items;
+}
+
+/**
+ * Candidate pool for the binge feed. Weighted trope shelves (the visitor's
+ * taste) + fresh shelves + the trending board, merged and de-duplicated.
+ * Purely server-side sourcing — the ranking itself happens on the client
+ * from its own signals, upstream never learns anything about our visitors.
+ */
+export async function shortsFeedPool(
+  weights: Record<string, number>,
+  pick: () => number,
+): Promise<TaggedCard[]> {
+  const slugs = await shortsTropeSlugs();
+  const weighted = Object.entries(weights)
+    .filter(([s]) => slugs.includes(s))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([s]) => s);
+  const diversity = slugs
+    .filter((s) => !weighted.includes(s))
+    .sort(() => pick() - 0.5)
+    .slice(0, 4);
+  const shelves = [...weighted, ...diversity];
+
+  const [trending, fresh, ...tropePages] = await Promise.all([
+    shortsTrending(),
+    shortsNewCards(),
+    ...shelves.map((s) => shortsTropeCards(s, 1)),
+  ]);
+
+  const pool: TaggedCard[] = [];
+  const seenSlug = new Set<string>();
+  const push = (c: TaggedCard) => {
+    if (seenSlug.has(c.slug)) return;
+    seenSlug.add(c.slug);
+    pool.push({ ...c });
+  };
+  for (const t of tropePages) if (t) for (const c of t.items) push(c);
+  for (const c of fresh) push(c);
+  for (const c of trending) push(c);
+  return pool;
+}

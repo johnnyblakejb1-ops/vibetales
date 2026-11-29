@@ -25,6 +25,7 @@ import {
   LibraryBig,
   MonitorPlay,
   Users,
+  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VibeWordmark } from "./mark";
@@ -38,6 +39,7 @@ const NAV = [
   { key: "library", label: "Library", view: { name: "library" } as View },
   { key: "drama", label: "Drama", href: "/series" },
   { key: "shorts", label: "Shorts", href: "/shorts" },
+  { key: "feed", label: "Feed", href: "/feed" },
   { key: "community", label: "Community", href: "/community" },
   { key: "jokes", label: "Jokes", view: { name: "jokes" } as View },
   { key: "markets", label: "Markets", href: "/markets" },
@@ -144,6 +146,7 @@ const DOCK_ITEMS = [
   { key: "library", label: "Library", icon: LibraryBig },
   { key: "drama", label: "Drama", icon: Clapperboard },
   { key: "shorts", label: "Shorts", icon: MonitorPlay },
+  { key: "feed", label: "Feed", icon: Zap },
   { key: "jokes", label: "Jokes", icon: Laugh },
   { key: "community", label: "Community", icon: Users },
   { key: "write", label: "Write", icon: PenLine },
@@ -157,6 +160,7 @@ const DOCK_TARGETS: Record<DockKey, { href?: string; view?: View }> = {
   library: { view: { name: "library" } },
   drama: { href: "/series" },
   shorts: { href: "/shorts" },
+  feed: { href: "/feed" },
   jokes: { view: { name: "jokes" } },
   community: { href: "/community" },
   write: { href: "/write" },
@@ -172,6 +176,7 @@ export function BottomNav() {
       if (key === "home") return pathname === "/";
       if (key === "drama") return pathname.startsWith("/series");
       if (key === "shorts") return pathname.startsWith("/shorts");
+      if (key === "feed") return pathname.startsWith("/feed");
       if (key === "write") return pathname.startsWith("/write");
       if (key === "community") return pathname.startsWith("/community");
       if (key === "library") return false;
@@ -202,7 +207,7 @@ export function BottomNav() {
       style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}
     >
       <nav
-        className="pointer-events-auto relative flex items-center gap-0.5 rounded-full border border-white/[0.11] bg-[oklch(0.13_0.03_292/74%)] p-1.5 shadow-[0_18px_50px_-12px_oklch(0.4_0.2_315/0.5)] backdrop-blur-2xl sm:gap-1"
+        className="pointer-events-auto relative flex max-w-[calc(100vw-24px)] items-center gap-0.5 overflow-x-auto rounded-full border border-white/[0.11] bg-[oklch(0.13_0.03_292/74%)] p-1.5 shadow-[0_18px_50px_-12px_oklch(0.4_0.2_315/0.5)] backdrop-blur-2xl [scrollbar-width:none] sm:gap-1 [&::-webkit-scrollbar]:hidden"
         aria-label="Main navigation"
       >
         <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/70 to-transparent" />
@@ -295,7 +300,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
-          Build 2050.3 - AURORA
+          Build 2050.4 - BINGE
         </p>
       </div>
     </footer>

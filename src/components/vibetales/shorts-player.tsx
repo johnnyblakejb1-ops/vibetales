@@ -13,8 +13,10 @@ import type Hls from "hls.js";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Loader2,
   MonitorPlay,
   Play,
@@ -49,6 +51,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
   const [started, setStarted] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [copied, setCopied] = useState(false);
   const { mode, toggleMode } = useScreenMode();
   const social = useShortSocial(slug);
 
@@ -346,6 +349,18 @@ export function ShortsPlayer({ slug }: { slug: string }) {
     setAttempt((a) => a + 1);
   }, []);
 
+  // "Open it in Safari" escape hatch — copies this episode's link so the
+  // viewer can paste it into a browser that can decode more formats.
+  const copyLink = useCallback(() => {
+    try {
+      void navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // clipboard blocked — nothing graceful left to do here
+    }
+  }, []);
+
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black">
       {/* the 9:16 stage — the whole picture always fits (no giant faces);
@@ -451,18 +466,39 @@ export function ShortsPlayer({ slug }: { slug: string }) {
         </div>
       )}
 
-      {/* error */}
+      {/* error — honest, and it always points at the Safari way out */}
       {phase === "error" && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/75 px-6 text-center">
-          <p className="text-sm text-white/85">
-            This episode went quiet — the stream could not be reached.
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/80 px-6 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10">
+            <MonitorPlay className="h-7 w-7 text-fuchsia-300" />
+          </span>
+          <p className="max-w-sm text-sm leading-relaxed text-white/85">
+            This episode won&apos;t play here — this browser can&apos;t reach or decode
+            its stream. Open VibeTales in <span className="font-bold">Safari</span> on
+            iPhone, iPad or Mac to watch it — Safari plays formats other browsers
+            can&apos;t.
           </p>
-          <button
-            onClick={retry}
-            className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
-          >
-            <RefreshCw className="h-4 w-4" /> Try again
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={copyLink}
+              className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Link copied — paste it in Safari" : "Copy link for Safari"}
+            </button>
+            <button
+              onClick={retry}
+              className="flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/70"
+            >
+              <RefreshCw className="h-4 w-4" /> Try again
+            </button>
+            <Link
+              href="/shorts"
+              className="rounded-full border border-white/20 bg-black/50 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/70"
+            >
+              Browse dramas
+            </Link>
+          </div>
         </div>
       )}
 
@@ -477,10 +513,17 @@ export function ShortsPlayer({ slug }: { slug: string }) {
             can&apos;t decode. Open VibeTales in <span className="font-bold">Safari</span> on
             iPhone, iPad or Mac to watch it — or pick another drama for now.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={copyLink}
+              className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Link copied — paste it in Safari" : "Copy link for Safari"}
+            </button>
             <Link
               href="/shorts"
-              className="rounded-full bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+              className="rounded-full border border-white/20 bg-black/50 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/70"
             >
               Browse dramas
             </Link>

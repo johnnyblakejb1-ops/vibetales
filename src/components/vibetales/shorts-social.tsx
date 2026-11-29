@@ -9,7 +9,7 @@
 // uses (Postgres-backed, join takes 5 seconds).
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle, Share2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CommentsPanel, useReactions } from "@/components/vibetales/social";
 import { cn } from "@/lib/utils";
@@ -114,6 +114,60 @@ export function ShortsSocialButtons({
           {social.commentCount > 0 ? social.commentCount : "Chat"}
         </span>
       </div>
+
+      {/* share — native sheet on phones (WhatsApp / FB / IG ride it), copy-link elsewhere */}
+      <ShortsShareButton slug={slug} />
+    </div>
+  );
+}
+
+/** TikTok-style share: opens the native share sheet where one exists
+ *  (mobile browsers surface WhatsApp / Facebook / Instagram in it),
+ *  otherwise copies the drama link with a visible confirmation. */
+export function ShortsShareButton({ slug, title }: { slug: string; title?: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  const share = useCallback(async () => {
+    const link = `${window.location.origin}/shorts/${slug}`;
+    const text = title ? `${title} — watch free on VibeTales` : "Watch this drama free on VibeTales";
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: title ?? "VibeTales", text, url: link });
+        return; // sheet handled it — done
+      } catch (err) {
+        // user closed the sheet: don't punish them with a copy toast
+        if ((err as DOMException)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      window.prompt("Copy this link:", link);
+      return;
+    }
+    setCopied(true);
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1600);
+  }, [slug, title]);
+
+  return (
+    <div className="flex flex-col items-center gap-0.5">
+      <button
+        onClick={share}
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"
+        aria-label="Share this drama"
+        title="Share"
+      >
+        <Share2 className="h-5 w-5" />
+      </button>
+      <span className="text-[10px] font-bold text-white/85">{copied ? "Copied!" : "Share"}</span>
     </div>
   );
 }

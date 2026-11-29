@@ -14,13 +14,32 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const drama = await shortsDetail(slug).catch(() => null);
   if (!drama) {
-    return { title: "Short Drama — Watch | VibeTales" };
+    return {
+      title: "Short Drama — Watch | VibeTales",
+      description: "Watch short dramas free on VibeTales — bite-sized episodes, new stories daily.",
+      openGraph: { title: "Short Drama — Watch | VibeTales", siteName: "VibeTales", type: "video.other" },
+      twitter: { card: "summary_large_image" },
+    };
   }
+  const description =
+    drama.description.slice(0, 180) ||
+    `Watch ${drama.title} free on VibeTales — ${drama.total} bite-sized episodes.`;
   return {
     title: `${drama.title} — Short Drama | VibeTales`,
-    description:
-      drama.description.slice(0, 180) ||
-      `Watch ${drama.title} free on VibeTales — ${drama.total} bite-sized episodes.`,
+    description,
+    // the share postcard: opengraph-image.tsx renders the cover + flame + link card
+    openGraph: {
+      title: `${drama.title} — watch free on VibeTales`,
+      description,
+      url: `https://vibetales-vibe-tales.vercel.app/shorts/${slug}`,
+      siteName: "VibeTales",
+      type: "video.other",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${drama.title} — watch free on VibeTales`,
+      description,
+    },
   };
 }
 

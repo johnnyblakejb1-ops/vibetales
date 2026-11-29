@@ -17,7 +17,9 @@ import Link from "next/link";
 import type Hls from "hls.js";
 import {
   ArrowLeft,
+  Check,
   ChevronsUp,
+  Copy,
   Loader2,
   MonitorPlay,
   Play,
@@ -339,6 +341,26 @@ function FeedPanel({
   // TikTok tap language: single tap = play/pause, double tap = like
   const onVideoTap = useDoubleTapLike(social.like, togglePanelPlay);
 
+  // "Open it in Safari" escape hatch — copies this drama's link so the
+  // viewer can paste it into a browser that can decode more formats.
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
+  function copyDramaLink() {
+    try {
+      void navigator.clipboard.writeText(`${window.location.origin}/shorts/${item.card.slug}`);
+      setCopied(true);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // clipboard blocked — nothing graceful left to do here
+    }
+  }
+
   return (
     <section
       data-idx={index}
@@ -401,16 +423,30 @@ function FeedPanel({
         </div>
       )}
       {active && phase === "error" && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 text-center">
-          <p className="text-sm text-white/85">This stream went quiet.</p>
-          <div className="flex gap-2">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10">
+            <MonitorPlay className="h-6 w-6 text-fuchsia-300" />
+          </span>
+          <p className="max-w-xs text-sm leading-relaxed text-white/85">
+            This one won&apos;t play here — this browser can&apos;t reach or decode its
+            stream. Open VibeTales in <span className="font-bold">Safari</span> to
+            watch it — Safari plays formats other browsers can&apos;t.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={copyDramaLink}
+              className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Link copied!" : "Copy link for Safari"}
+            </button>
             <button
               onClick={() => {
                 setPhase("loading");
                 setAttempt((a) => a + 1);
                 setData(null);
               }}
-              className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+              className="flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/70"
             >
               <RefreshCw className="h-4 w-4" /> Retry
             </button>
@@ -430,14 +466,24 @@ function FeedPanel({
           </span>
           <p className="max-w-xs text-sm leading-relaxed text-white/85">
             This drama streams in HEVC — a format this browser can&apos;t decode.
-            Safari plays it; otherwise swipe up for the next story.
+            Open VibeTales in <span className="font-bold">Safari</span> to watch it,
+            or swipe up for the next story.
           </p>
-          <button
-            onClick={onRetryNext}
-            className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
-          >
-            Skip it <ChevronsUp className="h-4 w-4" />
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={copyDramaLink}
+              className="flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/70"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Link copied!" : "Copy link for Safari"}
+            </button>
+            <button
+              onClick={onRetryNext}
+              className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+            >
+              Skip it <ChevronsUp className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
 

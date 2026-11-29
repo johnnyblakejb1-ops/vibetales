@@ -41,7 +41,7 @@ const unbounded = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vibetales.vercel.app"),
+  metadataBase: new URL("https://vibetales-vibe-tales.vercel.app"),
   title: "VibeTales — Stories you can't stop reading",
   description:
     "The global entertainment nexus — binge-worthy drama series, cliffhanger episodes, fresh original jokes and stories from new writers worldwide. Read free, unlock premium.",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     title: "VibeTales — Stories you can't stop reading",
     description:
       "Binge-worthy drama series with cliffhanger endings, fresh jokes and stories from writers like you.",
-    url: "https://vibetales.vercel.app",
+    url: "https://vibetales-vibe-tales.vercel.app",
     siteName: "VibeTales",
     type: "website",
     images: [

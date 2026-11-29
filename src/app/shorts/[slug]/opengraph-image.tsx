@@ -46,7 +46,7 @@ const flameUri = `data:image/svg+xml;base64,${Buffer.from(FLAME_SVG).toString("b
 // The 2050 display voice for the title + brand, pre-instanced at weight 700
 // (satori speaks TTF/OTF, not WOFF2). Falls back to the built-in Noto Sans
 // when the file is missing — the card still renders, just not as bold.
-function loadDisplayFont(): { name: string; data: Buffer; weight: number; style: "normal" } | null {
+function loadDisplayFont(): { name: string; data: Buffer; weight: 700; style: "normal" } | null {
   try {
     const data = readFileSync(path.join(process.cwd(), "src/fonts/unbounded-700.ttf"));
     return { name: "Display", data, weight: 700, style: "normal" };

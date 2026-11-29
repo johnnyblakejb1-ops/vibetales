@@ -74,7 +74,7 @@ CANDIDATES = [
     ("Meet John Doe", 1941, ["Drama"]),
     ("The Little Princess", 1939, ["Family"]),
     ("A Star Is Born", 1937, ["Drama"]),
-    ("McLintock", 1963, ["Western"]),
+    ("McLintock!", 1963, ["Western"]),
     ("Angel and the Badman", 1947, ["Western"]),
     ("Blue Steel", 1934, ["Western"]),
     ("Randy Rides Alone", 1934, ["Western"]),
@@ -83,9 +83,9 @@ CANDIDATES = [
     ("Riders of Destiny", 1933, ["Western"]),
     ("Santa Fe Trail", 1940, ["Western"]),
     ("The General", 1926, ["Comedy"]),
-    ("Steamboat Bill Jr", 1928, ["Comedy"]),
-    ("Sherlock Jr", 1924, ["Comedy"]),
-    ("Safety Last", 1923, ["Comedy"]),
+    ("Steamboat Bill, Jr.", 1928, ["Comedy"]),
+    ("Sherlock Jr.", 1924, ["Comedy"]),
+    ("Safety Last!", 1923, ["Comedy"]),
     ("Faust", 1926, ["Horror"]),
     ("The Mark of Zorro", 1920, ["Adventure"]),
     ("The Hunchback of Notre Dame", 1923, ["Drama"]),
@@ -298,7 +298,9 @@ def build():
                 desc = strip_html(meta.get("description") or "")
                 catalog[norm(title)] = {
                     "identifier": ident,
-                    "title": str(meta.get("title") or title).strip(),
+                    # curated canonical title (archive titles are messy:
+                    # release-year prefixes, "iPod version", codec soup…)
+                    "title": title,
                     "year": int(meta.get("year") or year),
                     "genres": genres,
                     "runtime_min": parse_runtime(meta),

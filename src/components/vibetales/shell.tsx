@@ -22,6 +22,7 @@ import {
   BookOpenText,
   PenLine,
   Clapperboard,
+  Film,
   LibraryBig,
   MonitorPlay,
   Users,
@@ -40,6 +41,7 @@ const NAV = [
   { key: "drama", label: "Drama", href: "/series" },
   { key: "shorts", label: "Shorts", href: "/shorts" },
   { key: "feed", label: "Feed", href: "/feed" },
+  { key: "movies", label: "Movies", href: "/movies" },
   { key: "community", label: "Community", href: "/community" },
   { key: "jokes", label: "Jokes", view: { name: "jokes" } as View },
   { key: "markets", label: "Markets", href: "/markets" },
@@ -147,6 +149,7 @@ const DOCK_ITEMS = [
   { key: "drama", label: "Drama", icon: Clapperboard },
   { key: "shorts", label: "Shorts", icon: MonitorPlay },
   { key: "feed", label: "Feed", icon: Zap },
+  { key: "movies", label: "Movies", icon: Film },
   { key: "jokes", label: "Jokes", icon: Laugh },
   { key: "community", label: "Community", icon: Users },
   { key: "write", label: "Write", icon: PenLine },
@@ -161,6 +164,7 @@ const DOCK_TARGETS: Record<DockKey, { href?: string; view?: View }> = {
   drama: { href: "/series" },
   shorts: { href: "/shorts" },
   feed: { href: "/feed" },
+  movies: { href: "/movies" },
   jokes: { view: { name: "jokes" } },
   community: { href: "/community" },
   write: { href: "/write" },
@@ -177,6 +181,7 @@ export function BottomNav() {
       if (key === "drama") return pathname.startsWith("/series");
       if (key === "shorts") return pathname.startsWith("/shorts");
       if (key === "feed") return pathname.startsWith("/feed");
+      if (key === "movies") return pathname.startsWith("/movies");
       if (key === "write") return pathname.startsWith("/write");
       if (key === "community") return pathname.startsWith("/community");
       if (key === "library") return false;
@@ -283,7 +288,11 @@ export function AppFooter() {
           </Link>
           <span className="opacity-40">·</span>
           <Link href="/series" className="transition-colors hover:text-violet-300">
-            Drama &amp; Movies
+            Drama &amp; Shorts
+          </Link>
+          <span className="opacity-40">·</span>
+          <Link href="/movies" className="transition-colors hover:text-cyan-300">
+            Free movies
           </Link>
           <span className="opacity-40">·</span>
           <Link href="/write" className="transition-colors hover:text-fuchsia-300">
@@ -300,7 +309,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
-          Build 2050.4 - BINGE
+          Build 2050.7 - CINEMA
         </p>
       </div>
     </footer>

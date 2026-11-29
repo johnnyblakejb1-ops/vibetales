@@ -29,7 +29,7 @@ export default function ShortsPage() {
               Brand-new drops — full episodes, straight from the studios
             </span>
             <span className="block text-xs text-muted-foreground">
-              DramaBox, ReelShort, ShortMax &amp; GoodShort official releases, playing right here. No ads, no exit.
+              DramaBox, ReelShort, ShortMax, GoodShort &amp; AI originals — official releases, playing right here. No ads, no exit.
             </span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-violet-300 transition-transform group-hover:translate-x-0.5" />

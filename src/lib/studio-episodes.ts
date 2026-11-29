@@ -1,16 +1,18 @@
 // ============================================================
 // VibeTales FREE EPISODES — full dramas straight from the
 // studios' OWN official YouTube channels (DramaBox, ReelShort,
-// ShortMax, GoodShort). Embedded with the official YouTube
-// player, so this is 100% licensed: the studios uploaded these
-// full episodes themselves, free, ad-supported on YouTube.
-// Every video in yt_dramas.json was machine-verified through
-// YouTube's oEmbed API to genuinely belong to the studio's
-// official channel — no re-uploads, no mirrors, no risk.
+// ShortMax, GoodShort) plus the AI mini-drama producers' own
+// channels (Flash Drama, AI Drama Short). Embedded with the
+// official YouTube player, so this is 100% licensed: everyone
+// here uploaded their own work, free, ad-supported on YouTube.
+// Every video was machine-verified through YouTube's oEmbed API
+// to genuinely belong to that channel — no re-uploads, no
+// mirrors, no risk.
 //
 // The visitor presses play and never leaves VibeTales.
 // ============================================================
 import rawCatalog from "@/data/yt_dramas.json";
+import aiCatalog from "@/data/ai_dramas.json";
 
 export type Episode = {
   videoId: string;
@@ -19,13 +21,10 @@ export type Episode = {
   thumb: string;
 };
 
-const json = rawCatalog as Array<{
-  videoId: string;
-  title: string;
-  studio: string;
-  author: string;
-  thumb: string;
-}>;
+const json = [
+  ...(rawCatalog as Array<{ videoId: string; title: string; studio: string; author: string; thumb: string }>),
+  ...(aiCatalog as Array<{ videoId: string; title: string; studio: string; author: string; thumb: string }>),
+];
 
 /** Studio label shown in the UI ("DramaBox EN" -> "DramaBox English") */
 export const STUDIO_NAMES: Record<string, string> = {
@@ -34,6 +33,8 @@ export const STUDIO_NAMES: Record<string, string> = {
   "DramaBox EN": "DramaBox English",
   ShortMax: "ShortMax",
   GoodShort: "GoodShort",
+  "Flash Drama": "Flash Drama · AI",
+  "AI Drama Short": "AI Drama Short",
 };
 
 /** Strip channel-name suffixes + leading promo noise from raw titles */

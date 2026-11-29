@@ -180,17 +180,15 @@ export async function react(
   username: string,
   value: 1 | -1,
 ): Promise<{ likes: number; dislikes: number; mine: 0 | 1 | -1 }> {
-  // Same reaction twice = take it back (toggle).
-  await db().query(`DELETE FROM reactions WHERE target = $1 AND username = $2 AND value = $3`, [
-    target,
-    username,
-    value,
-  ]);
-  const removed = await db().query(
-    `SELECT 1 FROM reactions WHERE target = $1 AND username = $2 AND value = $3 LIMIT 1`,
-    [target, username, value],
+  // Same reaction twice = take it back (toggle); a different value switches.
+  const existing = await db().query(
+    `SELECT value FROM reactions WHERE target = $1 AND username = $2 LIMIT 1`,
+    [target, username],
   );
-  if (removed.rows.length === 0) {
+  const cur = (existing.rows[0] as { value: number } | undefined)?.value;
+  if (cur === value) {
+    await db().query(`DELETE FROM reactions WHERE target = $1 AND username = $2`, [target, username]);
+  } else {
     await db().query(
       `INSERT INTO reactions (target, username, value) VALUES ($1, $2, $3)
        ON CONFLICT (target, username) DO UPDATE SET value = $3`,

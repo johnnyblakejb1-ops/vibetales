@@ -21,7 +21,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const alt = "Watch this short drama free on VibeTales";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 const SITE_LINK = "vibetales-vibe-tales.vercel.app";
 const UA =
@@ -114,7 +114,10 @@ export default async function SharePostcard({
   // satori takes a single family name — no CSS fallback lists
   const displayFont = fonts ? "Display" : "Noto Sans";
 
-  return new ImageResponse(
+  // satori emits an uncompressed PNG (~1.4MB) — transcode to a lean JPEG so
+  // chat crawlers (WhatsApp is picky about preview size) fetch it happily,
+  // and let the CDN cache each card for a day.
+  const card = new ImageResponse(
     (
       <div
         style={{
@@ -254,4 +257,13 @@ export default async function SharePostcard({
     ),
     { ...size, fonts: fonts ? [fonts] : undefined },
   );
+  const png = Buffer.from(await card.arrayBuffer());
+  const { default: sharp } = await import("sharp");
+  const jpeg = await sharp(png).jpeg({ quality: 88 }).toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "content-type": "image/jpeg",
+      "cache-control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
+    },
+  });
 }

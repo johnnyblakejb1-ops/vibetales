@@ -1,0 +1,31 @@
+# Cinema Classics catalog — pulls VERIFIED public-domain films from
+# Internet Archive into src/data/ia_movies.json. Every film is probe-checked
+# (playable MP4 derivative + thumbnail) before entering the catalog.
+# Re-runs are resume-safe: only gaps get filled.
+name: ia-catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 1 * *" # monthly top-up pass, gaps only
+permissions:
+  contents: write
+concurrency:
+  group: ia-catalog
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build verified catalog
+        run: python tools/ia_catalog.py
+      - name: Commit catalog updates
+        run: |
+          git config user.name "johnnyblakejb1-ops"
+          git config user.email "317119491+johnnyblakejb1-ops@users.noreply.github.com"
+          git add src/data/ia_movies.json
+          git diff --cached --quiet || (git commit -m "cinema catalog: refresh verified public-domain films" && git push)

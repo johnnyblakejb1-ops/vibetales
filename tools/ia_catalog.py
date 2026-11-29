@@ -149,20 +149,31 @@ def norm(s):
 
 
 def search_ids(title, year):
-    q = (
-        'title:("' + title.replace('"', "") + '") AND mediatype:(movies) '
-        'AND collection:(feature_films) AND access-restricted-item:false'
-    )
-    params = urllib.parse.urlencode(
-        {"q": q, "fl[]": ["identifier", "year", "downloads"],
-         "rows": 8, "page": 1, "output": "json"},
-        doseq=True,
-    )
-    try:
-        docs = json_fetch("https://archive.org/advancedsearch.php?" + params)["response"]["docs"]
-    except Exception as e:
-        print(f"  search fail: {type(e).__name__} {str(e)[:60]}", flush=True)
-        return []
+    base = ' AND mediatype:(movies) AND collection:(feature_films)'
+    t = title.replace('"', "")
+    # NOTE: access-restricted-item:false in the query zeroes out results —
+    # restrictions are checked per-item instead (is_dark / flagged).
+    queries = [
+        'title:("' + t + '")' + base,
+        'title:(' + t + ')' + base,
+    ]
+    for q in queries:
+        params = urllib.parse.urlencode(
+            {"q": q, "fl[]": ["identifier", "year", "downloads"],
+             "rows": 8, "page": 1, "output": "json"},
+            doseq=True,
+        )
+        try:
+            docs = json_fetch("https://archive.org/advancedsearch.php?" + params)["response"]["docs"]
+        except Exception as e:
+            print(f"  search fail: {type(e).__name__} {str(e)[:60]}", flush=True)
+            continue
+        if docs:
+            return rank_docs(docs, title, year)
+    return []
+
+
+def rank_docs(docs, title, year):
     t = norm(title)
     scored = []
     for d in docs:

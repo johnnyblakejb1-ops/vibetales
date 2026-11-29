@@ -29,5 +29,5 @@ jobs:
         run: |
           git config user.name "johnnyblakejb1-ops"
           git config user.email "317119491+johnnyblakejb1-ops@users.noreply.github.com"
-          git add src/data/nollywood.json src/data/ai_dramas.json src/data/yt_dramas.json
+          git add src/data/nollywood.json src/data/ai_dramas.json src/data/yt_dramas.json src/data/yt_series.json
           git diff --cached --quiet || (git commit -m "catalogs: re-verified studio episodes + nollywood, freshest official uploads" && git push)

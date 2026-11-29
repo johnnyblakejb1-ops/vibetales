@@ -44,12 +44,24 @@ NOLLYWOOD_CHANNELS = [
     ("Uche Nancy TV",   "https://www.youtube.com/channel/UCzKrLr1ZD1uds-7c7vaSjVA/videos",      "uche nancy",     18),
     ("Nolly Express TV","https://www.youtube.com/channel/UC_Fq0NXyFmi-MHctMDkYUjg/videos",      "nolly express",  18),
     ("Glamour Nolly TV","https://www.youtube.com/channel/UCjIwXiIHtYLV0W4_ALXuWig/videos",      "glamour nolly",  18),
+    ("Maurice Sam TV",  "https://www.youtube.com/channel/UCThviXLHvH8VwqxQEa4vZaw/videos",      "maurice sam",    18),
+    ("NOSAREXFAMTV",    "https://www.youtube.com/channel/UCgvYAzU9Xp5N2jEITv0ZRPQ/videos",      "nosarex",       18),
 ]
 
 AI_CHANNELS = [
     ("Flash Drama",    "https://www.youtube.com/channel/UClEMwEOUEjDnU0xgPaDTaLw/videos", "flash drama",     18),
     ("AI Drama Short", "https://www.youtube.com/channel/UCZcGNq-25yMNey10qXgNpoQ/videos", "ai drama short",  18),
 ]
+
+# Drama SERIES — multi-episode playlists curated by the same official
+# channels ("Part 1 / Part 2", "EP1..", seasons). Every episode still
+# gets the oEmbed author check before it enters a series.
+SERIES_CHANNELS = [c[:3] for c in (NOLLYWOOD_CHANNELS + AI_CHANNELS)]
+SERIES_MAX_PER_CHANNEL = 6
+SERIES_MIN_VIDEOS = 3
+SERIES_MAX_EPS = 14
+SERIES_MIN_EP_SECONDS = 5 * 60
+SERIES_TITLE_SKIP = re.compile(r"trailer|teaser|making|behind|shorts", re.I)
 
 CATALOGS = [
     # out path, channels, min seconds, safety floor (keep old file below this)
@@ -201,7 +213,139 @@ def main():
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(items, f, indent=1, ensure_ascii=False)
         print(f"  wrote {len(items)} -> {out_path}")
+    ok = build_series() and ok
     sys.exit(0 if ok else 1)
+
+
+# ------------------------------------------------------------
+# Drama SERIES — multi-episode playlists from the same official
+# channels. A playlist only becomes a "series" if it holds
+# >= SERIES_MIN_VIDEOS videos of >= SERIES_MIN_EP_SECONDS; every
+# episode is oEmbed-verified against the channel before entry.
+# ------------------------------------------------------------
+def walk_playlists(node, out):
+    if isinstance(node, dict):
+        lv = node.get("lockupViewModel")
+        if isinstance(lv, dict) and lv.get("contentType") == "LOCKUP_CONTENT_TYPE_PLAYLIST":
+            pid = lv.get("contentId")
+            meta = lv.get("metadata", {}).get("lockupMetadataViewModel", {})
+            title = meta.get("title", {}).get("content", "")
+            thumb = ""
+            ci = lv.get("contentImage", {}).get("thumbnailViewModel", {})
+            srcs = ci.get("image", {}).get("sources", [])
+            if srcs:
+                thumb = srcs[0].get("url", "")
+            if pid and title:
+                out.append({"id": pid, "title": title.strip(), "thumb": thumb})
+        for v in node.values():
+            walk_playlists(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            walk_playlists(v, out)
+
+
+def walk_playlist_videos(node, out):
+    if isinstance(node, dict):
+        vr = node.get("playlistVideoRenderer")
+        if isinstance(vr, dict):
+            vid = vr.get("videoId")
+            title = "".join(t.get("text", "") for t in vr.get("title", {}).get("runs", []))
+            length = vr.get("lengthText", {}).get("simpleText", "")
+            if vid and title:
+                out.append({"id": vid, "title": title.strip(), "len": length})
+        lv = node.get("lockupViewModel")
+        if isinstance(lv, dict):
+            vid = lv.get("contentId")
+            meta = lv.get("metadata", {}).get("lockupMetadataViewModel", {})
+            title = meta.get("title", {}).get("content", "")
+            if vid and title:
+                out.append({"id": vid, "title": title.strip(), "len": ""})
+        for v in node.values():
+            walk_playlist_videos(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            walk_playlist_videos(v, out)
+
+
+def build_series():
+    out_path = os.path.join(REPO, "src", "data", "yt_series.json")
+    old_n = 0
+    if os.path.exists(out_path):
+        try:
+            old_n = len(json.load(open(out_path, encoding="utf-8")))
+        except Exception:
+            old_n = 0
+    print(f"== yt_series.json (old catalog: {old_n})")
+    series = []
+    for label, base_url, author_kw in SERIES_CHANNELS:
+        pl_url = base_url.replace("/videos", "/playlists")
+        data = parse_ytinitial(fetch(pl_url))
+        if not data:
+            print(f"  [{label}] playlists page failed to parse", file=sys.stderr)
+            continue
+        pls = []
+        walk_playlists(data, pls)
+        seen_pl = set()
+        kept_pl = 0
+        for pl in pls:
+            if kept_pl >= SERIES_MAX_PER_CHANNEL:
+                break
+            if pl["id"] in seen_pl:
+                continue
+            seen_pl.add(pl["id"])
+            if SERIES_TITLE_SKIP.search(pl["title"]):
+                continue
+            pdata = parse_ytinitial(fetch(
+                f"https://www.youtube.com/playlist?list={pl['id']}"))
+            if not pdata:
+                continue
+            vids = []
+            walk_playlist_videos(pdata, vids)
+            dedup, eps = set(), []
+            for v in vids:
+                if v["id"] in dedup:
+                    continue
+                dedup.add(v["id"])
+                if dur_seconds(v["len"]) and dur_seconds(v["len"]) < SERIES_MIN_EP_SECONDS:
+                    continue
+                eps.append(v)
+            if len(eps) < SERIES_MIN_VIDEOS:
+                continue
+            # verify each episode really belongs to this channel
+            verified = []
+            for v in eps[:SERIES_MAX_EPS]:
+                oe = oembed(v["id"])
+                time.sleep(0.25)
+                if not oe:
+                    continue
+                author = oe.get("author_name", "")
+                if author_kw.lower() not in author.lower():
+                    continue
+                verified.append({
+                    "videoId": v["id"],
+                    "title": v["title"],
+                    "thumb": f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg",
+                })
+            if len(verified) < SERIES_MIN_VIDEOS:
+                print(f"    skip playlist (only {len(verified)} verified eps): {pl['title'][:50]}")
+                continue
+            series.append({
+                "playlistId": pl["id"],
+                "title": pl["title"],
+                "studio": label,
+                "thumb": pl["thumb"] or verified[0]["thumb"],
+                "episodes": verified,
+            })
+            kept_pl += 1
+            print(f"  [{label}] series: {pl['title'][:60]} ({len(verified)} eps)")
+    if len(series) < 8:
+        print(f"  !! series harvest too small ({len(series)} < 8) — "
+              f"KEEPING old catalog untouched", file=sys.stderr)
+        return False
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(series, f, indent=1, ensure_ascii=False)
+    print(f"  wrote {len(series)} series -> {out_path}")
+    return True
 
 
 if __name__ == "__main__":

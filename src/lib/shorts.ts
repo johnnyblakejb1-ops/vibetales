@@ -513,7 +513,7 @@ export async function shortsTropeCards(
   if (!html) return null;
   const labelRaw = H1_RE.exec(html);
   const label = labelRaw
-    ? decodeEntities(labelRaw[1].replace(/<[^>]*>/g, ""))
+    ? decodeEntities(labelRaw[1].replace(/<[^>]*>/g, "")).replace(/\s*short\s+dramas\s*$/i, "").trim()
     : humanizeTrope(clean);
   const items = parseCards(html).map((c) => ({
     ...c,

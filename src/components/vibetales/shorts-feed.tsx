@@ -19,8 +19,7 @@ import {
   ArrowLeft,
   ChevronsUp,
   Loader2,
-  Maximize,
-  Minimize,
+  MonitorPlay,
   Play,
   RefreshCw,
   Search,
@@ -36,7 +35,14 @@ import {
   feedSeenSlugs,
   feedTopTropes,
 } from "@/lib/feed";
-import { useScreenFit } from "@/lib/fit";
+import { stageMedia, stageWrap, useScreenMode, type ScreenMode } from "@/lib/fit";
+import { hevcMseSupported, nativeHlsSupported } from "@/lib/h265";
+import {
+  ShortsCommentsSheet,
+  ShortsSocialButtons,
+  useDoubleTapLike,
+  useShortSocial,
+} from "./shorts-social";
 type FeedCard = {
   slug: string;
   id: string;
@@ -55,6 +61,7 @@ type DramaResp = {
   ok: boolean;
   drama: { slug: string; title: string; description: string; tags: string[]; total: number; cover: string };
   healthy: boolean;
+  videoCodec?: "h264" | "hevc" | "unknown";
   episodes: Episode[];
 };
 
@@ -69,7 +76,7 @@ function FeedPanel({
   active,
   near,
   muted,
-  fit,
+  mode,
   onWatchDelta,
   onEpisodeEnd,
   onRetryNext,
@@ -79,13 +86,13 @@ function FeedPanel({
   active: boolean;
   near: boolean;
   muted: boolean;
-  fit: "contain" | "cover";
+  mode: ScreenMode;
   onWatchDelta: (key: string, slug: string, delta: number) => void;
   onEpisodeEnd: (index: number, finishedDrama: boolean) => void;
   onRetryNext: () => void;
 }) {
   const [data, setData] = useState<DramaResp | null>(null);
-  const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "error" | "unsupported">("idle");
   const [ep, setEp] = useState(item.ep);
   const [mutedState, setMutedState] = useState(muted);
   const [needsTap, setNeedsTap] = useState(false);
@@ -93,6 +100,25 @@ function FeedPanel({
   const [started, setStarted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const social = useShortSocial(item.card.slug, active);
+  const watchdogRef = useRef(0);
+
+  const disarmWatchdog = useCallback(() => {
+    if (watchdogRef.current) {
+      window.clearTimeout(watchdogRef.current);
+      watchdogRef.current = 0;
+    }
+  }, []);
+
+  const armWatchdog = useCallback(() => {
+    disarmWatchdog();
+    watchdogRef.current = window.setTimeout(() => {
+      setAttempt((a) => a + 1);
+      setData(null); // force a fresh mirror resolution on the retry
+      if (attempt >= 1) setPhase("error");
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, 12000);
+  }, [disarmWatchdog, attempt]);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastCtRef = useRef(0);
@@ -134,6 +160,7 @@ function FeedPanel({
     let recovered = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let hls: any = null;
+    const codec = data?.videoCodec ?? "unknown";
 
     const tryPlay = () => {
       if (dead) return;
@@ -141,6 +168,28 @@ function FeedPanel({
       const p = video.play();
       if (p && typeof p.catch === "function") p.catch(() => setNeedsTap(true));
     };
+
+    // ---- HEVC the browser can't decode: native on Safari, honest panel elsewhere
+    if (codec === "hevc" && !hevcMseSupported()) {
+      if (nativeHlsSupported()) {
+        video.src = src;
+        video.addEventListener("loadeddata", () => {
+          disarmWatchdog();
+          tryPlay();
+        }, { once: true });
+        video.addEventListener("playing", () => disarmWatchdog(), { once: true });
+        armWatchdog();
+        tryPlay();
+        return () => {
+          dead = true;
+          disarmWatchdog();
+        };
+      }
+      setPhase("unsupported");
+      return () => {
+        dead = true;
+      };
+    }
 
     (async () => {
       const mod = await import("hls.js");
@@ -151,6 +200,7 @@ function FeedPanel({
         hls.loadSource(src);
         hls.attachMedia(video);
         hls.on(HlsCtor.Events.MANIFEST_PARSED, tryPlay);
+        hls.on(HlsCtor.Events.FRAG_LOADED, disarmWatchdog);
         hls.on(HlsCtor.Events.ERROR, (_e: unknown, d: { fatal?: boolean }) => {
           if (!d?.fatal || dead) return;
           if (!recovered) {
@@ -163,11 +213,18 @@ function FeedPanel({
             }
           }
           setAttempt((a) => a + 1);
+          setData(null); // force a fresh mirror resolution on the retry
           if (attempt >= 1) setPhase("error");
         });
+        armWatchdog();
       } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = src;
-        video.addEventListener("loadeddata", tryPlay, { once: true });
+        video.addEventListener("loadeddata", () => {
+          disarmWatchdog();
+          tryPlay();
+        }, { once: true });
+        video.addEventListener("playing", () => disarmWatchdog(), { once: true });
+        armWatchdog();
       } else {
         setPhase("error");
       }
@@ -180,9 +237,10 @@ function FeedPanel({
       } catch {
         // ignore
       }
+      disarmWatchdog();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, active]);
+  }, [src, active, data, armWatchdog, disarmWatchdog]);
 
   // play / pause with the viewport
   useEffect(() => {
@@ -253,51 +311,56 @@ function FeedPanel({
 
   const showPlayGate = active && phase === "ready" && (needsTap || (paused && started));
 
+  function togglePanelPlay() {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } else {
+      v.pause();
+    }
+  }
+
+  // TikTok tap language: single tap = play/pause, double tap = like
+  const onVideoTap = useDoubleTapLike(social.like, togglePanelPlay);
+
   return (
     <section
       data-idx={index}
       className="relative h-[100dvh] w-full shrink-0 snap-start snap-always overflow-hidden bg-black"
     >
-      {/* poster always; video only near the viewport */}
-      <img
-        src={item.card.cover}
-        alt=""
-        className={cn(
-          "absolute inset-0 h-full w-full bg-black",
-          fit === "contain" ? "object-contain" : "object-cover",
-          started ? "opacity-0" : "opacity-80",
-        )}
-      />
-      {(near || active) && src && (
-        <video
-          ref={videoRef}
+      {/* the 9:16 stage — poster always; video only near the viewport */}
+      <div className={stageWrap(mode)}>
+        <img
+          src={item.card.cover}
+          alt=""
           className={cn(
-            "absolute inset-0 h-full w-full",
-            fit === "contain" ? "object-contain" : "object-cover",
+            "bg-black",
+            stageMedia(mode),
+            started ? "opacity-0" : "opacity-80",
           )}
-          playsInline
-          muted={mutedState}
-          preload="auto"
-          onTimeUpdate={onTimeUpdate}
-          onEnded={onEnded}
-          onPlaying={() => {
-            setStarted(true);
-            setPaused(false);
-            setNeedsTap(false);
-          }}
-          onPause={() => setPaused(true)}
-          onClick={() => {
-            const v = videoRef.current;
-            if (!v) return;
-            if (v.paused) {
-              const p = v.play();
-              if (p && typeof p.catch === "function") p.catch(() => {});
-            } else {
-              v.pause();
-            }
-          }}
         />
-      )}
+        {(near || active) && src && (
+          <video
+            ref={videoRef}
+            className={stageMedia(mode)}
+            playsInline
+            muted={mutedState}
+            preload="auto"
+            onTimeUpdate={onTimeUpdate}
+            onEnded={onEnded}
+            onPlaying={() => {
+              disarmWatchdog();
+              setStarted(true);
+              setPaused(false);
+              setNeedsTap(false);
+            }}
+            onPause={() => setPaused(true)}
+            onClick={onVideoTap}
+          />
+        )}
+      </div>
 
       {/* legibility scrims */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/70 to-transparent" />
@@ -346,6 +409,23 @@ function FeedPanel({
           </div>
         </div>
       )}
+      {active && phase === "unsupported" && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10">
+            <MonitorPlay className="h-6 w-6 text-fuchsia-300" />
+          </span>
+          <p className="max-w-xs text-sm leading-relaxed text-white/85">
+            This drama streams in HEVC — a format this browser can&apos;t decode.
+            Safari plays it; otherwise swipe up for the next story.
+          </p>
+          <button
+            onClick={onRetryNext}
+            className="flex items-center gap-2 rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+          >
+            Skip it <ChevronsUp className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* top gradient bar sits inside every panel */}
       <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between p-4">
@@ -392,6 +472,8 @@ function FeedPanel({
         >
           {mutedState ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </button>
+        {/* likes + comments — TikTok style (fetches only when near the viewport) */}
+        {(near || active) && <ShortsSocialButtons slug={item.card.slug} social={social} />}
         <FitButton />
         <Link
           href={`/shorts/${item.card.slug}`}
@@ -406,26 +488,26 @@ function FeedPanel({
         </Link>
         <SwipeNextButton />
       </div>
+
+      {/* comments sheet */}
+      <ShortsCommentsSheet slug={item.card.slug} open={social.sheetOpen} onClose={social.closeSheet} />
     </section>
   );
 }
 
 // fit + swipe controls live inside each panel but act feed-wide
-// (useScreenFit syncs every hook instance through a window event)
+// (useScreenMode syncs every hook instance through a window event)
 
 function FitButton() {
-  const { fit, toggleFit } = useScreenFit();
+  const { mode, toggleMode } = useScreenMode();
   return (
     <button
-      onClick={toggleFit}
+      onClick={toggleMode}
       className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"
-      aria-label={fit === "contain" ? "Fill the screen (crop edges)" : "Fit the whole picture (no crop)"}
-      title={fit === "contain" ? "Screen size: Fit — tap to Fill" : "Screen size: Fill — tap to Fit"}
+      aria-label={mode === "916" ? "Fill the whole screen (crop edges)" : "Back to the 9:16 TikTok stage"}
+      title={mode === "916" ? "Screen size: 9:16 stage — tap for Full" : "Screen size: Full — tap for 9:16 stage"}
     >
-      {fit === "contain" ? <Maximize className="h-5 w-5" /> : <Minimize className="h-5 w-5" />}
-      <span className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 text-[9px] font-bold text-white/80">
-        {fit === "contain" ? "FILL" : "FIT"}
-      </span>
+      <span className="text-[10px] font-extrabold tracking-tight">{mode === "916" ? "9:16" : "FULL"}</span>
     </button>
   );
 }
@@ -454,7 +536,7 @@ export function ShortsFeed() {
   const [active, setActive] = useState(0);
   const [muted, setMuted] = useState(true);
   const [booting, setBooting] = useState(true);
-  const { fit, toggleFit } = useScreenFit();
+  const { mode } = useScreenMode();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<FeedItem[]>([]);
@@ -729,7 +811,7 @@ export function ShortsFeed() {
             active={i === active}
             near={Math.abs(i - active) <= 1}
             muted={muted}
-            fit={fit}
+            mode={mode}
             onWatchDelta={onWatchDelta}
             onEpisodeEnd={handleEpisodeEnd}
             onRetryNext={retryNext}

@@ -31,10 +31,15 @@ export async function GET(req: NextRequest) {
     }
 
     // "All" shelf — merged pool, cached upstream calls, sliced locally.
+    // A wide spread of trope shelves (plus page 2 of the most popular
+    // ones) so browsing "All" reaches deep into the thousands of titles.
     const trending = await shortsTrending();
     const fresh = await shortsNewCards();
     const tropes = await shortsTropes();
-    const spread = await Promise.all(tropes.slice(0, 8).map((t) => shortsTropeCards(t.slug, 1)));
+    const spread = await Promise.all([
+      ...tropes.slice(0, 16).map((t) => shortsTropeCards(t.slug, 1)),
+      ...tropes.slice(0, 6).map((t) => shortsTropeCards(t.slug, 2)),
+    ]);
     const pool: TaggedCard[] = [];
     const seen = new Set<string>();
     for (const group of [fresh, trending, ...spread]) {

@@ -63,13 +63,14 @@ export function RichText({ text, onTag }: RichProps) {
 
 export type ReactionCounts = { likes: number; dislikes: number; mine: 0 | 1 | -1 };
 
-export function useReactions(target: string) {
+export function useReactions(target: string, enabled = true) {
   const profile = useVibe((s) => s.profile);
   const setAuthOpen = useVibe((s) => s.setAuthOpen);
   const [state, setState] = useState<ReactionCounts>({ likes: 0, dislikes: 0, mine: 0 });
   const [loaded, setLoaded] = useState(false);
 
   const query = useCallback(async () => {
+    if (!enabled) return; // lazy — panels far off-screen fetch nothing
     try {
       const params = new URLSearchParams({ target });
       if (profile) {
@@ -85,7 +86,7 @@ export function useReactions(target: string) {
       setLoaded(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, profile?.username, profile?.token]);
+  }, [target, profile?.username, profile?.token, enabled]);
 
   useEffect(() => {
     query();

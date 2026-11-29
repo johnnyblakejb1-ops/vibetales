@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   const seenSet = new Set(seen);
 
   try {
-    const pool = await shortsFeedPool(weights, Math.random);
+    const pool = await shortsFeedPool(weights, Math.random, seenSet.size);
     // score server-side: taste affinity + a jitter so every visitor's feed differs
     const scored = pool
       .filter((c) => !seenSet.has(c.slug))

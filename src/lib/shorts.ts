@@ -33,6 +33,7 @@ const cacheDetail = new Map<string, { data: ShortDramaDetail; ts: number }>();
 const cacheMirror = new Map<string, { data: MirrorPick; ts: number }>();
 const cachePlaylist = new Map<string, { data: string; ts: number }>();
 const cacheList = new Map<string, { data: ShortCard[]; ts: number }>();
+const cacheObj = new Map<string, { data: unknown; ts: number }>();
 
 function cacheGet<T>(map: Map<string, { data: T; ts: number }>, key: string, ttl: number): T | null {
   const hit = map.get(key);
@@ -257,7 +258,95 @@ export type ShortDramaDetail = {
   total: number;
   cover: string;
 };
-export type MirrorPick = { host: string; urls: string[]; healthy: boolean };
+export type VideoCodec = "h264" | "hevc" | "unknown";
+export type MirrorPick = { host: string; urls: string[]; healthy: boolean; codec: VideoCodec };
+
+function firstNonCommentLine(body: string): string | null {
+  for (const line of body.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t && !t.startsWith("#")) return t;
+  }
+  return null;
+}
+
+/** Codec declared by a master playlist's CODECS attributes (free — no segment fetch). */
+function parseMasterCodecs(body: string): VideoCodec {
+  let sawHevc = false;
+  let sawAvc = false;
+  const re = /CODECS="([^"]+)"/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(body))) {
+    const c = m[1].toLowerCase();
+    if (c.includes("avc1") || c.includes("avc3")) sawAvc = true;
+    if (c.includes("hvc1") || c.includes("hev1")) sawHevc = true;
+  }
+  if (sawAvc) return "h264"; // one H.264 variant is enough for every browser
+  if (sawHevc) return "hevc";
+  return "unknown";
+}
+
+/**
+ * Parse an MPEG-TS snippet for the PMT and report the video codec.
+ * stream_type 0x1b = H.264/AVC, 0x24 = H.265/HEVC — anything else we
+ * cannot name stays "unknown". Works on the first ~64 KB of a segment.
+ */
+function codecFromTsBytes(buf: Uint8Array): VideoCodec {
+  try {
+    const pmtPids = new Set<number>();
+    // pass 1 — PAT (PID 0) gives us the program-map PID
+    for (let off = 0; off + 188 <= buf.length; off += 188) {
+      if (buf[off] !== 0x47) continue; // not a sync byte
+      const b1 = buf[off + 1];
+      const pid = ((b1 & 0x1f) << 8) | buf[off + 2];
+      if (pid !== 0) continue;
+      let p = off + 4;
+      const afc = (buf[off + 3] >> 4) & 0x3;
+      if (afc === 0 || afc === 2) continue; // no payload
+      if (afc === 3) p += 1 + buf[p]; // skip adaptation field
+      if (!(b1 & 0x40)) continue; // want payload_unit_start_indicator
+      p += 1 + buf[p]; // pointer_field
+      if (buf[p] !== 0x00) continue; // not a PAT
+      const sectionLen = ((buf[p + 1] & 0x0f) << 8) | buf[p + 2];
+      // program entries end before the 4-byte CRC
+      const entriesEnd = Math.min(p + 3 + sectionLen - 4, off + 188);
+      for (let q = p + 8; q + 4 <= entriesEnd; q += 4) {
+        const progPid = ((buf[q + 2] & 0x1f) << 8) | buf[q + 3];
+        if (progPid !== 0) pmtPids.add(progPid);
+      }
+      break;
+    }
+    if (!pmtPids.size) return "unknown";
+    // pass 2 — PMT stream types
+    let sawHevc = false;
+    for (let off = 0; off + 188 <= buf.length; off += 188) {
+      if (buf[off] !== 0x47) continue;
+      const b1 = buf[off + 1];
+      const pid = ((b1 & 0x1f) << 8) | buf[off + 2];
+      if (!pmtPids.has(pid)) continue;
+      let p = off + 4;
+      const afc = (buf[off + 3] >> 4) & 0x3;
+      if (afc === 0 || afc === 2) continue;
+      if (afc === 3) p += 1 + buf[p];
+      if (!(b1 & 0x40)) continue;
+      p += 1 + buf[p]; // pointer_field
+      if (buf[p] !== 0x02) continue; // not a PMT
+      const sectionLen = ((buf[p + 1] & 0x0f) << 8) | buf[p + 2];
+      const progInfoLen = ((buf[p + 10] & 0x0f) << 8) | buf[p + 11];
+      let q = p + 12 + progInfoLen;
+      const end = Math.min(p + 3 + sectionLen - 4, off + 188);
+      while (q + 5 <= end) {
+        const streamType = buf[q];
+        const esLen = ((buf[q + 3] & 0x0f) << 8) | buf[q + 4];
+        if (streamType === 0x1b) return "h264"; // AVC video — universally playable
+        if (streamType === 0x24) sawHevc = true;
+        q += 5 + esLen;
+      }
+    }
+    return sawHevc ? "hevc" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
 
 function parseDetailHtml(slug: string, html: string): ShortDramaDetail | null {
   // window.__DB = { page_type:"drama", pay:1, drama_id:5410, total:60 }
@@ -367,31 +456,64 @@ export async function resolveMirror(id: string, force = false): Promise<MirrorPi
   });
 
   let bestEffort: MirrorPick | null = null;
+  let hevcHealthy: MirrorPick | null = null;
   for (const cand of candidates.slice(0, 4)) {
     const pl = await fetchText(cand.urls[0], 12000);
     if (!pl || !pl.includes("#EXTM3U")) continue;
-    if (!bestEffort) bestEffort = { host: cand.host, urls: cand.urls, healthy: false };
-    // validate that the first SEGMENT actually downloads
-    const firstSeg = pl
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .find((l) => l && !l.startsWith("#"));
-    if (!firstSeg) continue;
-    const segAbs = resolveAgainstBase(firstSeg, cand.urls[0]);
-    const probe = await proxyMedia(segAbs, "bytes=0-2047", 10000);
-    if (probe && (probe.status === 200 || probe.status === 206)) {
-      try {
-        await probe.body?.cancel();
-      } catch {
-        // body consumption is best-effort
+    if (!bestEffort) bestEffort = { host: cand.host, urls: cand.urls, healthy: false, codec: "unknown" };
+
+    // codec from the master playlist when declared (no extra fetch)
+    let codec = parseMasterCodecs(pl);
+    let segAbs = "";
+    if (pl.includes("#EXT-X-STREAM-INF")) {
+      // master playlist — health-check the first variant's first segment
+      const variant = firstNonCommentLine(pl);
+      if (variant) {
+        const varAbs = resolveAgainstBase(variant, cand.urls[0]);
+        const varPl = await fetchText(varAbs, 12000);
+        if (varPl?.includes("#EXTM3U")) {
+          if (codec === "unknown") codec = parseMasterCodecs(varPl);
+          const seg = firstNonCommentLine(varPl);
+          if (seg) segAbs = resolveAgainstBase(seg, varAbs);
+        }
       }
-      const pick: MirrorPick = { host: cand.host, urls: cand.urls, healthy: true };
+    } else {
+      const seg = firstNonCommentLine(pl);
+      if (seg) segAbs = resolveAgainstBase(seg, cand.urls[0]);
+    }
+    if (!segAbs) continue;
+
+    // validate that the first SEGMENT actually downloads — and sniff its codec
+    const probe = await proxyMedia(segAbs, "bytes=0-65535", 10000);
+    if (probe && (probe.status === 200 || probe.status === 206)) {
+      if (codec === "unknown" && !pl.includes("#EXT-X-STREAM-INF")) {
+        try {
+          const head = new Uint8Array(await probe.arrayBuffer());
+          codec = codecFromTsBytes(head);
+        } catch {
+          // codec sniffing is best-effort
+        }
+      } else {
+        try {
+          await probe.body?.cancel();
+        } catch {
+          // body consumption is best-effort
+        }
+      }
+      if (codec === "hevc") {
+        // playable only where the device decodes HEVC — keep as fallback,
+        // keep looking for an H.264 mirror every browser can handle
+        hevcHealthy = { host: cand.host, urls: cand.urls, healthy: true, codec: "hevc" };
+        continue;
+      }
+      const pick: MirrorPick = { host: cand.host, urls: cand.urls, healthy: true, codec: codec === "h264" ? "h264" : "unknown" };
       cacheMirror.set(id, { data: pick, ts: Date.now() });
       return pick;
     }
   }
-  if (bestEffort) cacheMirror.set(id, { data: bestEffort, ts: Date.now() });
-  return bestEffort;
+  const fallback = hevcHealthy ?? bestEffort;
+  if (fallback) cacheMirror.set(id, { data: fallback, ts: Date.now() });
+  return fallback;
 }
 
 export async function shortsEpisodes(
@@ -506,7 +628,7 @@ export async function shortsTropeCards(
   if (!clean) return null;
   const pageNo = Math.min(Math.max(1, page), 400);
   const key = `trope:${clean}#${pageNo}`;
-  const cached = cacheGet(cacheList, key, TTL_LIST * 6);
+  const cached = cacheGet(cacheObj, key, TTL_LIST * 6);
   if (cached) return cached as { label: string; items: TaggedCard[] };
   const path = pageNo > 1 ? `/trope/${clean}/${pageNo}` : `/trope/${clean}`;
   const html = await dmFetch(path);
@@ -522,7 +644,7 @@ export async function shortsTropeCards(
     tropeLabel: label,
   }));
   const out = { label, items };
-  cacheList.set(key, { data: out, ts: Date.now() });
+  cacheObj.set(key, { data: out, ts: Date.now() });
   return out;
 }
 
@@ -547,6 +669,7 @@ export async function shortsNewCards(): Promise<TaggedCard[]> {
 export async function shortsFeedPool(
   weights: Record<string, number>,
   pick: () => number,
+  seenCount = 0,
 ): Promise<TaggedCard[]> {
   const slugs = await shortsTropeSlugs();
   const weighted = Object.entries(weights)
@@ -557,13 +680,17 @@ export async function shortsFeedPool(
   const diversity = slugs
     .filter((s) => !weighted.includes(s))
     .sort(() => pick() - 0.5)
-    .slice(0, 4);
+    .slice(0, 6);
   const shelves = [...weighted, ...diversity];
 
+  // heavy watchers get page 2 of their top shelves too — the feed
+  // keeps digging instead of serving the same head of the catalog
+  const deep = seenCount > 60;
   const [trending, fresh, ...tropePages] = await Promise.all([
     shortsTrending(),
     shortsNewCards(),
     ...shelves.map((s) => shortsTropeCards(s, 1)),
+    ...(deep ? weighted.slice(0, 2).map((s) => shortsTropeCards(s, 2)) : []),
   ]);
 
   const pool: TaggedCard[] = [];

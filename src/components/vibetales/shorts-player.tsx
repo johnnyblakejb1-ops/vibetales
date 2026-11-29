@@ -2,9 +2,11 @@
 
 // ============================================================
 // Short Dramas — the episode player.
-// Vertical frame, episode rail, auto-advance, resume-where-you-left.
-// Streams flow through VibeTales' own relay — nothing leaks the
-// upstream source to the browser. hls.js is loaded on demand.
+// TikTok-style 9:16 stage, episode rail, auto-advance, resume-
+// where-you-left. Streams flow through VibeTales' own relay —
+// nothing leaks the upstream source. hls.js loads on demand,
+// and codecs the browser can't decode fall back gracefully:
+// HEVC titles go native on Safari, or explain themselves.
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Hls from "hls.js";
@@ -14,9 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  Maximize,
-  Minimize,
-  Pause,
+  MonitorPlay,
   Play,
   RefreshCw,
   SkipForward,
@@ -24,13 +24,16 @@ import {
   VolumeX,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useScreenFit } from "@/lib/fit";
+import { stageMedia, stageWrap, useScreenMode } from "@/lib/fit";
+import { hevcMseSupported, nativeHlsSupported } from "@/lib/h265";
+import { ShortsCommentsSheet, ShortsSocialButtons, useDoubleTapLike, useShortSocial } from "./shorts-social";
 
 type Episode = { n: number; src: string };
 type DramaResp = {
   ok: boolean;
   drama: { slug: string; title: string; description: string; tags: string[]; total: number; cover: string };
   healthy: boolean;
+  videoCodec?: "h264" | "hevc" | "unknown";
   episodes: Episode[];
 };
 
@@ -38,7 +41,7 @@ const POS_KEY = (slug: string) => `vt_shorts_${slug}`;
 
 export function ShortsPlayer({ slug }: { slug: string }) {
   const [data, setData] = useState<DramaResp | null>(null);
-  const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
+  const [phase, setPhase] = useState<"loading" | "ready" | "error" | "unsupported">("loading");
   const [attempt, setAttempt] = useState(0);
   const [n, setN] = useState(1);
   const [muted, setMuted] = useState(true);
@@ -46,7 +49,8 @@ export function ShortsPlayer({ slug }: { slug: string }) {
   const [started, setStarted] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const [progress, setProgress] = useState(0);
-  const { fit, toggleFit } = useScreenFit();
+  const { mode, toggleMode } = useScreenMode();
+  const social = useShortSocial(slug);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -55,6 +59,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
   const attemptRef = useRef(0);
   const nRef = useRef(1);
   const lastSaveRef = useRef(0);
+  const watchdogRef = useRef(0);
   const chipsRef = useRef<HTMLDivElement>(null);
 
   // keep the refs in sync outside of the render phase
@@ -67,6 +72,23 @@ export function ShortsPlayer({ slug }: { slug: string }) {
   useEffect(() => {
     nRef.current = n;
   }, [n]);
+
+  const disarmWatchdog = useCallback(() => {
+    if (watchdogRef.current) {
+      window.clearTimeout(watchdogRef.current);
+      watchdogRef.current = 0;
+    }
+  }, []);
+
+  const armWatchdog = useCallback(() => {
+    disarmWatchdog();
+    watchdogRef.current = window.setTimeout(() => {
+      // no first frame in 12s — the stream is dead or undecodable:
+      // one fresh mirror resolve, then the honest error screen
+      if (attemptRef.current === 0) setAttempt(1);
+      else setPhase("error");
+    }, 12000);
+  }, [disarmWatchdog]);
 
   // restore last position once
   useEffect(() => {
@@ -115,7 +137,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
 
   // attach / detach the player whenever the source changes
   useEffect(() => {
-    if (!src) return;
+    if (!src || !data) return;
     const video = videoRef.current;
     if (!video) return;
     let dead = false;
@@ -123,6 +145,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
     let hls: Hls | null = null;
     const startAt = startAtRef.current;
     startAtRef.current = 0;
+    const codec = data.videoCodec ?? "unknown";
 
     const tryPlay = () => {
       if (dead) return;
@@ -130,6 +153,48 @@ export function ShortsPlayer({ slug }: { slug: string }) {
       const p = video.play();
       if (p && typeof p.catch === "function") p.catch(() => setNeedsTap(true));
     };
+    const onFirstFrame = () => {
+      disarmWatchdog();
+      setStarted(true);
+      setPaused(false);
+      setNeedsTap(false);
+    };
+
+    // ---- HEVC the browser can't decode: try native HLS (Safari),
+    //      otherwise be honest instead of showing a black screen.
+    if (codec === "hevc" && !hevcMseSupported()) {
+      if (nativeHlsSupported()) {
+        video.src = src;
+        if (startAt > 3) {
+          video.addEventListener(
+            "loadedmetadata",
+            () => {
+              try {
+                video.currentTime = startAt;
+              } catch {
+                // ignore
+              }
+            },
+            { once: true },
+          );
+        }
+        video.addEventListener("loadeddata", () => {
+          disarmWatchdog();
+          tryPlay();
+        }, { once: true });
+        video.addEventListener("playing", onFirstFrame, { once: true });
+        armWatchdog();
+        tryPlay();
+        return () => {
+          dead = true;
+          disarmWatchdog();
+        };
+      }
+      setPhase("unsupported");
+      return () => {
+        dead = true;
+      };
+    }
 
     (async () => {
       const mod = await import("hls.js");
@@ -144,6 +209,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
         hls.loadSource(src);
         hls.attachMedia(video);
         hls.on(HlsCtor.Events.MANIFEST_PARSED, tryPlay);
+        hls.on(HlsCtor.Events.FRAG_LOADED, disarmWatchdog);
         hls.on(HlsCtor.Events.ERROR, (_e, d) => {
           if (!d?.fatal || dead) return;
           if (d.type === HlsCtor.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
@@ -155,6 +221,7 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           if (attemptRef.current === 0) setAttempt(1);
           else setPhase("error");
         });
+        armWatchdog();
       } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = src;
         if (startAt > 3) {
@@ -170,7 +237,12 @@ export function ShortsPlayer({ slug }: { slug: string }) {
             { once: true },
           );
         }
-        video.addEventListener("loadeddata", tryPlay, { once: true });
+        video.addEventListener("loadeddata", () => {
+          disarmWatchdog();
+          tryPlay();
+        }, { once: true });
+        video.addEventListener("playing", onFirstFrame, { once: true });
+        armWatchdog();
       } else {
         setPhase("error");
       }
@@ -180,8 +252,9 @@ export function ShortsPlayer({ slug }: { slug: string }) {
       dead = true;
       hls?.destroy();
       if (hlsRef.current === hls) hlsRef.current = null;
+      disarmWatchdog();
     };
-  }, [src, attempt]);
+  }, [src, attempt, data, armWatchdog, disarmWatchdog]);
 
   // keep the active episode chip visible
   useEffect(() => {
@@ -253,6 +326,9 @@ export function ShortsPlayer({ slug }: { slug: string }) {
     if (p && typeof p.catch === "function") p.catch(() => setNeedsTap(true));
   }
 
+  // TikTok tap language: single tap = play/pause, double tap = like
+  const onVideoTap = useDoubleTapLike(social.like, togglePlay);
+
   const retry = useCallback(() => {
     setPhase("loading");
     setAttempt((a) => a + 1);
@@ -260,27 +336,27 @@ export function ShortsPlayer({ slug }: { slug: string }) {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black">
-      {/* the video — "Fit" shows the whole frame (no cropped characters),
-          "Fill" covers the screen edge to edge. Persisted choice. */}
-      <video
-        ref={videoRef}
-        className={cn(
-          "absolute inset-0 h-full w-full bg-black",
-          fit === "contain" ? "object-contain" : "object-cover",
-        )}
-        playsInline
-        muted={muted}
-        preload="auto"
-        onTimeUpdate={onTimeUpdate}
-        onEnded={onEnded}
-        onPlaying={() => {
-          setStarted(true);
-          setPaused(false);
-          setNeedsTap(false);
-        }}
-        onPause={() => setPaused(true)}
-        onClick={togglePlay}
-      />
+      {/* the 9:16 stage — the whole picture always fits (no giant faces);
+          "FULL" mode covers the screen edge to edge. Persisted choice. */}
+      <div className={stageWrap(mode)}>
+        <video
+          ref={videoRef}
+          className={cn("bg-black", stageMedia(mode))}
+          playsInline
+          muted={muted}
+          preload="auto"
+          onTimeUpdate={onTimeUpdate}
+          onEnded={onEnded}
+          onPlaying={() => {
+            disarmWatchdog();
+            setStarted(true);
+            setPaused(false);
+            setNeedsTap(false);
+          }}
+          onPause={() => setPaused(true)}
+          onClick={onVideoTap}
+        />
+      </div>
 
       {/* ambient gradient + legibility scrims */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-fuchsia-950 via-black to-indigo-950" />
@@ -289,14 +365,14 @@ export function ShortsPlayer({ slug }: { slug: string }) {
 
       {/* poster until the first frame lands */}
       {!started && data && (
-        <>
+        <div className={cn(stageWrap(mode), "pointer-events-none")}>
           <img
             src={data.drama.cover}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-60"
+            className={cn("bg-black opacity-60", stageMedia(mode))}
           />
           <div className="absolute inset-0 bg-black/45" />
-        </>
+        </div>
       )}
 
       {/* top bar */}
@@ -378,6 +454,34 @@ export function ShortsPlayer({ slug }: { slug: string }) {
         </div>
       )}
 
+      {/* unsupported codec — honest, with a way out */}
+      {phase === "unsupported" && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-black/80 px-6 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10">
+            <MonitorPlay className="h-7 w-7 text-fuchsia-300" />
+          </span>
+          <p className="max-w-sm text-sm leading-relaxed text-white/85">
+            This drama streams in a high-efficiency format (HEVC) this browser
+            can&apos;t decode. Open VibeTales in <span className="font-bold">Safari</span> on
+            iPhone, iPad or Mac to watch it — or pick another drama for now.
+          </p>
+          <div className="flex gap-2">
+            <Link
+              href="/shorts"
+              className="rounded-full bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-fuchsia-500"
+            >
+              Browse dramas
+            </Link>
+            <button
+              onClick={retry}
+              className="flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/70"
+            >
+              <RefreshCw className="h-4 w-4" /> Try again
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* bottom: progress, meta, episode rail */}
       {data && phase !== "loading" && (
         <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-24 md:pb-28">
@@ -440,17 +544,16 @@ export function ShortsPlayer({ slug }: { slug: string }) {
         >
           {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </button>
-        {/* the screen-size control Blake asked for */}
+        {/* likes + comments — TikTok style */}
+        <ShortsSocialButtons slug={slug} />
+        {/* the screen-size control: TikTok 9:16 stage vs edge-to-edge */}
         <button
-          onClick={toggleFit}
+          onClick={toggleMode}
           className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"
-          aria-label={fit === "contain" ? "Fill the screen (crop edges)" : "Fit the whole picture (no crop)"}
-          title={fit === "contain" ? "Screen size: Fit — tap to Fill" : "Screen size: Fill — tap to Fit"}
+          aria-label={mode === "916" ? "Fill the whole screen (crop edges)" : "Back to the 9:16 TikTok stage"}
+          title={mode === "916" ? "Screen size: 9:16 stage — tap for Full" : "Screen size: Full — tap for 9:16 stage"}
         >
-          {fit === "contain" ? <Maximize className="h-5 w-5" /> : <Minimize className="h-5 w-5" />}
-          <span className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 text-[9px] font-bold text-white/80">
-            {fit === "contain" ? "FILL" : "FIT"}
-          </span>
+          <span className="text-[10px] font-extrabold tracking-tight">{mode === "916" ? "9:16" : "FULL"}</span>
         </button>
         <button
           onClick={() => switchEp(n + 1)}
@@ -464,6 +567,9 @@ export function ShortsPlayer({ slug }: { slug: string }) {
           <span className="text-[10px] font-medium">Next ep</span>
         </button>
       </div>
+
+      {/* comments sheet */}
+      <ShortsCommentsSheet slug={slug} open={social.sheetOpen} onClose={social.closeSheet} />
     </div>
   );
 }

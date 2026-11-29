@@ -32,7 +32,12 @@ export async function GET(req: NextRequest) {
 
   const pathExt = (parsed.pathname.match(/\.[a-z0-9]+$/i) ?? [""])[0].toLowerCase();
   const headers = new Headers();
-  headers.set("content-type", upstream.headers.get("content-type") ?? MIME_BY_EXT[pathExt] ?? "application/octet-stream");
+  // known media extensions get the correct mime — some upstreams label
+  // .ts segments with nonsense like text/vnd.trolltech.linguist
+  headers.set(
+    "content-type",
+    MIME_BY_EXT[pathExt] ?? upstream.headers.get("content-type") ?? "application/octet-stream",
+  );
   const len = upstream.headers.get("content-length");
   if (len) headers.set("content-length", len);
   const crange = upstream.headers.get("content-range");

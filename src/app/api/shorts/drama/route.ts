@@ -21,6 +21,9 @@ export async function GET(req: NextRequest) {
       ok: true,
       drama: result.drama,
       healthy: result.mirror.healthy,
+      // h264 plays everywhere; hevc needs a device that decodes it —
+      // the player picks the right path (hls.js / native / honest message)
+      videoCodec: result.mirror.codec,
       episodes: result.episodes,
     });
   } catch (err) {

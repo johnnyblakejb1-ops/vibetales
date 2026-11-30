@@ -78,6 +78,7 @@ const GROUP_ORDER = [
   "Witchcraft Classics",
   "Classic Horror",
   "Vampire Classics",
+  "Ibube Mystics",
   "Kanayo O Kanayo",
   "Pete Edochie",
   "Yul Edochie",
@@ -94,6 +95,21 @@ const GROUP_ORDER = [
   "Old-School Vault",
 ];
 
+// the groups that make people scared to sleep — what plays in the
+// Drama Series auto-feed (the TikTok-style swipe vault)
+const WITCHY_GROUPS = new Set([
+  "Witchcraft Classics",
+  "Classic Horror",
+  "Vampire Classics",
+  "Ibube Mystics",
+  "Dragon Lord & Magic Epics",
+  "Old-School Vault",
+]);
+
+export function isWitchy(m: ClassicMovie): boolean {
+  return WITCHY_GROUPS.has(m.group);
+}
+
 export const classics: ClassicMovie[] = (() => {
   const seen = new Set<string>();
   const list: ClassicMovie[] = [];
@@ -104,6 +120,8 @@ export const classics: ClassicMovie[] = (() => {
   }
   return list;
 })();
+
+export const witchyClassics: ClassicMovie[] = classics.filter(isWitchy);
 
 export const classicsGroups: Array<{ group: string; items: ClassicMovie[] }> = (() => {
   const map = new Map<string, ClassicMovie[]>();

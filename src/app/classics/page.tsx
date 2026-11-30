@@ -3,11 +3,12 @@
 // people still remember, the magic epics, and the legends —
 // from the actors' own channels + the industry's established
 // classics distributors. Official embed, played in-app.
+// NOW WITH SEARCH: type "Isakaba", "Kanayo", "vampire"…
 // ============================================================
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Youtube } from "lucide-react";
 import { BottomNav } from "@/components/vibetales/shell";
+import { ClassicsBrowse } from "@/components/vibetales/classics-browse";
 import { classics, classicsGroups } from "@/lib/classics";
 
 export const metadata: Metadata = {
@@ -23,42 +24,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
 };
-
-function ClassicCard({ videoId, title, studio, thumb }: { videoId: string; title: string; studio: string; thumb: string }) {
-  return (
-    <Link
-      href={`/classics/${videoId}`}
-      className="group overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-all hover:border-fuchsia-400/40"
-    >
-      <div className="relative aspect-video overflow-hidden bg-black">
-        <div
-          aria-hidden
-          className="absolute inset-0 scale-110 blur-lg saturate-[1.3]"
-          style={{ backgroundImage: `url(${thumb})`, backgroundSize: "cover" }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={thumb}
-          alt={`${title} cover`}
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-        <span className="absolute bottom-1.5 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/90">
-          {studio}
-        </span>
-        <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-fuchsia-600/90 text-white shadow-lg">
-            <Youtube className="h-5 w-5" />
-          </span>
-        </span>
-      </div>
-      <p className="line-clamp-2 px-2.5 py-2 text-[11.5px] font-semibold leading-tight text-foreground/90">
-        {title}
-      </p>
-    </Link>
-  );
-}
 
 export default function ClassicsPage() {
   return (
@@ -78,21 +43,7 @@ export default function ClassicsPage() {
           </p>
         </header>
 
-        {classicsGroups.map((g) => (
-          <section key={g.group} className="mb-10">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                {g.group}
-              </h2>
-              <span className="text-[11px] text-muted-foreground/70">{g.items.length} movies</span>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {g.items.map((m) => (
-                <ClassicCard key={m.videoId} videoId={m.videoId} title={m.title} studio={m.studio} thumb={m.thumb} />
-              ))}
-            </div>
-          </section>
-        ))}
+        <ClassicsBrowse classics={classics} groups={classicsGroups} />
       </div>
       <BottomNav />
     </main>

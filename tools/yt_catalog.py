@@ -383,35 +383,73 @@ CLASSICS_CHANNELS = [
     ("African NollyTV",          "https://www.youtube.com/channel/UCuC2uj5anqeSOsU2xGAfDoA/videos",        "african nollytv",    12, "Shina Rambo & Action"),
     ("African BoxOffice Tv",     "https://www.youtube.com/@AfricanBoxOfficeTv/videos",                     "african boxoffice",  10, "Dragon Lord & Magic Epics"),
     ("YUMMY NOLLYWOOD",          "https://www.youtube.com/channel/UC1119YgSojL_Bx9xGJt2oOg/videos",        "yummy nollywood",    12, "Old-School Vault"),
+    ("RealNollyTV",              "https://www.youtube.com/@RealNollyTV/videos",                            "realnolly",           14, "Witchcraft Classics"),
 ]
 
 # a search hit only survives if its uploader oEmbed-matches one of
 # these established channels (keeps random re-upload channels out)
 CLASSICS_AUTHOR_KEYWORDS = [c[2] for c in CLASSICS_CHANNELS] + [
     "starnolly", "nolly pictures", "great nolly", "nollywood igbo",
+    "nollywood5ive", "nollyland",
 ]
 
 CLASSICS_QUERIES = [
     # group, search query (results filtered through the whitelist)
     ("Dragon Lord & Magic Epics",   "Dragon Lord Nigerian movie"),
     ("Dragon Lord & Magic Epics",   "Kingdom of Magic Nigerian movie"),
+    ("Dragon Lord & Magic Epics",   "Yul Edochie epic magic full movie"),
+    ("Dragon Lord & Magic Epics",   "Nigerian epic movie dragon magic"),
+    ("Dragon Lord & Magic Epics",   "old Nigerian magic kingdom full movie"),
+    ("Dragon Lord & Magic Epics",   "merlin Nigerian movie epic"),
     ("Kanayo O Kanayo",             "Kanayo O Kanayo classic full movie"),
+    ("Kanayo O Kanayo",             "Kanayo O Kanayo blood money movie"),
+    ("Kanayo O Kanayo",             "Kanayo O Kanayo ritual movie"),
     ("Pete Edochie",                "Pete Edochie classic full movie"),
+    ("Pete Edochie",                "Pete Edochie epic movie"),
+    ("Pete Edochie",                "Pete Edochie old movie full"),
     ("Mama G · Patience Ozokwor",   "Patience Ozokwor classic"),
     ("Mama G · Patience Ozokwor",   "Patience Ozokwor movie"),
+    ("Mama G · Patience Ozokwor",   "Patience Ozokwor wicked mother full movie"),
     ("Clem Ohameze",                "30 minutes from hell Nigerian movie"),
     ("Clem Ohameze",                "Clem Ohameze full movie"),
     ("Classic Horror",              "The Last Burial Nigerian movie"),
+    ("Classic Horror",              "Last Burial Nigerian movie full"),
+    ("Classic Horror",              "30 minutes from hell part 2"),
     ("Aki & Pawpaw",                "Aki and Pawpaw classic full movie"),
+    ("Aki & Pawpaw",                "Aki Pawpaw Mr Ibu full movie"),
     ("Mr Ibu",                      "Mr Ibu classic full movie"),
+    ("Mr Ibu",                      "Mr Ibu full Nigerian comedy movie"),
     ("Nkem Owoh · Osuofia",         "Ukwa Nkem Owoh full movie"),
+    ("Nkem Owoh · Osuofia",         "Ukwa part 2 full movie"),
     ("Nkem Owoh · Osuofia",         "Osuofia classic full movie"),
     ("Gentle Jack",                 "Gentle Jack Vuga full movie"),
+    ("Gentle Jack",                 "Vuga Gentle Jack movie"),
+    ("Gentle Jack",                 "Gentle Jack action Nigerian movie"),
     ("Isakaba",                     "Issakaba full movie"),
+    ("Isakaba",                     "Isakaba part 2 full movie"),
+    ("Isakaba",                     "Isakaba part 3 full movie"),
+    ("Isakaba",                     "Isakaba boys Nigerian movie"),
+    ("Ibube Mystics",               "Ibube Nigerian movie"),
+    ("Ibube Mystics",               "Ibibe Nigerian movie full"),
+    ("Ibube Mystics",               "Ibuze Nigerian movie"),
     ("Shina Rambo & Action",        "Shina Rambo Nigerian movie"),
+    ("Shina Rambo & Action",        "Shina Rambo part 2 full movie"),
     ("Vampire Classics",            "vampire Nigerian movie"),
+    ("Vampire Classics",            "vampire Nigerian movie full"),
+    ("Vampire Classics",            "village vampire Nigerian movie"),
+    ("Vampire Classics",            "Genevieve vampire Nigerian movie"),
     ("Witchcraft Classics",         "old Nigerian witchcraft horror movie"),
+    ("Witchcraft Classics",         "Karishika Nigerian movie"),
+    ("Witchcraft Classics",         "End of the Wicked Nigerian movie"),
+    ("Witchcraft Classics",         "occult Nigerian classic full movie"),
+    ("Witchcraft Classics",         "blood money ritual Nigerian classic movie"),
+    ("Witchcraft Classics",         "witch doctor Nigerian old movie"),
+    ("Witchcraft Classics",         "shrine Nigerian classic movie"),
+    ("Witchcraft Classics",         "mami wata Nigerian classic movie"),
+    ("Witchcraft Classics",         "old Nigerian horror full movie"),
     ("Old-School Vault",            "old Nollywood classic full movie"),
+    ("Old-School Vault",            "old school Nollywood full movie 1990"),
+    ("Old-School Vault",            "classic Igbo movie full"),
 ]
 
 CLASSICS_MIN_SECONDS = 40 * 60
@@ -433,7 +471,9 @@ def _oembed_whitelisted(vid: str):
     return None
 
 
-def build_classics():
+def build_classics(phase=None, merge=False):
+    """phase: None (full), "channels" or "queries". merge: fold results
+    into the existing catalog instead of replacing it (dedupe by videoId)."""
     out_path = os.path.join(REPO, "src", "data", "classics.json")
     old_n = 0
     if os.path.exists(out_path):
@@ -443,6 +483,15 @@ def build_classics():
             old_n = 0
     print(f"== classics.json (old catalog: {old_n})")
     items, seen = [], set()
+    if merge and old_n:
+        try:
+            for prev in json.load(open(out_path, encoding="utf-8")):
+                if prev.get("videoId") and prev["videoId"] not in seen:
+                    seen.add(prev["videoId"])
+                    items.append(prev)
+            print(f"  merge mode: carrying {len(items)} existing titles")
+        except Exception:
+            pass
 
     def add(vid, title, group, studio, author):
         if vid in seen:
@@ -458,61 +507,63 @@ def build_classics():
         })
 
     # 1) direct channel harvests
-    for label, url, kw, keep, group in CLASSICS_CHANNELS:
-        data = parse_ytinitial(fetch(url))
-        if not data:
-            print(f"  [{label}] FAILED ytInitialData parse", file=sys.stderr)
-            continue
-        raw = []
-        walk(data, raw)
-        cands, ids = [], set()
-        for it in raw:
-            if it["id"] in ids:
+    if phase in (None, "channels"):
+        for label, url, kw, keep, group in CLASSICS_CHANNELS:
+            data = parse_ytinitial(fetch(url))
+            if not data:
+                print(f"  [{label}] FAILED ytInitialData parse", file=sys.stderr)
                 continue
-            ids.add(it["id"])
-            if dur_seconds(it["len"]) < CLASSICS_MIN_SECONDS:
-                continue
-            cands.append(it)
-        kept = 0
-        for it in cands:
-            if kept >= keep:
-                break
-            author = _oembed_whitelisted(it["id"])
-            if not author or kw not in author.lower():
-                continue
-            add(it["id"], it["title"], group, label, author)
-            kept += 1
-        print(f"  [{label}] candidates={len(cands)} kept={kept}")
+            raw = []
+            walk(data, raw)
+            cands, ids = [], set()
+            for it in raw:
+                if it["id"] in ids:
+                    continue
+                ids.add(it["id"])
+                if dur_seconds(it["len"]) < CLASSICS_MIN_SECONDS:
+                    continue
+                cands.append(it)
+            kept = 0
+            for it in cands:
+                if kept >= keep:
+                    break
+                author = _oembed_whitelisted(it["id"])
+                if not author or kw not in author.lower():
+                    continue
+                add(it["id"], it["title"], group, label, author)
+                kept += 1
+            print(f"  [{label}] candidates={len(cands)} kept={kept}")
 
     # 2) search-driven hunt per actor / title
     import urllib.parse
-    for group, q in CLASSICS_QUERIES:
-        url = ("https://www.youtube.com/results?search_query="
-               + urllib.parse.quote(q) + "&sp=EgIYAg%253D%253D")
-        data = parse_ytinitial(fetch(url))
-        if not data:
-            print(f"  [search:{q}] FAILED parse", file=sys.stderr)
-            continue
-        raw = []
-        walk(data, raw)
-        kept = 0
-        for it in raw:
-            if kept >= CLASSICS_KEEP_PER_QUERY:
-                break
-            if dur_seconds(it["len"]) < CLASSICS_MIN_SECONDS:
+    if phase in (None, "queries"):
+        for group, q in CLASSICS_QUERIES:
+            url = ("https://www.youtube.com/results?search_query="
+                   + urllib.parse.quote(q) + "&sp=EgIYAg%253D%253D")
+            data = parse_ytinitial(fetch(url))
+            if not data:
+                print(f"  [search:{q}] FAILED parse", file=sys.stderr)
                 continue
-            if it["id"] in seen:
-                continue
-            # cheap name pre-filter first (saves hundreds of oEmbed calls)
-            ch_name = (it.get("ch") or "").lower()
-            if ch_name and not any(kw in ch_name for kw in CLASSICS_AUTHOR_KEYWORDS):
-                continue
-            author = _oembed_whitelisted(it["id"])
-            if not author:
-                continue
-            add(it["id"], it["title"], group, author, author)
-            kept += 1
-        print(f"  [search:{q}] kept={kept}")
+            raw = []
+            walk(data, raw)
+            kept = 0
+            for it in raw:
+                if kept >= CLASSICS_KEEP_PER_QUERY:
+                    break
+                if dur_seconds(it["len"]) < CLASSICS_MIN_SECONDS:
+                    continue
+                if it["id"] in seen:
+                    continue
+                # cheap name pre-filter first (saves hundreds of oEmbed calls)
+                ch_name = (it.get("ch") or "").lower()
+                if ch_name and not any(kw in ch_name for kw in CLASSICS_AUTHOR_KEYWORDS):
+                    continue
+                author = _oembed_whitelisted(it["id"])
+                if not author:
+                    continue
+                add(it["id"], it["title"], group, author, author)
+                kept += 1
+            print(f"  [search:{q}] kept={kept}")
 
     if len(items) < CLASSICS_FLOOR:
         print(f"  !! classics harvest too small ({len(items)} < floor "
@@ -527,6 +578,10 @@ def build_classics():
 if __name__ == "__main__":
     if "--classics" in sys.argv:
         sys.exit(0 if build_classics() else 1)
+    if "--classics-channels" in sys.argv:
+        sys.exit(0 if build_classics("channels", merge="--merge" in sys.argv) else 1)
+    if "--classics-queries" in sys.argv:
+        sys.exit(0 if build_classics("queries", merge="--merge" in sys.argv) else 1)
     ok = build_classics()
     main_ok = True
     try:

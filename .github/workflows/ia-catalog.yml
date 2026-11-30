@@ -6,7 +6,7 @@ name: ia-catalog
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 4 1 * *" # monthly top-up pass, gaps only
+    - cron: "0 4 * * 1" # weekly top-up pass (Mondays), gaps only
 permissions:
   contents: write
 concurrency:

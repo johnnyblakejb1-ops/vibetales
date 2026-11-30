@@ -1,64 +1,33 @@
 // ============================================================
-// /movies — VibeTales Movies.
+// /movies — VibeTales Movies. EVERYTHING video lives here now:
+// · Drama Series — complete shows (moved in from the old series
+//   page, which is now the auto-playing witchcraft feed)
 // · Nollywood first: full Nigerian movies from the industry's
-//   own YouTube release channels, official embed, played in-app.
-// · Cinema Classics archive stays underneath (public domain).
+//   own YouTube release channels — WITH SEARCH
+// · Cinema Classics archive underneath (public domain)
 // ============================================================
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clapperboard, Youtube } from "lucide-react";
 import { MoviesBrowse } from "@/components/vibetales/movies-browse";
+import { NollywoodBrowse } from "@/components/vibetales/nollywood-browse";
 import { BottomNav } from "@/components/vibetales/shell";
 import { nollywood, nollywoodChannels } from "@/lib/nollywood";
+import { series } from "@/lib/yt-series";
 
 export const metadata: Metadata = {
-  title: "Movies — Nollywood + Free Full Movies | VibeTales",
+  title: "Movies — Nollywood + Full Series + Free Full Movies | VibeTales",
   description:
-    "Full Nigerian movies from the official Nollywood release channels — new 2025/2026 hits streaming right here, free, no sign-up. Plus the old-school classics vault and the classic cinema archive.",
+    "Full Nigerian movies from the official Nollywood release channels, complete drama series and the old-school classics vault — new 2025/2026 hits streaming right here, free, no sign-up. Search everything.",
   openGraph: {
-    title: "VibeTales Movies — Nollywood hits + classics, all free",
-    description: "Full Nigerian movies from the official channels, plus the classic cinema archive.",
+    title: "VibeTales Movies — Nollywood hits, full series + classics, all free",
+    description:
+      "Full Nigerian movies from the official channels, complete drama series and the classic cinema archive. Search everything.",
     siteName: "VibeTales",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
 };
-
-function NollyCard({ videoId, title, studio, thumb }: { videoId: string; title: string; studio: string; thumb: string }) {
-  return (
-    <Link
-      href={`/movies/n/${videoId}`}
-      className="group overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-all hover:border-violet-400/40"
-    >
-      <div className="relative aspect-video overflow-hidden bg-black">
-        <div
-          aria-hidden
-          className="absolute inset-0 scale-110 blur-lg saturate-[1.3]"
-          style={{ backgroundImage: `url(${thumb})`, backgroundSize: "cover" }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={thumb}
-          alt={`${title} cover`}
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-        <span className="absolute bottom-1.5 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/90">
-          {studio}
-        </span>
-        <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-violet-600/90 text-white shadow-lg">
-            <Youtube className="h-5 w-5" />
-          </span>
-        </span>
-      </div>
-      <p className="line-clamp-2 px-2.5 py-2 text-[11.5px] font-semibold leading-tight text-foreground/90">
-        {title}
-      </p>
-    </Link>
-  );
-}
 
 export default function MoviesPage() {
   return (
@@ -97,21 +66,67 @@ export default function MoviesPage() {
           </span>
         </Link>
 
-        {nollywoodChannels.map((ch) => (
-          <section key={ch.studio} className="mb-10">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                {ch.studio}
-              </h2>
-              <span className="text-[11px] text-muted-foreground/70">{ch.items.length} movies</span>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {ch.items.map((m) => (
-                <NollyCard key={m.videoId} videoId={m.videoId} title={m.title} studio={m.studio} thumb={m.thumb} />
-              ))}
-            </div>
-          </section>
-        ))}
+        {/* -------- complete shows — moved in from Drama Series -------- */}
+        <section id="shows" className="mb-12 scroll-mt-24">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              Drama Series — complete shows
+            </h2>
+            <span className="text-[11px] text-muted-foreground/70">
+              {series.length} shows · {series.reduce((n, s) => n + s.episodes.length, 0)} episodes
+            </span>
+          </div>
+          <p className="mb-4 max-w-2xl text-xs leading-relaxed text-muted-foreground/80">
+            Multi-part stories, seasons and actor collections — every episode plays right here.
+            Want the auto-playing witchcraft feed instead?{" "}
+            <Link href="/series" className="text-fuchsia-300 underline underline-offset-2">
+              Open the Drama Series vault
+            </Link>
+            .
+          </p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {series.map((s) => (
+              <Link
+                key={s.playlistId}
+                href={`/series/${s.playlistId}`}
+                className="group overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-all hover:border-violet-400/40"
+              >
+                <div className="relative aspect-video overflow-hidden bg-black">
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 scale-110 blur-lg saturate-[1.3]"
+                    style={{ backgroundImage: `url(${s.thumb})`, backgroundSize: "cover" }}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={s.thumb}
+                    alt={`${s.title} cover`}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+                  <span className="absolute bottom-1.5 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/90">
+                    {s.episodes.length} eps · {s.studio}
+                  </span>
+                </div>
+                <p className="line-clamp-2 px-2.5 py-2 text-[11.5px] font-semibold leading-tight text-foreground/90">
+                  {s.title}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* -------- Nollywood wall — now with search -------- */}
+        <div className="my-10 flex items-center gap-4">
+          <span className="h-px flex-1 bg-white/[0.07]" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground/60">
+            Nollywood — newest full movies
+          </span>
+          <span className="h-px flex-1 bg-white/[0.07]" />
+        </div>
+
+        <NollywoodBrowse nollywood={nollywood} channels={nollywoodChannels} />
 
         <div className="my-10 flex items-center gap-4">
           <span className="h-px flex-1 bg-white/[0.07]" />

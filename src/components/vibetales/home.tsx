@@ -522,8 +522,8 @@ export function HomeView() {
               Movies that <span className="grad-kinetic">watch you back.</span>
             </p>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Binge drama series one swipe at a time. Finish an episode and the next one plays
-              itself. The feed learns what grips you and keeps it coming.
+              The old-school witchcraft vault now plays itself, TikTok-style: one movie auto-starts,
+              swipe up and the next one begins. The scares that kept your village awake — on loop, free.
             </p>
             <span className="btn-neon mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-display text-sm font-bold tracking-wide transition-all">
               <Play className="h-4 w-4" />

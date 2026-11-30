@@ -309,7 +309,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
-          Build 2050.12 - ACTION
+          Build 2050.13 - ACTION VAULT
         </p>
       </div>
     </footer>

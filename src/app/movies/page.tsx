@@ -8,12 +8,13 @@
 // ============================================================
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clapperboard, Youtube, Zap } from "lucide-react";
+import { Clapperboard, Youtube } from "lucide-react";
 import { MoviesBrowse } from "@/components/vibetales/movies-browse";
+import { ActionBrowse } from "@/components/vibetales/action-browse";
 import { NollywoodBrowse } from "@/components/vibetales/nollywood-browse";
 import { BottomNav } from "@/components/vibetales/shell";
 import { nollywood, nollywoodChannels } from "@/lib/nollywood";
-import { actionMovies } from "@/lib/action";
+import { actionMovies, actionGenres } from "@/lib/action";
 import { series } from "@/lib/yt-series";
 
 export const metadata: Metadata = {
@@ -157,51 +158,12 @@ export default function MoviesPage() {
             <span className="text-[11px] text-muted-foreground/70">{actionMovies.length} movies</span>
           </div>
           <p className="mb-4 max-w-2xl text-xs leading-relaxed text-muted-foreground/80">
-            Full movies from the licensed free-movie services (Popcornflix, FilmRise, Shout! Studios)
-            — the same people who run the free-movie apps on Smart TVs. Legal, free, played right here.
+            Full movies from the licensed free-movie services — Popcornflix, FilmRise, Maverick,
+            Umbrella, BayView, Movie Central, AsianCrush, RetroCrush, Wu Tang Collection, Midnight
+            Pulp, Film Detective, Shout! Studios, Vision Films — the same people who run the
+            free-movie apps on Smart TVs. Legal, free, played right here.
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {actionMovies.map((m) => (
-              <Link
-                key={m.videoId}
-                href={`/movies/a/${m.videoId}`}
-                className="group overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-all hover:border-cyan-400/40"
-              >
-                <div className="relative aspect-video overflow-hidden bg-black">
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 scale-110 blur-lg saturate-[1.3]"
-                    style={{ backgroundImage: `url(${m.thumb})`, backgroundSize: "cover" }}
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={m.thumb}
-                    alt={`${m.title} cover`}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                  <span className="absolute bottom-1.5 left-2 flex items-center gap-1">
-                    <span className="rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/90">
-                      {m.genre}
-                    </span>
-                    <span className="rounded bg-cyan-500/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
-                      {m.studio}
-                    </span>
-                  </span>
-                  <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <span className="grid h-11 w-11 place-items-center rounded-full bg-cyan-600/90 text-white shadow-lg">
-                      <Zap className="h-5 w-5" />
-                    </span>
-                  </span>
-                </div>
-                <p className="line-clamp-2 px-2.5 py-2 text-[11.5px] font-semibold leading-tight text-foreground/90">
-                  {m.title}
-                  {m.year != null && <span className="ml-1 text-muted-foreground">({m.year})</span>}
-                </p>
-              </Link>
-            ))}
-          </div>
+          <ActionBrowse movies={actionMovies} genres={actionGenres} />
         </section>
 
         <div className="my-10 flex items-center gap-4">

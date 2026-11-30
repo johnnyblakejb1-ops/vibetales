@@ -97,8 +97,10 @@ def walk(node, out):
             vid = vr.get("videoId")
             title = "".join(t.get("text", "") for t in vr.get("title", {}).get("runs", []))
             length = vr.get("lengthText", {}).get("simpleText", "")
+            owner_runs = vr.get("ownerText", {}).get("runs", [])
+            owner = owner_runs[0].get("text", "") if owner_runs else ""
             if vid and title:
-                out.append({"id": vid, "title": title.strip(), "len": length})
+                out.append({"id": vid, "title": title.strip(), "len": length, "ch": owner})
         lv = node.get("lockupViewModel")
         if isinstance(lv, dict):
             vid = lv.get("contentId")
@@ -348,5 +350,187 @@ def build_series():
     return True
 
 
+# ------------------------------------------------------------
+# OLD-SCHOOL CLASSICS — the vault: witchcraft scares, magic
+# epics (Dragon Lord / Kingdom of Magic) and the legends the
+# audience grew up on (Kanayo O Kanayo, Pete & Yul Edochie,
+# Mama G, Clem Ohameze, Aki & Pawpaw, Mr Ibu, Nkem Owoh,
+# Gentle Jack, Regina Daniels, Isakaba, Shina Rambo).
+# Two feeders, same oEmbed discipline:
+#   1) DIRECT — the actors' own channels + the established
+#      classics distributors (they re-release the old films
+#      continuously, so recent uploads ARE the classics)
+#   2) SEARCH — per-actor/title YouTube searches, kept only
+#      when the uploader oEmbed-verifies against the SAME
+#      whitelist of established channels
+# ------------------------------------------------------------
+CLASSICS_CHANNELS = [
+    # label, /videos url, oEmbed author keyword, keep, group
+    ("Kanayo O Kanayo TV",       "https://www.youtube.com/@kanayookanayotv/videos",                        "kanayo",             16, "Kanayo O Kanayo"),
+    ("KOK Movies",               "https://www.youtube.com/@kokmovieschannel/videos",                       "kok tv",              8, "Kanayo O Kanayo"),
+    ("Yul Edochie TV",           "https://www.youtube.com/channel/UCkk5FBtIOj-BX-4hJTNYfhw/videos",        "yul edochie",        14, "Yul Edochie"),
+    ("Regina Daniels TV",        "https://www.youtube.com/channel/UCFksPQ5ngRZg9sJt0bUHUZw/videos",        "regina daniels",     14, "Regina Daniels"),
+    ("Liberty Films",            "https://www.youtube.com/channel/UCXekZselGCxQVIYrMK8R87g/videos",        "liberty films",      14, "Witchcraft Classics"),
+    ("Infinitynollywood TV",     "https://www.youtube.com/channel/UCbosQ7ehoJG7HMBUPnz46vg/videos",        "infinitynollywood",  12, "Old-School Vault"),
+    ("Nollywood Vintage TV",     "https://www.youtube.com/channel/UCU5HXKbQBSWqPUSyrWDPuiQ/videos",        "nollywood vintage",  16, "Old-School Vault"),
+    ("Nollywood Classics TV",    "https://www.youtube.com/@NollywoodClassicsTv/videos",                    "nollywood classics", 14, "Dragon Lord & Magic Epics"),
+    ("NOLLYWOOD CAFE",           "https://www.youtube.com/channel/UCdpcHdsYEII6UeOxaUqibsw/videos",        "nollywood cafe",     12, "Old-School Vault"),
+    ("NOLLYWOOD MOTION PICTURES","https://www.youtube.com/channel/UCugnR-WWXepOEcQ35e304tw/videos",        "nollywood motion",   10, "Witchcraft Classics"),
+    ("NOLLYWOOD STARS TV",       "https://www.youtube.com/channel/UCuoDa0ZOF0h9doIaJIkr8yA/videos",        "nollywood stars",    14, "Old-School Vault"),
+    ("NollywoodpicturesTV",      "https://www.youtube.com/channel/UCi8vPG6uMxIjoZMhLLX2BkQ/videos",        "nollywoodpictures",  12, "Old-School Vault"),
+    ("BestNollywood ClipsTv",    "https://www.youtube.com/channel/UCf6_c8oyJXwl1d38oGUK0yw/videos",        "bestnollywood",      10, "Dragon Lord & Magic Epics"),
+    ("Nolly Vintage Films",      "https://www.youtube.com/channel/UC3SHkFeJ_GqXWzF04eeargQ/videos",        "nolly vintage films",10, "Old-School Vault"),
+    ("African NollyTV",          "https://www.youtube.com/channel/UCuC2uj5anqeSOsU2xGAfDoA/videos",        "african nollytv",    12, "Shina Rambo & Action"),
+    ("African BoxOffice Tv",     "https://www.youtube.com/@AfricanBoxOfficeTv/videos",                     "african boxoffice",  10, "Dragon Lord & Magic Epics"),
+    ("YUMMY NOLLYWOOD",          "https://www.youtube.com/channel/UC1119YgSojL_Bx9xGJt2oOg/videos",        "yummy nollywood",    12, "Old-School Vault"),
+]
+
+# a search hit only survives if its uploader oEmbed-matches one of
+# these established channels (keeps random re-upload channels out)
+CLASSICS_AUTHOR_KEYWORDS = [c[2] for c in CLASSICS_CHANNELS] + [
+    "starnolly", "nolly pictures", "great nolly", "nollywood igbo",
+]
+
+CLASSICS_QUERIES = [
+    # group, search query (results filtered through the whitelist)
+    ("Dragon Lord & Magic Epics",   "Dragon Lord Nigerian movie"),
+    ("Dragon Lord & Magic Epics",   "Kingdom of Magic Nigerian movie"),
+    ("Kanayo O Kanayo",             "Kanayo O Kanayo classic full movie"),
+    ("Pete Edochie",                "Pete Edochie classic full movie"),
+    ("Mama G · Patience Ozokwor",   "Patience Ozokwor classic"),
+    ("Mama G · Patience Ozokwor",   "Patience Ozokwor movie"),
+    ("Clem Ohameze",                "30 minutes from hell Nigerian movie"),
+    ("Clem Ohameze",                "Clem Ohameze full movie"),
+    ("Classic Horror",              "The Last Burial Nigerian movie"),
+    ("Aki & Pawpaw",                "Aki and Pawpaw classic full movie"),
+    ("Mr Ibu",                      "Mr Ibu classic full movie"),
+    ("Nkem Owoh · Osuofia",         "Ukwa Nkem Owoh full movie"),
+    ("Nkem Owoh · Osuofia",         "Osuofia classic full movie"),
+    ("Gentle Jack",                 "Gentle Jack Vuga full movie"),
+    ("Isakaba",                     "Issakaba full movie"),
+    ("Shina Rambo & Action",        "Shina Rambo Nigerian movie"),
+    ("Vampire Classics",            "vampire Nigerian movie"),
+    ("Witchcraft Classics",         "old Nigerian witchcraft horror movie"),
+    ("Old-School Vault",            "old Nollywood classic full movie"),
+]
+
+CLASSICS_MIN_SECONDS = 40 * 60
+CLASSICS_KEEP_PER_QUERY = 6
+CLASSICS_FLOOR = 25
+
+
+def _oembed_whitelisted(vid: str):
+    """oEmbed-verify + whitelist-check; returns author name or None."""
+    oe = oembed(vid)
+    time.sleep(0.25)
+    if not oe:
+        return None
+    author = oe.get("author_name", "")
+    low = author.lower()
+    for kw in CLASSICS_AUTHOR_KEYWORDS:
+        if kw in low:
+            return author
+    return None
+
+
+def build_classics():
+    out_path = os.path.join(REPO, "src", "data", "classics.json")
+    old_n = 0
+    if os.path.exists(out_path):
+        try:
+            old_n = len(json.load(open(out_path, encoding="utf-8")))
+        except Exception:
+            old_n = 0
+    print(f"== classics.json (old catalog: {old_n})")
+    items, seen = [], set()
+
+    def add(vid, title, group, studio, author):
+        if vid in seen:
+            return
+        seen.add(vid)
+        items.append({
+            "videoId": vid,
+            "title": title,
+            "group": group,
+            "studio": studio,
+            "author": author,
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        })
+
+    # 1) direct channel harvests
+    for label, url, kw, keep, group in CLASSICS_CHANNELS:
+        data = parse_ytinitial(fetch(url))
+        if not data:
+            print(f"  [{label}] FAILED ytInitialData parse", file=sys.stderr)
+            continue
+        raw = []
+        walk(data, raw)
+        cands, ids = [], set()
+        for it in raw:
+            if it["id"] in ids:
+                continue
+            ids.add(it["id"])
+            if dur_seconds(it["len"]) < CLASSICS_MIN_SECONDS:
+                continue
+            cands.append(it)
+        kept = 0
+        for it in cands:
+            if kept >= keep:
+                break
+            author = _oembed_whitelisted(it["id"])
+            if not author or kw not in author.lower():
+                continue
+            add(it["id"], it["title"], group, label, author)
+            kept += 1
+        print(f"  [{label}] candidates={len(cands)} kept={kept}")
+
+    # 2) search-driven hunt per actor / title
+    import urllib.parse
+    for group, q in CLASSICS_QUERIES:
+        url = ("https://www.youtube.com/results?search_query="
+               + urllib.parse.quote(q) + "&sp=EgIYAg%253D%253D")
+        data = parse_ytinitial(fetch(url))
+        if not data:
+            print(f"  [search:{q}] FAILED parse", file=sys.stderr)
+            continue
+        raw = []
+        walk(data, raw)
+        kept = 0
+        for it in raw:
+            if kept >= CLASSICS_KEEP_PER_QUERY:
+                break
+            if dur_seconds(it["len"]) < CLASSICS_MIN_SECONDS:
+                continue
+            if it["id"] in seen:
+                continue
+            # cheap name pre-filter first (saves hundreds of oEmbed calls)
+            ch_name = (it.get("ch") or "").lower()
+            if ch_name and not any(kw in ch_name for kw in CLASSICS_AUTHOR_KEYWORDS):
+                continue
+            author = _oembed_whitelisted(it["id"])
+            if not author:
+                continue
+            add(it["id"], it["title"], group, author, author)
+            kept += 1
+        print(f"  [search:{q}] kept={kept}")
+
+    if len(items) < CLASSICS_FLOOR:
+        print(f"  !! classics harvest too small ({len(items)} < floor "
+              f"{CLASSICS_FLOOR}) — KEEPING old catalog untouched", file=sys.stderr)
+        return False
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=1, ensure_ascii=False)
+    print(f"  wrote {len(items)} -> {out_path}")
+    return True
+
+
 if __name__ == "__main__":
-    main()
+    if "--classics" in sys.argv:
+        sys.exit(0 if build_classics() else 1)
+    ok = build_classics()
+    main_ok = True
+    try:
+        main()
+    except SystemExit as e:
+        main_ok = e.code == 0
+    sys.exit(0 if (ok and main_ok) else 1)

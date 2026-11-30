@@ -6,7 +6,7 @@
 // ============================================================
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Youtube } from "lucide-react";
+import { Clapperboard, Youtube } from "lucide-react";
 import { MoviesBrowse } from "@/components/vibetales/movies-browse";
 import { BottomNav } from "@/components/vibetales/shell";
 import { nollywood, nollywoodChannels } from "@/lib/nollywood";
@@ -14,7 +14,7 @@ import { nollywood, nollywoodChannels } from "@/lib/nollywood";
 export const metadata: Metadata = {
   title: "Movies — Nollywood + Free Full Movies | VibeTales",
   description:
-    "Full Nigerian movies from the official Nollywood release channels — new 2025/2026 hits streaming right here, free, no sign-up. Plus the classic cinema archive underneath.",
+    "Full Nigerian movies from the official Nollywood release channels — new 2025/2026 hits streaming right here, free, no sign-up. Plus the old-school classics vault and the classic cinema archive.",
   openGraph: {
     title: "VibeTales Movies — Nollywood hits + classics, all free",
     description: "Full Nigerian movies from the official channels, plus the classic cinema archive.",
@@ -76,6 +76,26 @@ export default function MoviesPage() {
             the newest 2025/2026 hits, playing right here on VibeTales. No ads, no sign-up, no exit.
           </p>
         </header>
+
+        <Link
+          href="/classics"
+          className="group mb-10 flex items-center gap-4 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/[0.07] p-4 transition-all hover:border-fuchsia-400/60 hover:bg-fuchsia-500/[0.12]"
+        >
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-fuchsia-600/20 text-fuchsia-300">
+            <Clapperboard className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-extrabold text-foreground">
+              Old-School Vault — witchcraft, Dragon Lord &amp; the legends
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              Kanayo O Kanayo, Pete &amp; Yul Edochie, Mama G, Aki &amp; Pawpaw, Mr Ibu, Isakaba — the movies that raised us, all free.
+            </span>
+          </span>
+          <span className="ml-auto shrink-0 rounded-full border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-1.5 text-[11px] font-bold text-fuchsia-200">
+            Open Classics
+          </span>
+        </Link>
 
         {nollywoodChannels.map((ch) => (
           <section key={ch.studio} className="mb-10">

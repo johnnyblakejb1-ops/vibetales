@@ -150,7 +150,7 @@ export default function MoviesPage() {
           <span className="h-px flex-1 bg-white/[0.07]" />
         </div>
 
-        <section className="mb-12">
+        <section id="action" className="mb-12 scroll-mt-20">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
               Action, thrillers &amp; sci-fi — the Netflix-style shelf

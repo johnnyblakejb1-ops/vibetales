@@ -53,6 +53,41 @@ AI_CHANNELS = [
     ("AI Drama Short", "https://www.youtube.com/channel/UCZcGNq-25yMNey10qXgNpoQ/videos", "ai drama short",  18),
 ]
 
+# Hollywood-style ACTION & genre movies — full-length uploads from
+# licensed AVOD distributors (the same services that run free-movie
+# apps on TV): Popcornflix, FilmRise, Shout! Studios. They upload
+# complete films themselves, free, ad-supported. Same oEmbed rule:
+# a video only enters when it genuinely belongs to that channel.
+ACTION_CHANNELS = [
+    # label, /videos URL, oEmbed author keyword, keep
+    ("Popcornflix",     "https://www.youtube.com/@Popcornflix/videos",      "popcornflix",     16),
+    ("FilmRise Movies", "https://www.youtube.com/@FilmRiseMovies/videos",  "filmrise",        14),
+    ("Shout! Studios",  "https://www.youtube.com/@ShoutStudios/videos",     "shout! studios",  12),
+]
+
+ACTION_AUTHOR_KEYWORDS = [c[2] for c in ACTION_CHANNELS]
+
+ACTION_QUERIES = [
+    # genre, search query (hits must oEmbed-match the whitelist above)
+    ("Action & Crime",    "Popcornflix action movie full"),
+    ("Action & Crime",    "Popcornflix crime movie full"),
+    ("Action & Crime",    "FilmRise action full movie"),
+    ("Action & Crime",    "full action movie English free"),
+    ("Thrillers",         "Popcornflix thriller full movie"),
+    ("Thrillers",         "FilmRise thriller full movie"),
+    ("Thrillers",         "full suspense thriller movie English"),
+    ("Sci-Fi & Fantasy",  "Popcornflix sci fi full movie"),
+    ("Sci-Fi & Fantasy",  "full science fiction movie English"),
+    ("Martial Arts",      "full martial arts movie English"),
+    ("Martial Arts",      "kung fu full movie English dubbed"),
+    ("Cult & Classics",   "Popcornflix classic full movie"),
+    ("Cult & Classics",   "Shout Studios full movie"),
+]
+
+ACTION_MIN_SECONDS = 40 * 60
+ACTION_KEEP_PER_QUERY = 5
+ACTION_FLOOR = 12
+
 # Drama SERIES — multi-episode playlists curated by the same official
 # channels ("Part 1 / Part 2", "EP1..", seasons). Every episode still
 # gets the oEmbed author check before it enters a series.
@@ -575,6 +610,113 @@ def build_classics(phase=None, merge=False):
     return True
 
 
+# -----------------------------------------------------------
+# HOLLYWOOD ACTION — licensed AVOD distributors (Popcornflix,
+# FilmRise Movies, Shout! Studios). Channels first, then genre
+# searches, every hit oEmbed-verified against the whitelist.
+# -----------------------------------------------------------
+def _action_whitelisted(vid: str):
+    oe = oembed(vid)
+    time.sleep(0.25)
+    if not oe:
+        return None
+    author = oe.get("author_name", "").lower()
+    for kw in ACTION_AUTHOR_KEYWORDS:
+        if kw in author:
+            return oe.get("author_name", "")
+    return None
+
+
+def build_action():
+    out_path = os.path.join(REPO, "src", "data", "action.json")
+    old_n = 0
+    if os.path.exists(out_path):
+        try:
+            old_n = len(json.load(open(out_path, encoding="utf-8")))
+        except Exception:
+            old_n = 0
+    print(f"== action.json (old catalog: {old_n})")
+    items, seen = [], set()
+
+    def add(vid, title, genre, studio, author):
+        if vid in seen:
+            return
+        seen.add(vid)
+        items.append({
+            "videoId": vid,
+            "title": title,
+            "genre": genre,
+            "studio": studio,
+            "author": author,
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        })
+
+    # 1) direct channel harvests
+    for label, url, kw, keep in ACTION_CHANNELS:
+        data = parse_ytinitial(fetch(url))
+        if not data:
+            print(f"  [{label}] FAILED ytInitialData parse", file=sys.stderr)
+            continue
+        raw = []
+        walk(data, raw)
+        cands, ids = [], set()
+        for it in raw:
+            if it["id"] in ids:
+                continue
+            ids.add(it["id"])
+            if dur_seconds(it["len"]) < ACTION_MIN_SECONDS:
+                continue
+            cands.append(it)
+        kept = 0
+        for it in cands:
+            if kept >= keep:
+                break
+            author = _action_whitelisted(it["id"])
+            if not author:
+                continue
+            add(it["id"], it["title"], "Action & Crime" if label == "Popcornflix" else "Hollywood Movies", label, author)
+            kept += 1
+        print(f"  [{label}] candidates={len(cands)} kept={kept}")
+
+    # 2) genre searches — only whitelisted distributors survive
+    import urllib.parse
+    for genre, q in ACTION_QUERIES:
+        url = ("https://www.youtube.com/results?search_query="
+               + urllib.parse.quote(q) + "&sp=EgIYAg%253D%253D")
+        data = parse_ytinitial(fetch(url))
+        if not data:
+            print(f"  [action:{q}] FAILED parse", file=sys.stderr)
+            continue
+        raw = []
+        walk(data, raw)
+        kept = 0
+        for it in raw:
+            if kept >= ACTION_KEEP_PER_QUERY:
+                break
+            if dur_seconds(it["len"]) < ACTION_MIN_SECONDS:
+                continue
+            if it["id"] in seen:
+                continue
+            ch_name = (it.get("ch") or "").lower()
+            if ch_name and not any(kw in ch_name for kw in ACTION_AUTHOR_KEYWORDS):
+                continue
+            author = _action_whitelisted(it["id"])
+            if not author:
+                continue
+            add(it["id"], it["title"], genre, author, author)
+            kept += 1
+        print(f"  [action:{q}] kept={kept}")
+
+    if len(items) < ACTION_FLOOR:
+        print(f"  !! action harvest too small ({len(items)} < floor "
+              f"{ACTION_FLOOR}) — KEEPING old catalog untouched", file=sys.stderr)
+        return False
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=1, ensure_ascii=False)
+    print(f"  wrote {len(items)} -> {out_path}")
+    return True
+
+
 if __name__ == "__main__":
     if "--classics" in sys.argv:
         sys.exit(0 if build_classics() else 1)
@@ -582,10 +724,13 @@ if __name__ == "__main__":
         sys.exit(0 if build_classics("channels", merge="--merge" in sys.argv) else 1)
     if "--classics-queries" in sys.argv:
         sys.exit(0 if build_classics("queries", merge="--merge" in sys.argv) else 1)
+    if "--action" in sys.argv:
+        sys.exit(0 if build_action() else 1)
     ok = build_classics()
     main_ok = True
     try:
         main()
     except SystemExit as e:
         main_ok = e.code == 0
-    sys.exit(0 if (ok and main_ok) else 1)
+    act_ok = build_action()
+    sys.exit(0 if (ok and main_ok and act_ok) else 1)

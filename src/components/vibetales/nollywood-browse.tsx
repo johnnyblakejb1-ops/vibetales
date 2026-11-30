@@ -12,10 +12,10 @@ import { Search, SearchX, Youtube } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NollyMovie } from "@/lib/nollywood";
 
-function NollyCard({ videoId, title, studio, thumb }: { videoId: string; title: string; studio: string; thumb: string }) {
+function NollyCard({ href, title, studio, thumb }: { href: string; title: string; studio: string; thumb: string }) {
   return (
     <Link
-      href={`/movies/n/${videoId}`}
+      href={href}
       className="group overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-all hover:border-violet-400/40"
     >
       <div className="relative aspect-video overflow-hidden bg-black">
@@ -51,19 +51,34 @@ function NollyCard({ videoId, title, studio, thumb }: { videoId: string; title: 
 export function NollywoodBrowse({
   nollywood,
   channels,
+  extra,
 }: {
   nollywood: NollyMovie[];
   channels: Array<{ studio: string; items: NollyMovie[] }>;
+  // e.g. the Hollywood/action catalog — searched together, distinct hrefs
+  extra?: Array<NollyMovie & { href: string }>;
 }) {
   const [q, setQ] = useState("");
   const query = q.trim().toLowerCase();
 
+  const pool = useMemo(() => {
+    const base = nollywood.map((m) => ({
+      videoId: m.videoId,
+      title: m.title,
+      cast: m.cast,
+      studio: m.studio,
+      thumb: m.thumb,
+      href: `/movies/n/${m.videoId}`,
+    }));
+    return extra ? [...base, ...extra] : base;
+  }, [nollywood, extra]);
+
   const results = useMemo(() => {
     if (!query) return [];
-    return nollywood.filter((m) =>
+    return pool.filter((m) =>
       [m.title, m.cast, m.studio].join(" ").toLowerCase().includes(query),
     );
-  }, [nollywood, query]);
+  }, [pool, query]);
 
   return (
     <div>
@@ -73,9 +88,9 @@ export function NollywoodBrowse({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search Nollywood movies — a title, an actor, a studio…"
+            placeholder="Search movies — Nollywood, Hollywood action…"
             className="w-full rounded-full border border-white/[0.1] bg-white/[0.04] py-3 pl-11 pr-10 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-violet-400/50 focus:bg-white/[0.06]"
-            aria-label="Search Nigerian movies"
+            aria-label="Search movies"
           />
           {q && (
             <button
@@ -99,14 +114,14 @@ export function NollywoodBrowse({
         results.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {results.map((m) => (
-              <NollyCard key={m.videoId} videoId={m.videoId} title={m.title} studio={m.studio} thumb={m.thumb} />
+              <NollyCard key={m.href} href={m.href} title={m.title} studio={m.studio} thumb={m.thumb} />
             ))}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <SearchX className="h-8 w-8 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">
-              No Nigerian movie matches “{q}” right now. Searching an old title? The witchcraft vault has it —{" "}
+              No movie matches “{q}” right now. Searching an old title? The witchcraft vault has it —{" "}
               <Link href="/classics" className="text-fuchsia-300 underline underline-offset-2">
                 open Classics
               </Link>
@@ -124,7 +139,7 @@ export function NollywoodBrowse({
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {ch.items.map((m) => (
-                <NollyCard key={m.videoId} videoId={m.videoId} title={m.title} studio={m.studio} thumb={m.thumb} />
+                <NollyCard key={m.videoId} href={`/movies/n/${m.videoId}`} title={m.title} studio={m.studio} thumb={m.thumb} />
               ))}
             </div>
           </section>

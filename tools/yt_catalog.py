@@ -928,5 +928,10 @@ if __name__ == "__main__":
         main()
     except SystemExit as e:
         main_ok = e.code == 0
+    # --no-action: skip the action vault entirely (the daily workflow
+    # refreshes it in separate --merge phases instead, so a full
+    # re-harvest never risks shrinking the catalog or timing out)
+    if "--no-action" in sys.argv:
+        sys.exit(0 if (ok and main_ok) else 1)
     act_ok = build_action()
     sys.exit(0 if (ok and main_ok and act_ok) else 1)

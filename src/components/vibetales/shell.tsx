@@ -309,7 +309,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
-          Build 2050.14 - GENIE
+          Build 2050.15 - GENIE DANCER
         </p>
       </div>
     </footer>

@@ -122,7 +122,7 @@ export default function GenieDancerPage() {
     : fullGrants > 0
       ? `Wish granted — ${fullGrants} full movie${fullGrants === 1 ? "" : "s"}, free, right here. Now watch the dance!`
       : trail?.trailer
-        ? "That one lives in the streaming towers — trailer is on the house and I drew you the map to every legal screen."
+        ? "No free full movie of that one exists anywhere legal — so I brought the official trailer on the spot and drew you the map to every screen it streams on."
         : trail
           ? "That one hides in the pay-wall towers — the map is attached, go peek where it streams."
           : searched

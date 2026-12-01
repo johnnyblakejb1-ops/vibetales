@@ -274,22 +274,32 @@ async function oembed(videoId: string) {
 
 // ------------------------------------------------------------
 // GRAIL 2 — fresh FULL movies from the official channels
+// (two query angles per wish, deduped, then author-gated)
 // ------------------------------------------------------------
 async function liveOfficial(q: string): Promise<LiveHit[]> {
-  const ids = await ytSearch(`${q} full movie`);
+  const [a, b] = await Promise.all([
+    ytSearch(`${q} full movie`),
+    ytSearch(`${q} free full movie`),
+  ]);
+  const seen = new Set<string>();
+  const ids = [...a, ...b].filter((i) => {
+    if (seen.has(i.videoId)) return false;
+    seen.add(i.videoId);
+    return true;
+  });
   const candidates = ids
     .filter((i) => !VAULT_VIDEO_IDS.has(i.videoId))
-    .slice(0, 14);
+    .slice(0, 18);
 
   const hits: LiveHit[] = [];
-  const seen = new Set<string>();
+  const granted = new Set<string>();
   await Promise.all(
     candidates.map(async (c) => {
       const oe = await oembed(c.videoId);
       if (!oe) return;
       if (!FULL_AUTHOR_KEYWORDS.some((k) => oe.author.includes(k))) return;
-      if (seen.has(c.videoId)) return;
-      seen.add(c.videoId);
+      if (granted.has(c.videoId)) return;
+      granted.add(c.videoId);
       hits.push({
         videoId: c.videoId,
         title: oe.title || c.title,

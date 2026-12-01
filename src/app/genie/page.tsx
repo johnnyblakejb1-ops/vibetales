@@ -24,7 +24,8 @@ export default function Home() {
     setVideoError(null);
 
     try {
-      const res = await fetch(`/api?action=search&q=${encodeURIComponent(query)}`);
+      // 🔥 FIXED: Pointing to the correct /api/genie route
+      const res = await fetch(`/api/genie?action=search&q=${encodeURIComponent(query)}`);
       const data = await res.json();
       
       if (data.error) {
@@ -39,7 +40,7 @@ export default function Home() {
       console.error('Search failed:', err);
       setVideoError('Search failed. Please try again.');
     } finally {
-      setLoading(false); // 🔥 THIS GUARANTEES THE DANCING STOPS
+      setLoading(false);
     }
   };
 
@@ -50,7 +51,8 @@ export default function Home() {
     setVideoError(null);
 
     try {
-      const res = await fetch(`/api?action=video&url=${encodeURIComponent(url)}`);
+      // 🔥 FIXED: Pointing to the correct /api/genie route
+      const res = await fetch(`/api/genie?action=video&url=${encodeURIComponent(url)}`);
       const data = await res.json();
       
       if (data.error) {
@@ -65,7 +67,7 @@ export default function Home() {
       console.error('Video extraction failed:', err);
       setVideoError('Failed to extract video. The site might be blocking us.');
     } finally {
-      setExtracting(false); // 🔥 THIS GUARANTEES THE DANCING STOPS
+      setExtracting(false);
     }
   };
 

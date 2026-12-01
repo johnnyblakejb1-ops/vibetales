@@ -1,37 +1,52 @@
-import { NextRequest, NextResponse } from 'next';
-
-export async function GET(request: NextRequest) {
+// src/app/api/genie/route.ts
+export async function GET(request: Request) {
   try {
-    const action = request.nextUrl.searchParams.get('action');
-    const query = request.nextUrl.searchParams.get('q');
+    const url = new URL(request.url);
+    const action = url.searchParams.get('action');
+    const query = url.searchParams.get('q');
 
     if (action === 'search') {
       if (!query) {
-        return NextResponse.json({ error: 'Missing query' }, { status: 400 });
+        return new Response(JSON.stringify({ error: 'Missing query' }), { 
+          status: 400,
+          headers: { 'Content-Type': 'application/json' }
+        });
       }
       
-      // 🔥 THIS IS A MOCK RESPONSE TO TEST IF THE ROUTE WORKS AT ALL
-      return NextResponse.json({ 
+      // 🔥 MOCK RESPONSE TO PROVE THE ROUTE WORKS
+      return new Response(JSON.stringify({ 
         results: [
-          { title: `Test Result for: ${query}`, url: 'https://example.com/movie-1', year: '2024' },
+          { title: `✅ SUCCESS! Test Result for: ${query}`, url: 'https://example.com/movie-1', year: '2024' },
           { title: 'Another Test Movie', url: 'https://example.com/movie-2', year: '2023' }
         ],
-        debug: '✅ API Route is working perfectly!'
+        debug: 'The Genie Dancer API is alive and working!'
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
     if (action === 'video') {
-      return NextResponse.json({ 
+      return new Response(JSON.stringify({ 
         url: 'test', 
         videoLinks: ['https://test.com/video.mp4'], 
         primary: 'https://test.com/video.mp4' 
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
-    return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    return new Response(JSON.stringify({ error: 'Invalid action' }), { 
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
     
   } catch (error: any) {
     console.error('API CRASHED:', error);
-    return NextResponse.json({ error: `CRASH: ${error.message}` }, { status: 500 });
+    return new Response(JSON.stringify({ error: `CRASH: ${error.message}` }), { 
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 }

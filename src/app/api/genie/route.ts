@@ -15,7 +15,7 @@
 // for good: it never worked on serverless anyway (the target site
 // blocks it) and it put the whole domain at risk.
 // ============================================================
-import { NextRequest, NextResponse } from "next";
+import { NextRequest, NextResponse } from "next/server";
 import { actionMovies } from "@/lib/action";
 import { classics } from "@/lib/classics";
 import { nollywood } from "@/lib/nollywood";

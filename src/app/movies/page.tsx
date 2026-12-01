@@ -46,6 +46,12 @@ export default function MoviesPage() {
             {nollywood.length} complete films from the official Nollywood release channels —
             the newest 2025/2026 hits, playing right here on VibeTales. No ads, no sign-up, no exit.
           </p>
+          <Link
+            href="/genie"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 px-3.5 py-1.5 text-[11px] font-bold text-fuchsia-300 transition-all hover:bg-fuchsia-500/20"
+          >
+            🧞 Genie Dancer — search every vault at once
+          </Link>
         </header>
 
         <Link

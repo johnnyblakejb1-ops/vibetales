@@ -1,85 +1,132 @@
-// app/api/route.js
-import { NextResponse } from 'next/server';
+// ============================================================
+// /api/genie — THE GENIE ENGINE (2026 rebuild)
+//
+// One search over every verified VibeTales vault:
+//   · Hollywood & Action   (licensed AVOD distributors)
+//   · Classics Vault       (old-school witchcraft classics)
+//   · Nollywood            (official release channels)
+//   · Cinema Classics      (public-domain archive)
+//   · Complete Series      (multi-episode shows)
+//
+// Everything is bundled data — zero external calls, zero scraping.
+// Every result links to an in-app watch page playing the official
+// embed, so the genie can never hand out a link that dies or
+// breaks the law. The old scrape-the-piracy-site backend is gone
+// for good: it never worked on serverless anyway (the target site
+// blocks it) and it put the whole domain at risk.
+// ============================================================
+import { NextRequest, NextResponse } from "next";
+import { actionMovies } from "@/lib/action";
+import { classics } from "@/lib/classics";
+import { nollywood } from "@/lib/nollywood";
+import { movies as archiveMovies } from "@/lib/movies";
+import { series } from "@/lib/yt-series";
 
-// The Genie now knows the new active doors!
-const DOMAINS = ['https://fzmovies.host', 'https://fzmovies.ng', 'https://fzm.in'];
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
-const MP4_REGEX = /https?:\/\/[^\s"']+\.mp4[^\s"']*/gi;
+export type GenieHit = {
+  kind: string;
+  title: string;
+  sub: string;
+  year: number | null;
+  thumb: string;
+  href: string;
+};
 
-async function fetchHTML(url) {
-  // Try each domain until one works
-  for (const base of DOMAINS) {
-    try {
-      const targetUrl = url.replace(/https?:\/\/[^/]+/, base); // Swap domain if needed
-      const res = await fetch(targetUrl, {
-        headers: { 'user-agent': UA, 'referer': base + '/' },
-        next: { revalidate: 60 }
-      });
-      if (res.ok) return await res.text();
-    } catch (e) {
-      continue; // Try the next domain
-    }
+const GENIE_INDEX: GenieHit[] = (() => {
+  const hits: GenieHit[] = [];
+  const seen = new Set<string>();
+  const push = (h: GenieHit) => {
+    if (seen.has(h.href)) return;
+    seen.add(h.href);
+    hits.push(h);
+  };
+
+  for (const m of actionMovies) {
+    push({
+      kind: "Hollywood & Action",
+      title: m.title,
+      sub: [m.studio, m.cast].filter(Boolean).join(" · "),
+      year: m.year,
+      thumb: m.thumb,
+      href: `/movies/a/${m.videoId}`,
+    });
   }
-  return null;
+  for (const m of classics) {
+    push({
+      kind: "Classics Vault",
+      title: m.title,
+      sub: [m.group, m.cast].filter(Boolean).join(" · "),
+      year: m.year,
+      thumb: m.thumb,
+      href: `/classics/${m.videoId}`,
+    });
+  }
+  for (const m of nollywood) {
+    push({
+      kind: "Nollywood",
+      title: m.title,
+      sub: [m.studio, m.cast].filter(Boolean).join(" · "),
+      year: m.year,
+      thumb: m.thumb,
+      href: `/movies/n/${m.videoId}`,
+    });
+  }
+  for (const m of archiveMovies) {
+    push({
+      kind: "Cinema Classics",
+      title: m.title,
+      sub: m.genres.join(", "),
+      year: m.year ?? null,
+      thumb: m.thumb,
+      href: `/movies/${m.slug}`,
+    });
+  }
+  for (const s of series) {
+    push({
+      kind: "Complete Series",
+      title: s.title,
+      sub: `${s.studio} · ${s.episodes.length} episodes`,
+      year: null,
+      thumb: s.thumb,
+      href: `/series/${s.playlistId}`,
+    });
+  }
+  return hits;
+})();
+
+const genieVaultSize = GENIE_INDEX.length;
+
+function scoreHit(q: string, hit: GenieHit): number {
+  const t = hit.title.toLowerCase();
+  const s = hit.sub.toLowerCase();
+  let sc = 0;
+  if (t === q) sc += 120;
+  else if (t.startsWith(q)) sc += 90;
+  else if (t.includes(q)) sc += 70;
+  for (const tok of q.split(/\s+/)) {
+    if (!tok) continue;
+    if (t.includes(tok)) sc += 25;
+    else if (s.includes(tok)) sc += 8;
+  }
+  return sc;
 }
 
-export async function GET(request) {
+export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const action = searchParams.get('action');
+  const q = (searchParams.get("q") || "").trim().toLowerCase();
 
-  if (action === 'search') {
-    const query = searchParams.get('q');
-    if (!query) return NextResponse.json({ error: 'Missing query' }, { status: 400 });
-    
-    // Use the first active domain for search
-    const searchUrl = `${DOMAINS[0]}/search.php?keyword=${encodeURIComponent(query)}`;
-    const html = await fetchHTML(searchUrl);
-    
-    if (!html) return NextResponse.json({ results: [], error: 'Could not reach FZMovies' });
-
-    const results = [];
-    const linkRegex = /<a\s+href="([^"]+)"[^>]*>([^<]+)\s+\((\d{4})\)<\/a>/gi;
-    let match;
-    const seen = new Set();
-    
-    while ((match = linkRegex.exec(html)) !== null) {
-      const url = match[1];
-      const title = match[2].trim();
-      const year = match[3];
-      if ((url.includes('movie-') || url.includes('download')) && !seen.has(url)) {
-        seen.add(url);
-        results.push({ title, url: url.startsWith('http') ? url : DOMAINS[0] + url, year });
-      }
-    }
-    return NextResponse.json({ results: results.slice(0, 10) });
+  if (!q || q.length < 2) {
+    return NextResponse.json({ results: [], total: genieVaultSize, query: q });
   }
 
-  if (action === 'video') {
-    const url = searchParams.get('url');
-    if (!url) return NextResponse.json({ error: 'Missing url' }, { status: 400 });
-    
-    const html = await fetchHTML(url);
-    if (!html) return NextResponse.json({ url, videoLinks: [], error: 'Could not fetch movie page' });
+  const results = GENIE_INDEX.map((hit) => ({ hit, sc: scoreHit(q, hit) }))
+    .filter((x) => x.sc > 0)
+    .sort((a, b) => b.sc - a.sc || a.hit.title.localeCompare(b.hit.title))
+    .slice(0, 30)
+    .map((x) => x.hit);
 
-    const links = new Set();
-    const mp4Matches = html.match(MP4_REGEX);
-    if (mp4Matches) mp4Matches.forEach(link => links.add(link));
-
-    const downloadRegex = /href=["']([^"']*download\.php[^"']*)["']/gi;
-    let match;
-    while ((match = downloadRegex.exec(html)) !== null) {
-      let downloadUrl = match[1];
-      if (downloadUrl.startsWith('/')) downloadUrl = DOMAINS[0] + downloadUrl;
-      const downloadHtml = await fetchHTML(downloadUrl);
-      if (downloadHtml) {
-        const finalMp4 = downloadHtml.match(MP4_REGEX);
-        if (finalMp4) finalMp4.forEach(l => links.add(l));
-      }
-    }
-    
-    const videoLinks = [...links];
-    return NextResponse.json({ url, videoLinks, primary: videoLinks[0] || null });
-  }
-
-  return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+  return NextResponse.json({
+    results,
+    total: genieVaultSize,
+    query: q,
+  });
 }

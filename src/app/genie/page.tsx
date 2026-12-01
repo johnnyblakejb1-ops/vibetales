@@ -13,7 +13,7 @@ export default function Home() {
   const [extracting, setExtracting] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
 
-  const handleSearch = async (e: React.FormEvent) => {
+    const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
     
@@ -24,8 +24,14 @@ export default function Home() {
     setVideoError(null);
 
     try {
-      // 🔥 FIXED: Pointing to the correct /api/genie route
       const res = await fetch(`/api/genie?action=search&q=${encodeURIComponent(query)}`);
+      
+      // 🔥 NEW: Check if the response is actually OK before parsing JSON
+      if (!res.ok) {
+        const errorText = await res.text(); // Read the raw HTML or error message
+        throw new Error(`Server returned ${res.status}: ${errorText}`);
+      }
+      
       const data = await res.json();
       
       if (data.error) {
@@ -36,14 +42,14 @@ export default function Home() {
           setVideoError('No results found. Try a different movie name.');
         }
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Search failed:', err);
-      setVideoError('Search failed. Please try again.');
+      // 🔥 NEW: Show the exact error on the screen
+      setVideoError(err.message || 'Search failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
-
   const handleGetVideo = async (url: string) => {
     setExtracting(true);
     setVideoLinks([]);

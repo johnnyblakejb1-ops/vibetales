@@ -5,17 +5,15 @@ export async function GET(request: Request) {
     const query = url.searchParams.get('q');
     const movieUrl = url.searchParams.get('url');
 
-    // 🔥 REAL FZMOVIES DOMAINS
     const DOMAINS = ['https://fzmovies.host', 'https://fzmovies.ng', 'https://fzm.in'];
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
     const MP4_REGEX = /https?:\/\/[^\s"']+\.mp4[^\s"']*/gi;
 
-    // Helper function to fetch with timeout
     async function fetchHTML(targetUrl: string, referer: string): Promise<string | null> {
       try {
         const res = await fetch(targetUrl, {
           headers: { 'user-agent': UA, 'referer': referer },
-          signal: AbortSignal.timeout(10000) // 10 second timeout to prevent hanging
+          signal: AbortSignal.timeout(10000)
         });
         if (res.ok) return await res.text();
       } catch (e) {
@@ -28,7 +26,6 @@ export async function GET(request: Request) {
       if (!query) return new Response(JSON.stringify({ error: 'Missing query' }), { status: 400 });
       
       let html = null;
-      // Try each active domain until one works
       for (const base of DOMAINS) {
         const targetUrl = `${base}/search.php?keyword=${encodeURIComponent(query)}`;
         html = await fetchHTML(targetUrl, base + '/');
@@ -37,34 +34,69 @@ export async function GET(request: Request) {
 
       if (!html) {
         return new Response(JSON.stringify({ 
-          error: 'Could not reach FZMovies. Vercel IP is likely blocked by their firewall (403 Forbidden). If you see this, we will activate Cloudflare Workers!' 
+          error: 'Could not reach FZMovies. Vercel IP is likely blocked. We may need Cloudflare Workers!' 
         }), { status: 500 });
       }
 
       const results: { title: string; url: string; year: string }[] = [];
-      const linkRegex = /<a\s+href="([^"]+)"[^>]*>([^<]+)\s+\((\d{4})\)<\/a>/gi;
-      let match;
       const seen = new Set<string>();
       
+      // 🔥 ADAPTIVE PARSER: Looks for the link, then tries multiple ways to get the title/year
+      const linkRegex = /<a\s+[^>]*href=["']([^"']*(?:movie-|download)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
+      let match;
+
       while ((match = linkRegex.exec(html)) !== null) {
         const linkUrl = match[1];
-        const title = match[2].trim();
-        const year = match[3];
-        if ((linkUrl.includes('movie-') || linkUrl.includes('download')) && !seen.has(linkUrl)) {
+        const innerHtml = match[2];
+        
+        if (seen.has(linkUrl)) continue;
+        
+        let title = "Unknown Title";
+        let year = "Unknown";
+        
+        // Strategy 1: Look for alt text in an image (very common on movie sites)
+        const altMatch = /<img\s+[^>]*alt=["']([^"']+)["']/i.exec(innerHtml);
+        if (altMatch) {
+          const altText = altMatch[1];
+          const yearMatch = altText.match(/\((\d{4})\)/);
+          if (yearMatch) {
+            year = yearMatch[1];
+            title = altText.replace(/\s*\(\d{4}\)\s*$/, '').trim();
+          } else {
+            title = altText;
+          }
+        } else {
+          // Strategy 2: Strip HTML tags and look for plain text with a year
+          const textContent = innerHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const yearMatch = textContent.match(/\((\d{4})\)/);
+          if (yearMatch) {
+            year = yearMatch[1];
+            title = textContent.replace(/\s*\(\d{4}\)\s*$/, '').trim();
+          } else {
+            title = textContent || "Unknown Title";
+          }
+        }
+        
+        // Only add if we found a decent title
+        if (title !== "Unknown Title" && title.length > 2) {
           seen.add(linkUrl);
-          results.push({ 
-            title, 
-            url: linkUrl.startsWith('http') ? linkUrl : DOMAINS[0] + linkUrl, 
-            year 
+          results.push({
+            title,
+            url: linkUrl.startsWith('http') ? linkUrl : DOMAINS[0] + linkUrl,
+            year
           });
         }
+        
+        if (results.length >= 12) break; // Cap at 12 results
       }
       
       if (results.length === 0) {
-        return new Response(JSON.stringify({ error: 'Connected to FZMovies, but found 0 results. The HTML structure might have changed.' }), { status: 200 });
+        return new Response(JSON.stringify({ 
+          error: 'Connected to FZMovies, but the HTML structure changed drastically. No recognizable movie links found.' 
+        }), { status: 200 });
       }
 
-      return new Response(JSON.stringify({ results: results.slice(0, 10) }), { status: 200 });
+      return new Response(JSON.stringify({ results }), { status: 200 });
     }
 
     if (action === 'video') {
@@ -96,7 +128,6 @@ export async function GET(request: Request) {
     return new Response(JSON.stringify({ error: 'Invalid action' }), { status: 400 });
     
   } catch (error: any) {
-    // Ultimate safety net
     return new Response(JSON.stringify({ error: `CRASH: ${error.message}` }), { status: 500 });
   }
 }

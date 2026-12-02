@@ -29,6 +29,17 @@ export const site = {
   // It is always shown honestly labelled as "Sponsored".
   sponsorUrl: "https://asiafilm.org/4/bbfa1263015f3f2ddd4074094b42d54e",
 
+  // ---- Download Pass (paid offline downloads) ----
+  // Readers pay the MoMo number above for a Download Pass, then unlock
+  // with the code you send them on WhatsApp. A pass allows unlimited
+  // downloads of the whole Classics vault (real public-domain files we
+  // hold) for `days` days. Change price/days freely — it goes live.
+  downloads: {
+    price: 500, // FCFA per Download Pass
+    currency: "FCFA",
+    days: 30, // pass validity in days
+  },
+
   // ---- Unlock codes ----
   // Codes now live ONLY on the server (src/lib/codes.ts) — readers can
   // never see them in the page source. Edit that file to add/remove codes.

@@ -19,6 +19,7 @@ import {
   savePosition,
   type Movie,
 } from "@/lib/movies";
+import { DownloadButton } from "@/components/vibetales/download-button";
 
 function MovieRail({ title, items }: { title: string; items: Movie[] }) {
   if (items.length === 0) return null;
@@ -210,6 +211,7 @@ export function MoviesPlayer({ movie }: { movie: Movie }) {
           <Landmark className="h-3.5 w-3.5" />
           Public-domain classic, preserved by the Internet Archive — free and legal to watch, forever.
         </p>
+        <DownloadButton movie={movie} />
       </div>
 
       <MovieRail title="More classics" items={related} />

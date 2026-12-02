@@ -2,9 +2,8 @@ export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
     const action = url.searchParams.get('action');
-    const query = url.searchParams.get('q');
+    const category = url.searchParams.get('category') || 'home';
     const movieUrl = url.searchParams.get('url');
-    const debug = url.searchParams.get('debug') === 'true';
 
     const DOMAINS = ['https://fzmovies.host', 'https://fzmovies.ng', 'https://fzm.in'];
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -23,13 +22,19 @@ export async function GET(request: Request) {
       return null;
     }
 
-    if (action === 'search') {
-      if (!query) return new Response(JSON.stringify({ error: 'Missing query' }), { status: 400 });
-      
+    // 🔥 NEW: Fetch Latest/Trending Movies instead of broken Google Search
+    if (action === 'browse') {
       let html = null;
       let usedDomain = '';
+      
+      // Determine which page to fetch based on category
+      let pagePath = '/';
+      if (category === 'bollywood') pagePath = '/bollywood/';
+      if (category === 'hollywood') pagePath = '/hollywood/';
+      if (category === 'dubbed') pagePath = '/dubbed/';
+
       for (const base of DOMAINS) {
-        const targetUrl = `${base}/search.php?keyword=${encodeURIComponent(query)}`;
+        const targetUrl = `${base}${pagePath}`;
         html = await fetchHTML(targetUrl, base + '/');
         if (html) {
           usedDomain = base;
@@ -38,95 +43,48 @@ export async function GET(request: Request) {
       }
 
       if (!html) {
-        return new Response(JSON.stringify({ 
-          error: 'Could not reach FZMovies. Vercel IP is likely blocked.' 
-        }), { status: 500 });
-      }
-
-      // 🔥 DEBUG MODE: Return a sample of the raw HTML
-      if (debug) {
-        const sample = html.substring(0, 3000);
-        return new Response(JSON.stringify({ 
-          debug: true,
-          domain: usedDomain,
-          htmlLength: html.length,
-          sample: sample,
-          message: 'Here is the first 3000 characters of the HTML. Look for patterns that indicate movie links.'
-        }), { status: 200 });
+        return new Response(JSON.stringify({ error: 'Could not reach FZMovies.' }), { status: 500 });
       }
 
       const results: { title: string; url: string; year: string }[] = [];
       const seen = new Set<string>();
       
-      // 🔥 ULTRA-FLEXIBLE PARSER: Try multiple strategies to find movie links
-      
-      // Strategy 1: Look for links with common movie site URL patterns
-      const patterns = [
-        /<a\s+[^>]*href=["']([^"']*(?:\/movie\/|\/watch\/|\/play\/|\/stream\/|\/film\/|\/video\/)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi,
-        /<a\s+[^>]*href=["']([^"']*(?:movie|film|video|watch|play|stream)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi,
-        /<a\s+[^>]*href=["']([^"']*\/\d+[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, // Numeric IDs
-      ];
-      
-      for (const pattern of patterns) {
-        let match;
-        while ((match = pattern.exec(html)) !== null) {
-          const linkUrl = match[1];
-          const innerHtml = match[2];
-          
-          if (seen.has(linkUrl)) continue;
-          
-          let title = "Unknown Title";
-          let year = "Unknown";
-          
-          // Try to extract title from alt text
-          const altMatch = /<img\s+[^>]*alt=["']([^"']+)["']/i.exec(innerHtml);
-          if (altMatch) {
-            const altText = altMatch[1];
-            const yearMatch = altText.match(/\((\d{4})\)/);
-            if (yearMatch) {
-              year = yearMatch[1];
-              title = altText.replace(/\s*\(\d{4}\)\s*$/, '').trim();
-            } else {
-              title = altText;
-            }
-          } else {
-            // Strip HTML tags and look for plain text
-            const textContent = innerHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-            const yearMatch = textContent.match(/\((\d{4})\)/);
-            if (yearMatch) {
-              year = yearMatch[1];
-              title = textContent.replace(/\s*\(\d{4}\)\s*$/, '').trim();
-            } else {
-              title = textContent || "Unknown Title";
-            }
-          }
-          
-          if (title !== "Unknown Title" && title.length > 2 && !title.includes('Download') && !title.includes('Watch')) {
-            seen.add(linkUrl);
-            results.push({
-              title,
-              url: linkUrl.startsWith('http') ? linkUrl : usedDomain + linkUrl,
-              year
-            });
-          }
-          
-          if (results.length >= 12) break;
-        }
-        if (results.length >= 12) break;
+      // 🔥 TARGET THE ACTUAL SERVER-SIDE RENDERED LINKS
+      // Matches: <a href=".../movie-....htm">Movie Title</a>
+      const linkRegex = /<a\s+href=["']([^"']*\/movie-[^"']*\.htm)["'][^>]*>([^<]+)<\/a>/gi;
+      let match;
+
+      while ((match = linkRegex.exec(html)) !== null) {
+        const linkUrl = match[1];
+        let title = match[2].trim();
+        
+        // Clean up the title (remove things like "BluRay", "WEB-DL" if they are in the link text)
+        title = title.replace(/\s*(BluRay|WEB-DL|WEBRip|DVDRip|HDRip)\s*$/i, '').trim();
+        
+        if (seen.has(linkUrl) || title.length < 3) continue;
+        
+        // Try to extract year from title, default to "Latest"
+        const yearMatch = title.match(/\b(20\d{2}|19\d{2})\b/);
+        const year = yearMatch ? yearMatch[0] : 'Latest';
+        
+        seen.add(linkUrl);
+        results.push({
+          title,
+          url: linkUrl.startsWith('http') ? linkUrl : usedDomain + linkUrl,
+          year
+        });
+        
+        if (results.length >= 20) break; // Cap at 20 latest movies
       }
       
       if (results.length === 0) {
-        // 🔥 FALLBACK: If all strategies fail, return debug info
-        const sample = html.substring(0, 2000);
-        return new Response(JSON.stringify({ 
-          error: 'Connected to FZMovies, but could not find any movie links. Add &debug=true to the URL to see the raw HTML.',
-          debug: sample
-        }), { status: 200 });
+        return new Response(JSON.stringify({ error: 'Connected, but no movie links found on this page.' }), { status: 200 });
       }
 
-      return new Response(JSON.stringify({ results }), { status: 200 });
+      return new Response(JSON.stringify({ results, category }), { status: 200 });
     }
 
+    // 🔥 VIDEO EXTRACTION (Remains the same, this part works!)
     if (action === 'video') {
       if (!movieUrl) return new Response(JSON.stringify({ error: 'Missing url' }), { status: 400 });
       

@@ -25,6 +25,7 @@ import {
   Film,
   LibraryBig,
   MonitorPlay,
+  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
@@ -150,6 +151,7 @@ const DOCK_ITEMS = [
   { key: "shorts", label: "Shorts", icon: MonitorPlay },
   { key: "feed", label: "Feed", icon: Zap },
   { key: "movies", label: "Movies", icon: Film },
+  { key: "genie", label: "Genie", icon: Sparkles },
   { key: "jokes", label: "Jokes", icon: Laugh },
   { key: "community", label: "Community", icon: Users },
   { key: "write", label: "Write", icon: PenLine },
@@ -165,6 +167,7 @@ const DOCK_TARGETS: Record<DockKey, { href?: string; view?: View }> = {
   shorts: { href: "/shorts" },
   feed: { href: "/feed" },
   movies: { href: "/movies" },
+  genie: { href: "/genie" },
   jokes: { view: { name: "jokes" } },
   community: { href: "/community" },
   write: { href: "/write" },
@@ -182,6 +185,7 @@ export function BottomNav() {
       if (key === "shorts") return pathname.startsWith("/shorts");
       if (key === "feed") return pathname.startsWith("/feed");
       if (key === "movies") return pathname.startsWith("/movies");
+      if (key === "genie") return pathname.startsWith("/genie");
       if (key === "write") return pathname.startsWith("/write");
       if (key === "community") return pathname.startsWith("/community");
       if (key === "library") return false;

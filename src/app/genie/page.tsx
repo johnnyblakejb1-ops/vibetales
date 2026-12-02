@@ -14,7 +14,7 @@ export default function Home() {
   const [videoError, setVideoError] = useState<string | null>(null);
 
   // 🔥 Fetch movies when category changes
-  useEffect(() => {
+   useEffect(() => {
     const fetchMovies = async () => {
       setLoading(true);
       setResults([]);
@@ -24,12 +24,17 @@ export default function Home() {
         const res = await fetch(`/api/genie?action=browse&category=${activeCategory}`);
         const data = await res.json();
         if (data.error) {
-          setVideoError(data.error);
+          let errorMsg = data.error;
+          // 🔥 SHOW THE SMOKING GUN
+          if (data.debugHtml) {
+            errorMsg += `\n\n[DEBUG HTML]: ${data.debugHtml}`;
+          }
+          setVideoError(errorMsg);
         } else {
           setResults(data.results || []);
         }
       } catch (err) {
-        setVideoError('Failed to load movies.');
+        setVideoError('Failed to load movies. Check console for details.');
       } finally {
         setLoading(false);
       }

@@ -22,7 +22,7 @@ export default function Home() {
       setVideoError(null);
       try {
        // Inside fetchMovies:
-const res = await fetch(`https://YOUR_WORKER_URL.workers.dev?action=browse&category=${activeCategory}`);
+const res = await fetch(`https://falling-firefly-eb22.johnnyblakejb1.workers.dev?action=browse&category=${activeCategory}`);
         const data = await res.json();
         if (data.error) {
           let errorMsg = data.error;
@@ -51,7 +51,7 @@ const res = await fetch(`https://YOUR_WORKER_URL.workers.dev?action=browse&categ
 
     try {
       // Inside handleGetVideo:
-const res = await fetch(`https://YOUR_WORKER_URL.workers.dev?action=video&url=${encodeURIComponent(url)}`);
+const res = await fetch(`https://falling-firefly-eb22.johnnyblakejb1.workers.dev?action=video&url=${encodeURIComponent(url)}`);
       const data = await res.json();
       
       if (data.error) {

@@ -31,7 +31,7 @@ export const DOWNLOAD_CODES: string[] = [
   "DL-J3P2-UV3H",
   "DL-9AS8-EWJ2",
   "DL-3HTV-EERD",
-  "DL-76TU-EXA3",
+  // "DL-76TU-EXA3", // USED — deploy-test code, do not sell
 ];
 
 // Signing secret for pass tokens. Rotate it whenever you want every

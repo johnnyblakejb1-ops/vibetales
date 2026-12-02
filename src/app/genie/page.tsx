@@ -21,7 +21,8 @@ export default function Home() {
       setCurrentVideo(null);
       setVideoError(null);
       try {
-        const res = await fetch(`/api/genie?action=browse&category=${activeCategory}`);
+       // Inside fetchMovies:
+const res = await fetch(`https://YOUR_WORKER_URL.workers.dev?action=browse&category=${activeCategory}`);
         const data = await res.json();
         if (data.error) {
           let errorMsg = data.error;
@@ -49,7 +50,8 @@ export default function Home() {
     setVideoError(null);
 
     try {
-      const res = await fetch(`/api/genie?action=video&url=${encodeURIComponent(url)}`);
+      // Inside handleGetVideo:
+const res = await fetch(`https://YOUR_WORKER_URL.workers.dev?action=video&url=${encodeURIComponent(url)}`);
       const data = await res.json();
       
       if (data.error) {

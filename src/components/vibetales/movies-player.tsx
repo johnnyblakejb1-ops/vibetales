@@ -9,7 +9,7 @@
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Clock, Landmark, RotateCcw, Share2 } from "lucide-react";
+import { ArrowLeft, Check, Clock, Landmark, RotateCcw, Share2, Sparkles } from "lucide-react";
 import {
   dropResume,
   fmtClock,
@@ -144,13 +144,23 @@ export function MoviesPlayer({ movie }: { movie: Movie }) {
         >
           <ArrowLeft className="h-4 w-4" /> Cinema
         </Link>
-        <button
-          onClick={share}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-violet-500/40 bg-violet-500/10 px-3 text-xs font-bold text-violet-200 transition-all hover:border-violet-400/70 hover:bg-violet-500/20"
-        >
-          {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
-          {copied ? "Link copied!" : "Share"}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/genie"
+            aria-label="Ask the Genie"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 text-xs font-bold text-fuchsia-200 transition-all hover:border-fuchsia-400/70 hover:bg-fuchsia-500/20"
+          >
+            <Sparkles className="h-4 w-4" />
+            Genie
+          </Link>
+          <button
+            onClick={share}
+            className="flex h-9 items-center gap-1.5 rounded-full border border-violet-500/40 bg-violet-500/10 px-3 text-xs font-bold text-violet-200 transition-all hover:border-violet-400/70 hover:bg-violet-500/20"
+          >
+            {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
+            {copied ? "Link copied!" : "Share"}
+          </button>
+        </div>
       </div>
 
       {/* the stage */}

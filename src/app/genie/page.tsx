@@ -2,10 +2,40 @@
 
 import { useState, useEffect } from 'react';
 
-const TMDB_API_KEY = '4301c536f075b57d5b811257e4acc4fd'; // 🔥 REPLACE WITH YOUR ACTUAL KEY
+// 🔐 THE KEY COMES FROM VERCEL ENVIRONMENT VARIABLES NOW!
+const TMDB_API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || '';
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
 const TMDB_BACKDROP_BASE = 'https://image.tmdb.org/t/p/original';
 
+// 🔥 WATCHLIST HELPERS
+const WATCHLIST_KEY = 'vibetales-watchlist';
+
+type WatchlistItem = {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path: string;
+  media_type: 'movie' | 'tv';
+  release_date?: string;
+  first_air_date?: string;
+};
+
+function getWatchlist(): WatchlistItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = localStorage.getItem(WATCHLIST_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveWatchlist(list: WatchlistItem[]) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+}
+
+// --- TYPES ---
 type MediaItem = {
   id: number;
   title?: string;
@@ -18,30 +48,10 @@ type MediaItem = {
   vote_average?: number;
 };
 
-type Genre = {
-  id: number;
-  name: string;
-};
-
-type Season = {
-  id: number;
-  season_number: number;
-  name: string;
-  episode_count: number;
-};
-
-type Episode = {
-  id: number;
-  episode_number: number;
-  name: string;
-  overview: string;
-};
-
-type TVDetails = {
-  id: number;
-  name: string;
-  seasons: Season[];
-};
+type Genre = { id: number; name: string };
+type Season = { id: number; season_number: number; name: string; episode_count: number };
+type Episode = { id: number; episode_number: number; name: string; overview: string };
+type TVDetails = { id: number; name: string; seasons: Season[] };
 
 export default function Home() {
   // Homepage state
@@ -52,6 +62,10 @@ export default function Home() {
   const [genres, setGenres] = useState<Genre[]>([]);
   const [genreMovies, setGenreMovies] = useState<MediaItem[]>([]);
   const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
+
+  // 🔥 WATCHLIST STATE
+  const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
+  const [showWatchlist, setShowWatchlist] = useState(false);
 
   // Search state
   const [query, setQuery] = useState('');
@@ -69,8 +83,10 @@ export default function Home() {
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
 
-  // 🔥 Load homepage content on mount
+  // 🔥 LOAD WATCHLIST + HOMEPAGE ON MOUNT
   useEffect(() => {
+    setWatchlist(getWatchlist());
+
     const loadHomepage = async () => {
       try {
         const [trendingRes, popularRes, topRatedRes, tvRes, genresRes] = await Promise.all([
@@ -102,12 +118,38 @@ export default function Home() {
     loadHomepage();
   }, []);
 
+  // 🔥 WATCHLIST FUNCTIONS
+  const isInWatchlist = (id: number) => watchlist.some((item) => item.id === id);
+
+  const toggleWatchlist = (item: MediaItem) => {
+    const newItem: WatchlistItem = {
+      id: item.id,
+      title: item.title,
+      name: item.name,
+      poster_path: item.poster_path,
+      media_type: item.media_type || 'movie',
+      release_date: item.release_date,
+      first_air_date: item.first_air_date,
+    };
+
+    let newList: WatchlistItem[];
+    if (isInWatchlist(item.id)) {
+      newList = watchlist.filter((w) => w.id !== item.id);
+    } else {
+      newList = [newItem, ...watchlist];
+    }
+
+    setWatchlist(newList);
+    saveWatchlist(newList);
+  };
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
 
     setLoading(true);
     setIsSearchMode(true);
+    setShowWatchlist(false);
     setResults([]);
     setCurrentMovie(null);
     setEmbedUrl('');
@@ -134,6 +176,7 @@ export default function Home() {
   const handleGenreClick = async (genreId: number) => {
     setSelectedGenre(genreId);
     setIsSearchMode(true);
+    setShowWatchlist(false);
     setQuery('');
     setResults([]);
     setCurrentMovie(null);
@@ -153,6 +196,7 @@ export default function Home() {
 
   const handleBackToHome = () => {
     setIsSearchMode(false);
+    setShowWatchlist(false);
     setSelectedGenre(null);
     setGenreMovies([]);
     setResults([]);
@@ -220,42 +264,61 @@ export default function Home() {
     setEpisodes([]);
   };
 
-  // 🔥 Reusable movie card component
-  const MovieCard = ({ item }: { item: MediaItem }) => (
-    <div
-      onClick={() => handleSelectResult(item)}
-      className="bg-gray-800 rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 border border-gray-700 group"
-    >
-      <div className="relative aspect-[2/3]">
-        <img
-          src={`${TMDB_IMAGE_BASE}${item.poster_path}`}
-          alt={item.title || item.name}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <span className="text-4xl">▶</span>
-        </div>
-        <div className="absolute top-2 right-2 bg-blue-600 text-xs font-bold px-2 py-1 rounded">
-          {item.media_type === 'tv' ? 'TV' : 'MOVIE'}
-        </div>
-        {item.vote_average && item.vote_average > 0 && (
-          <div className="absolute bottom-2 left-2 bg-black/80 text-yellow-400 text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
-            ★ {item.vote_average.toFixed(1)}
+  // 🔥 MOVIE CARD WITH HEART BUTTON
+  const MovieCard = ({ item }: { item: MediaItem }) => {
+    const inList = isInWatchlist(item.id);
+    return (
+      <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700 group relative">
+        <div
+          onClick={() => handleSelectResult(item)}
+          className="relative aspect-[2/3] cursor-pointer"
+        >
+          <img
+            src={`${TMDB_IMAGE_BASE}${item.poster_path}`}
+            alt={item.title || item.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span className="text-4xl">▶</span>
           </div>
-        )}
-      </div>
-      <div className="p-3">
-        <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-blue-400 transition-colors">
-          {item.title || item.name}
-        </h3>
-        <p className="text-xs text-gray-400 mt-1">
-          {(item.release_date || item.first_air_date || 'Unknown').substring(0, 4)}
-        </p>
-      </div>
-    </div>
-  );
+          <div className="absolute top-2 right-2 bg-blue-600 text-xs font-bold px-2 py-1 rounded">
+            {item.media_type === 'tv' ? 'TV' : 'MOVIE'}
+          </div>
+          {item.vote_average && item.vote_average > 0 && (
+            <div className="absolute bottom-2 left-2 bg-black/80 text-yellow-400 text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
+              ★ {item.vote_average.toFixed(1)}
+            </div>
+          )}
+        </div>
 
-  // 🔥 Reusable row component
+        {/* 🔥 HEART BUTTON */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleWatchlist(item);
+          }}
+          className={`absolute top-2 left-2 w-8 h-8 rounded-full flex items-center justify-center text-lg transition ${
+            inList
+              ? 'bg-red-600 text-white'
+              : 'bg-black/70 text-white hover:bg-red-600'
+          }`}
+          title={inList ? 'Remove from Watchlist' : 'Add to Watchlist'}
+        >
+          {inList ? '♥' : '♡'}
+        </button>
+
+        <div className="p-3">
+          <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-blue-400 transition-colors">
+            {item.title || item.name}
+          </h3>
+          <p className="text-xs text-gray-400 mt-1">
+            {(item.release_date || item.first_air_date || 'Unknown').substring(0, 4)}
+          </p>
+        </div>
+      </div>
+    );
+  };
+
   const MovieRow = ({ title, items }: { title: string; items: MediaItem[] }) => (
     <section className="mb-10">
       <h2 className="text-xl md:text-2xl font-bold mb-4 text-gray-100">{title}</h2>
@@ -296,6 +359,20 @@ export default function Home() {
             </button>
           </form>
         </div>
+
+        {/* 🔥 WATCHLIST NAV BUTTON */}
+        {!isSearchMode && !tvDetails && !embedUrl && watchlist.length > 0 && (
+          <button
+            onClick={() => setShowWatchlist(!showWatchlist)}
+            className={`mb-6 px-5 py-2 rounded-full font-semibold transition flex items-center gap-2 ${
+              showWatchlist
+                ? 'bg-red-600 text-white'
+                : 'bg-gray-800 text-red-400 border border-red-600 hover:bg-red-600 hover:text-white'
+            }`}
+          >
+            ♥ My Watchlist ({watchlist.length})
+          </button>
+        )}
 
         {/* Video Player */}
         {embedUrl && (
@@ -383,8 +460,29 @@ export default function Home() {
           </div>
         )}
 
-        {/* 🔥 SEARCH MODE */}
-        {isSearchMode && !tvDetails && !embedUrl && (
+        {/* 🔥 WATCHLIST VIEW */}
+        {showWatchlist && !tvDetails && !embedUrl && (
+          <div className="mb-10">
+            <button onClick={() => setShowWatchlist(false)} className="text-blue-400 hover:text-blue-300 text-sm font-semibold mb-4">
+              ← Back to Home
+            </button>
+            <h2 className="text-2xl font-bold mb-4">♥ My Watchlist</h2>
+            {watchlist.length === 0 ? (
+              <div className="text-center text-gray-400 py-12">
+                Your watchlist is empty. Click the ♡ on any movie to add it!
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {watchlist.map((item) => (
+                  <MovieCard key={item.id} item={item as MediaItem} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* SEARCH MODE */}
+        {isSearchMode && !tvDetails && !embedUrl && !showWatchlist && (
           <div>
             <button onClick={handleBackToHome} className="text-blue-400 hover:text-blue-300 text-sm font-semibold mb-4">
               ← Back to Home
@@ -418,10 +516,9 @@ export default function Home() {
           </div>
         )}
 
-        {/* 🔥 HOMEPAGE CONTENT */}
-        {!isSearchMode && !tvDetails && !embedUrl && (
+        {/* HOMEPAGE */}
+        {!isSearchMode && !tvDetails && !embedUrl && !showWatchlist && (
           <>
-            {/* Hero Banner - Top Trending */}
             {trending[0]?.backdrop_path && (
               <div className="relative h-[40vh] md:h-[60vh] rounded-xl overflow-hidden mb-10">
                 <img
@@ -445,7 +542,6 @@ export default function Home() {
               </div>
             )}
 
-            {/* 🔥 Genre Categories */}
             <section className="mb-10">
               <h2 className="text-xl md:text-2xl font-bold mb-4 text-gray-100">🎭 Browse by Genre</h2>
               <div className="flex flex-wrap gap-2">
@@ -461,7 +557,6 @@ export default function Home() {
               </div>
             </section>
 
-            {/* Content Rows */}
             <MovieRow title="🔥 Trending This Week" items={trending} />
             <MovieRow title="🎬 Popular Movies" items={popularMovies} />
             <MovieRow title="⭐ Top Rated" items={topRated} />

@@ -9,87 +9,85 @@ export async function GET(request: Request) {
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
     const MP4_REGEX = /https?:\/\/[^\s"']+\.mp4[^\s"']*/gi;
 
-    async function fetchHTML(targetUrl: string, referer: string): Promise<string | null> {
+    async function fetchHTML(targetUrl: string, referer: string) {
       try {
         const res = await fetch(targetUrl, {
           headers: { 'user-agent': UA, 'referer': referer },
           signal: AbortSignal.timeout(10000)
         });
-        if (res.ok) return await res.text();
-      } catch (e) {
-        return null;
+        const text = await res.text();
+        return { status: res.status, text: res.ok ? text : null };
+      } catch (e: any) {
+        return { status: 0, error: e.message, text: null };
       }
-      return null;
     }
 
-    // 🔥 NEW: Fetch Latest/Trending Movies instead of broken Google Search
     if (action === 'browse') {
-      let html = null;
-      let usedDomain = '';
-      
-      // Determine which page to fetch based on category
       let pagePath = '/';
       if (category === 'bollywood') pagePath = '/bollywood/';
       if (category === 'hollywood') pagePath = '/hollywood/';
       if (category === 'dubbed') pagePath = '/dubbed/';
 
+      let fetchResult = null;
+      let usedDomain = '';
+      
       for (const base of DOMAINS) {
         const targetUrl = `${base}${pagePath}`;
-        html = await fetchHTML(targetUrl, base + '/');
-        if (html) {
+        fetchResult = await fetchHTML(targetUrl, base + '/');
+        if (fetchResult.text) {
           usedDomain = base;
           break;
         }
       }
 
-      if (!html) {
-        return new Response(JSON.stringify({ error: 'Could not reach FZMovies.' }), { status: 500 });
+      if (!fetchResult || !fetchResult.text) {
+        return new Response(JSON.stringify({ 
+          error: `Could not reach FZMovies. Status: ${fetchResult?.status || 'Timeout/Blocked'}. Vercel is likely blocked by Cloudflare.` 
+        }), { status: 500 });
       }
 
+      const html = fetchResult.text;
       const results: { title: string; url: string; year: string }[] = [];
       const seen = new Set<string>();
       
-      // 🔥 TARGET THE ACTUAL SERVER-SIDE RENDERED LINKS
-      // Matches: <a href=".../movie-....htm">Movie Title</a>
       const linkRegex = /<a\s+href=["']([^"']*\/movie-[^"']*\.htm)["'][^>]*>([^<]+)<\/a>/gi;
       let match;
 
       while ((match = linkRegex.exec(html)) !== null) {
         const linkUrl = match[1];
         let title = match[2].trim();
-        
-        // Clean up the title (remove things like "BluRay", "WEB-DL" if they are in the link text)
         title = title.replace(/\s*(BluRay|WEB-DL|WEBRip|DVDRip|HDRip)\s*$/i, '').trim();
         
         if (seen.has(linkUrl) || title.length < 3) continue;
         
-        // Try to extract year from title, default to "Latest"
         const yearMatch = title.match(/\b(20\d{2}|19\d{2})\b/);
         const year = yearMatch ? yearMatch[0] : 'Latest';
         
         seen.add(linkUrl);
-        results.push({
-          title,
-          url: linkUrl.startsWith('http') ? linkUrl : usedDomain + linkUrl,
-          year
-        });
-        
-        if (results.length >= 20) break; // Cap at 20 latest movies
+        results.push({ title, url: linkUrl.startsWith('http') ? linkUrl : usedDomain + linkUrl, year });
+        if (results.length >= 20) break;
       }
       
+      // 🔥 SMOKING GUN: If no links found, return the first 500 chars of HTML
       if (results.length === 0) {
-        return new Response(JSON.stringify({ error: 'Connected, but no movie links found on this page.' }), { status: 200 });
+        const debugHtml = html.substring(0, 500).replace(/\n/g, ' ');
+        return new Response(JSON.stringify({ 
+          error: 'Connected, but no movie links found.',
+          debugHtml: debugHtml 
+        }), { status: 200 });
       }
 
       return new Response(JSON.stringify({ results, category }), { status: 200 });
     }
 
-    // 🔥 VIDEO EXTRACTION (Remains the same, this part works!)
     if (action === 'video') {
       if (!movieUrl) return new Response(JSON.stringify({ error: 'Missing url' }), { status: 400 });
       
-      const html = await fetchHTML(movieUrl, DOMAINS[0] + '/');
-      if (!html) return new Response(JSON.stringify({ url: movieUrl, videoLinks: [], error: 'Could not fetch movie page.' }), { status: 500 });
+      const htmlResult = await fetchHTML(movieUrl, DOMAINS[0] + '/');
+      if (!htmlResult || !htmlResult.text) {
+        return new Response(JSON.stringify({ url: movieUrl, videoLinks: [], error: 'Could not fetch movie page.' }), { status: 500 });
+      }
+      const html = htmlResult.text;
 
       const links = new Set<string>();
       const mp4Matches = html.match(MP4_REGEX);
@@ -100,9 +98,9 @@ export async function GET(request: Request) {
       while ((match = downloadRegex.exec(html)) !== null) {
         let downloadUrl = match[1];
         if (downloadUrl.startsWith('/')) downloadUrl = DOMAINS[0] + downloadUrl;
-        const downloadHtml = await fetchHTML(downloadUrl, DOMAINS[0] + '/');
-        if (downloadHtml) {
-          const finalMp4 = downloadHtml.match(MP4_REGEX);
+        const downloadHtmlResult = await fetchHTML(downloadUrl, DOMAINS[0] + '/');
+        if (downloadHtmlResult && downloadHtmlResult.text) {
+          const finalMp4 = downloadHtmlResult.text.match(MP4_REGEX);
           if (finalMp4) finalMp4.forEach(l => links.add(l));
         }
       }
@@ -114,6 +112,7 @@ export async function GET(request: Request) {
     return new Response(JSON.stringify({ error: 'Invalid action' }), { status: 400 });
     
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: `CRASH: ${error.message}` }), { status: 500 });
+    console.error("GENIE API CRASH:", error);
+    return new Response(JSON.stringify({ error: `Server Crash: ${error.message}` }), { status: 500 });
   }
 }

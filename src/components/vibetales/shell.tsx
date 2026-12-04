@@ -293,7 +293,7 @@ export function AppFooter() {
           </Link>
           <span className="opacity-40">·</span>
           <Link href="/tales" className="transition-colors hover:text-amber-300">
-            Sweet tales
+            Tales
           </Link>
           <span className="opacity-40">·</span>
           <Link href="/library" className="transition-colors hover:text-cyan-300">
@@ -322,7 +322,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
-          Build 2050.17 - ALICE IN WONDERLAND
+          Build 2050.18 - BINGE TALES
         </p>
       </div>
     </footer>

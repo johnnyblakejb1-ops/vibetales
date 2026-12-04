@@ -3,31 +3,24 @@ import type { Metadata } from "next";
 import {
   ArrowLeft,
   BookHeart,
+  Clock,
+  MoonStar,
   ShieldCheck,
   Sparkles,
-  Clock,
-  ChevronRight,
 } from "lucide-react";
-import { tales } from "@/lib/tales";
+import { serials, clock } from "@/lib/serials";
+import TalesShelf from "@/components/vibetales/tales-shelf";
 
 export const metadata: Metadata = {
-  title: "Sweet Tales — VibeTales",
+  title: "Tales — VibeTales",
   description:
-    "Alice's wonderland shelf — sweet, family-safe public-domain classics from Project Gutenberg, free to read forever.",
-};
-
-const TAG_CLS: Record<string, string> = {
-  bedtime: "bg-violet-500/15 text-violet-300 border-violet-400/25",
-  funny: "bg-amber-500/15 text-amber-300 border-amber-400/25",
-  fairy: "bg-rose-500/15 text-rose-300 border-rose-400/25",
-  animals: "bg-emerald-500/15 text-emerald-300 border-emerald-400/25",
-  classic: "bg-cyan-500/15 text-cyan-300 border-cyan-400/25",
-  folk: "bg-sky-500/15 text-sky-300 border-sky-400/25",
-  love: "bg-pink-500/15 text-pink-300 border-pink-400/25",
-  adventure: "bg-orange-500/15 text-orange-300 border-orange-400/25",
+    "Original binge serials written for VibeTales — sweet romance, small-hours horror, laugh-out-loud comedy, thrillers and wonder-first fantasy. Every episode ends on a cliffhanger. Plus the classics vault: gentle public-domain tales, free forever.",
 };
 
 export default function TalesPage() {
+  const totalEpisodes = serials.reduce((a, s) => a + s.episodes.length, 0);
+  const totalMinutes = serials.reduce((a, s) => a + s.minutes, 0);
+
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-8">
@@ -45,77 +38,42 @@ export default function TalesPage() {
               <BookHeart className="h-6 w-6 text-white" />
             </span>
             <div>
-              <p className="eyebrow">Alice&apos;s wonderland shelf</p>
+              <p className="eyebrow">Alice&apos;s wonderland — now with teeth</p>
               <h1 className="grad-kinetic font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Sweet Tales
+                Tales
               </h1>
             </div>
           </div>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Alice went down the rabbit hole and came back with the warmest
-            stories in the public domain — Wilde, Andersen, Jacobs, Potter and
-            friends. No nightmare fuel, no cliff-hangers. Just the gentle,
-            silly, golden tales the whole house leans in for.
+            Original serials written for VibeTales — sweet enough to blush at, scary enough to
+            check the door twice, funny enough to wake the house. Long episodes, real endings
+            that cut on a cliffhanger, and a next episode one tap away. Pick a world below. We
+            dare you to stop at one.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Family-safe
+            <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1">
+              <Sparkles className="h-3.5 w-3.5 text-rose-400" /> {serials.length} original serials
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400" /> Public domain — free forever
+              <BookHeart className="h-3.5 w-3.5 text-amber-400" /> {totalEpisodes} episodes ·{" "}
+              {clock(totalMinutes)} of reading
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1">
-              <BookHeart className="h-3.5 w-3.5 text-rose-400" /> {tales.length} tales and growing
+            <span className="inline-flex items-center gap-1 rounded-full border border-red-400/25 bg-red-500/10 px-3 py-1">
+              <MoonStar className="h-3.5 w-3.5 text-red-400" /> Cliffhanger endings, every episode
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Classics vault stays
+              family-safe
             </span>
           </div>
+          <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Clock className="h-3 w-3" /> Long episodes on purpose — the house style is a{" "}
+            <span className="font-semibold text-foreground/80">23-minute</span> read, not a
+            two-minute snack.
+          </p>
         </div>
 
-        {/* shelf */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {tales.map((t) => (
-            <Link
-              key={t.slug}
-              href={`/tales/${t.slug}`}
-              className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-5"
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-display font-bold tracking-tight transition-colors group-hover:text-amber-300">
-                  {t.title}
-                </h2>
-                <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5" /> {t.minutes} min
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs font-semibold text-amber-400/90">{t.author}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.blurb}</p>
-              <div className="mt-3 flex items-center justify-between">
-                <div className="flex flex-wrap gap-1.5">
-                  {t.tags.slice(0, 2).map((tag) => (
-                    <span
-                      key={tag}
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${
-                        TAG_CLS[tag] ?? "border-border/60 bg-white/[0.04] text-muted-foreground"
-                      }`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
-                  Read
-                  <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {/* what's next from Alice */}
-        <div className="mt-8 rounded-2xl border border-dashed border-border/60 p-6 text-center text-sm leading-relaxed text-muted-foreground">
-          Alice is still out hunting in the wonderland —{" "}
-          <span className="font-semibold text-foreground/80">African Storybook</span>{" "}
-          tales and more classics are on their way to this shelf.
-        </div>
+        <TalesShelf serialList={serials} />
       </div>
     </div>
   );

@@ -612,9 +612,9 @@ export function HomeView() {
             href="/tales"
             icon={<BookHeart className="h-5 w-5" />}
             iconCls="bg-gradient-to-br from-amber-500 to-rose-600 shadow-[0_0_22px_-6px_oklch(0.78_0.16_60/0.9)]"
-            title="Sweet Tales — Alice's shelf"
-            body="21 sweet, family-safe classics from Wilde, Andersen, Jacobs & Potter. Public domain, free to read forever."
-            cta="Enter the wonderland"
+            title="Tales — binge serials"
+            body="Six original serials with cliffhanger endings — sweet romance, small-hours horror, laugh-out-loud comedy, thriller, fantasy. Plus the classics vault."
+            cta="Start binging"
             ctaCls="text-amber-300"
           />
           <PortalCard

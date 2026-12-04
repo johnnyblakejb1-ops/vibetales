@@ -1,217 +1,155 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const LANGUAGE_KEY = 'bibliotheque-language';
-const LIBRARY_KEY = 'bibliotheque-library';
+const UPLOADS_KEY = 'bibliotheque-uploads';
+
+// IndexedDB setup for storing PDFs
+const DB_NAME = 'BibliothequeDB';
+const STORE_NAME = 'pdfs';
+
+function openDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (event) => {
+      const db = (event.target as IDBOpenDBRequest).result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+  });
+}
+
+async function savePDFToDB(id: string, file: File, metadata: any): Promise<void> {
+  const db = await openDB();
+  const transaction = db.transaction([STORE_NAME], 'readwrite');
+  const store = transaction.objectStore(STORE_NAME);
+  
+  const arrayBuffer = await file.arrayBuffer();
+  const pdfData = {
+    id,
+    file: arrayBuffer,
+    fileName: file.name,
+    fileSize: file.size,
+    mimeType: file.type,
+    uploadDate: new Date().toISOString(),
+    ...metadata,
+  };
+  
+  store.put(pdfData);
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+async function getAllPDFsFromDB(): Promise<any[]> {
+  const db = await openDB();
+  const transaction = db.transaction([STORE_NAME], 'readonly');
+  const store = transaction.objectStore(STORE_NAME);
+  const request = store.getAll();
+  
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function deletePDFFromDB(id: string): Promise<void> {
+  const db = await openDB();
+  const transaction = db.transaction([STORE_NAME], 'readwrite');
+  const store = transaction.objectStore(STORE_NAME);
+  store.delete(id);
+  
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
 
 const translations = {
   en: {
     title: '📚 VibeTales Library',
-    subtitle: 'Modern books & African stories — download once, read offline forever',
-    searchPlaceholder: 'Search modern books...',
-    search: 'Search',
-    featuredAfrican: '🌍 Featured African Stories',
-    modernBooks: '📖 Modern Books',
+    subtitle: 'Upload your PDFs, read offline forever. No broken links, no old junk.',
+    uploadButton: '📤 Upload PDF',
     myLibrary: '📖 My Library',
-    downloadPdf: '⬇ Download PDF',
-    readOnline: '📖 Read Online',
-    noDownload: '❌ No Download Available',
+    download: '⬇ Download',
+    read: '📖 Read Online',
+    delete: '🗑 Delete',
+    noBooks: 'Your library is empty. Upload your first PDF!',
+    uploadHint: 'Click the button above to upload a PDF from your device',
+    uploading: 'Uploading...',
+    uploadSuccess: '✓ Upload successful!',
+    fileName: 'File',
+    fileSize: 'Size',
+    uploadDate: 'Uploaded',
     pages: 'pages',
-    language: 'Language',
-    published: 'Published',
-    addToLibrary: 'Add to My Library',
-    removeFromLibrary: 'Remove from Library',
-    backToHome: '← Back to Home',
-    noResults: 'No books found. Try a different search.',
-    emptyLibrary: 'Your library is empty. Start adding books!',
-    loading: 'Searching...',
-    free: 'FREE',
-    authors: 'Authors',
-    downloadHint: '💡 Download once, read offline. Saves your data!',
-    startReading: 'Start by searching for a book above',
-    tip1: 'Try: "Mongo Beti", "Camus", "children stories french"',
+    confirmDelete: 'Are you sure you want to delete this book?',
+    backToHome: '← Back to Library',
+    tip: '💡 Upload once, read offline forever. Saves your data!',
   },
   fr: {
     title: '📚 Bibliothèque VibeTales',
-    subtitle: 'Livres modernes & histoires africaines — téléchargez une fois, lisez hors ligne',
-    searchPlaceholder: 'Rechercher des livres modernes...',
-    search: 'Rechercher',
-    featuredAfrican: '🌍 Contes Africains Sélectionnés',
-    modernBooks: '📖 Livres Modernes',
+    subtitle: 'Téléchargez vos PDF, lisez hors ligne pour toujours. Pas de liens cassés, pas de vieux livres.',
+    uploadButton: '📤 Télécharger un PDF',
     myLibrary: '📖 Ma Bibliothèque',
-    downloadPdf: '⬇ Télécharger PDF',
-    readOnline: '📖 Lire en Ligne',
-    noDownload: '❌ Pas de Téléchargement',
+    download: '⬇ Télécharger',
+    read: '📖 Lire en Ligne',
+    delete: '🗑 Supprimer',
+    noBooks: 'Votre bibliothèque est vide. Téléchargez votre premier PDF !',
+    uploadHint: 'Cliquez sur le bouton ci-dessus pour télécharger un PDF depuis votre appareil',
+    uploading: 'Téléchargement...',
+    uploadSuccess: '✓ Téléchargement réussi !',
+    fileName: 'Fichier',
+    fileSize: 'Taille',
+    uploadDate: 'Téléchargé le',
     pages: 'pages',
-    language: 'Langue',
-    published: 'Publié',
-    addToLibrary: 'Ajouter à ma bibliothèque',
-    removeFromLibrary: 'Retirer de ma bibliothèque',
-    backToHome: '← Retour à l\'accueil',
-    noResults: 'Aucun livre trouvé. Essayez une autre recherche.',
-    emptyLibrary: 'Votre bibliothèque est vide. Commencez à ajouter des livres !',
-    loading: 'Recherche...',
-    free: 'GRATUIT',
-    authors: 'Auteurs',
-    downloadHint: '💡 Téléchargez une fois, lisez hors ligne. Économise vos données !',
-    startReading: 'Commencez par rechercher un livre ci-dessus',
-    tip1: 'Essayez: "Mongo Beti", "Camus", "contes enfants français"',
+    confirmDelete: 'Êtes-vous sûr de vouloir supprimer ce livre ?',
+    backToHome: '← Retour à la bibliothèque',
+    tip: '💡 Téléchargez une fois, lisez hors ligne pour toujours. Économise vos données !',
   },
 };
 
-// 🔥 CURATED AFRICAN STORIES (Creative Commons, Modern, Colorful)
-// These are hand-picked modern African stories. Add more by pasting URLs from africanstorybook.org
-const curatedAfricanStories = [
-  {
-    id: 'african-1',
-    title: 'Pourquoi les moustiques bourdonnent',
-    titleEn: 'Why Mosquitoes Buzz',
-    author: 'African Storybook',
-    cover: 'https://www.africanstorybook.org/sites/default/files/styles/storybook_cover/public/0022_0.jpg',
-    pdfUrl: 'https://www.africanstorybook.org/reader?story=22',
-    language: 'fr',
-    pages: 12,
-    year: 2015,
-    description: 'Un conte africain traditionnel sur l\'origine des moustiques.',
-    descriptionEn: 'A traditional African tale about the origin of mosquitoes.',
-    ageRange: '5-8 ans',
-  },
-  {
-    id: 'african-2',
-    title: 'La petite fille et l\'hippopotame',
-    titleEn: 'The Little Girl and the Hippo',
-    author: 'African Storybook',
-    cover: 'https://www.africanstorybook.org/sites/default/files/styles/storybook_cover/public/0091_0.jpg',
-    pdfUrl: 'https://www.africanstorybook.org/reader?story=91',
-    language: 'fr',
-    pages: 16,
-    year: 2016,
-    description: 'Une histoire d\'amitié entre une petite fille et un hippopotame.',
-    descriptionEn: 'A story of friendship between a little girl and a hippopotamus.',
-    ageRange: '6-10 ans',
-  },
-  {
-    id: 'african-3',
-    title: 'L\'arbre à palabres',
-    titleEn: 'The Palaver Tree',
-    author: 'African Storybook',
-    cover: 'https://www.africanstorybook.org/sites/default/files/styles/storybook_cover/public/0156_0.jpg',
-    pdfUrl: 'https://www.africanstorybook.org/reader?story=156',
-    language: 'fr',
-    pages: 14,
-    year: 2017,
-    description: 'Un conte sur la sagesse traditionnelle africaine.',
-    descriptionEn: 'A tale about traditional African wisdom.',
-    ageRange: '8-12 ans',
-  },
-  {
-    id: 'african-4',
-    title: 'Le lièvre et la tortue',
-    titleEn: 'The Hare and the Tortoise',
-    author: 'African Storybook',
-    cover: 'https://www.africanstorybook.org/sites/default/files/styles/storybook_cover/public/0045_0.jpg',
-    pdfUrl: 'https://www.africanstorybook.org/reader?story=45',
-    language: 'fr',
-    pages: 10,
-    year: 2014,
-    description: 'La version africaine du célèbre conte.',
-    descriptionEn: 'The African version of the famous tale.',
-    ageRange: '4-7 ans',
-  },
-  {
-    id: 'african-5',
-    title: 'L\'enfant et la rivière',
-    titleEn: 'The Child and the River',
-    author: 'African Storybook',
-    cover: 'https://www.africanstorybook.org/sites/default/files/styles/storybook_cover/public/0234_0.jpg',
-    pdfUrl: 'https://www.africanstorybook.org/reader?story=234',
-    language: 'fr',
-    pages: 18,
-    year: 2018,
-    description: 'Une aventure le long d\'une rivière africaine.',
-    descriptionEn: 'An adventure along an African river.',
-    ageRange: '7-11 ans',
-  },
-  {
-    id: 'african-6',
-    title: 'Le lion généreux',
-    titleEn: 'The Generous Lion',
-    author: 'African Storybook',
-    cover: 'https://www.africanstorybook.org/sites/default/files/styles/storybook_cover/public/0178_0.jpg',
-    pdfUrl: 'https://www.africanstorybook.org/reader?story=178',
-    language: 'fr',
-    pages: 12,
-    year: 2016,
-    description: 'Un lion apprend la valeur du partage.',
-    descriptionEn: 'A lion learns the value of sharing.',
-    ageRange: '5-9 ans',
-  },
-];
-
-type ModernBook = {
-  key: string;
-  title: string;
-  author_names?: string[];
-  cover_i?: number;
-  first_publish_year?: number;
-  language?: string[];
-  subject?: string[];
-  number_of_pages_median?: number;
-  has_fulltext?: boolean;
-  ia?: string[];
+type UploadedBook = {
+  id: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  uploadDate: string;
+  title?: string;
+  author?: string;
 };
-
-type BookDetails = {
-  title: string;
-  authors: string[];
-  coverUrl: string;
-  description: string;
-  pages: number;
-  year: number;
-  languages: string[];
-  pdfUrl: string | null;
-  readUrl: string | null;
-  isCurated?: boolean;
-  descriptionFr?: string;
-  descriptionEn?: string;
-  ageRange?: string;
-};
-
-function getLibrary(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const stored = localStorage.getItem(LIBRARY_KEY);
-    return stored ? JSON.parse(stored) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLibrary(list: string[]) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(LIBRARY_KEY, JSON.stringify(list));
-}
 
 export default function LibraryPage() {
   const [language, setLanguage] = useState<'en' | 'fr'>('fr');
   const t = translations[language];
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [results, setResults] = useState<ModernBook[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [showMyLibrary, setShowMyLibrary] = useState(false);
-  const [library, setLibrary] = useState<string[]>([]);
-  const [selectedBook, setSelectedBook] = useState<BookDetails | null>(null);
-  const [loadingDetails, setLoadingDetails] = useState(false);
+  
+  const [books, setBooks] = useState<UploadedBook[]>([]);
+  const [selectedBook, setSelectedBook] = useState<UploadedBook | null>(null);
+  const [selectedBookUrl, setSelectedBookUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const savedLang = localStorage.getItem(LANGUAGE_KEY) as 'en' | 'fr' | null;
       if (savedLang) setLanguage(savedLang);
-      setLibrary(getLibrary());
+      loadBooks();
     }
   }, []);
+
+  const loadBooks = async () => {
+    try {
+      const allPDFs = await getAllPDFsFromDB();
+      setBooks(allPDFs);
+    } catch (err) {
+      console.error('Failed to load books:', err);
+    }
+  };
 
   const handleLanguageChange = (newLang: 'en' | 'fr') => {
     setLanguage(newLang);
@@ -220,214 +158,109 @@ export default function LibraryPage() {
     }
   };
 
-  // 🔥 SEARCH MODERN BOOKS ONLY (filtered to exclude old junk)
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
 
-    setLoading(true);
-    setResults([]);
-    setSelectedBook(null);
-    setShowMyLibrary(false);
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== 'application/pdf') {
+      alert('Please upload a PDF file only.');
+      return;
+    }
+
+    setUploading(true);
+    setUploadSuccess(false);
 
     try {
-      // 🔥 CRITICAL FILTERS: Only modern books (after 1950), with covers, downloadable
-      const res = await fetch(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(searchQuery)}&limit=24&has_fulltext=true&first_publish_year=[1950 TO *]&sort=readinglog`
-      );
-      const data = await res.json();
-      // Additional client-side filter: only books with covers
-      const filtered = (data.docs || []).filter((b: ModernBook) => b.cover_i);
-      setResults(filtered);
+      const id = `pdf-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const metadata = {
+        title: file.name.replace('.pdf', ''),
+        author: 'Unknown',
+      };
+
+      await savePDFToDB(id, file, metadata);
+      await loadBooks();
+      
+      setUploadSuccess(true);
+      setTimeout(() => setUploadSuccess(false), 3000);
     } catch (err) {
-      console.error('Search failed:', err);
+      console.error('Upload failed:', err);
+      alert('Upload failed. Please try again.');
     } finally {
-      setLoading(false);
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
-  // 🔥 HANDLE CURATED AFRICAN STORY
-  const handleSelectCurated = (story: typeof curatedAfricanStories[0]) => {
-    setSelectedBook({
-      title: language === 'fr' ? story.title : story.titleEn,
-      authors: [story.author],
-      coverUrl: story.cover,
-      description: language === 'fr' ? story.description : story.descriptionEn,
-      descriptionFr: story.description,
-      descriptionEn: story.descriptionEn,
-      pages: story.pages,
-      year: story.year,
-      languages: [story.language],
-      pdfUrl: story.pdfUrl,
-      readUrl: story.pdfUrl,
-      isCurated: true,
-      ageRange: story.ageRange,
-    });
-  };
-
-  // 🔥 HANDLE MODERN BOOK FROM OPEN LIBRARY
-  const handleSelectModern = async (book: ModernBook) => {
-    setLoadingDetails(true);
-    setSelectedBook(null);
-
+  const handleSelectBook = async (book: UploadedBook) => {
     try {
-      const workRes = await fetch(`https://openlibrary.org${book.key}.json`);
-      const workData = await workRes.json();
+      const db = await openDB();
+      const transaction = db.transaction([STORE_NAME], 'readonly');
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.get(book.id);
 
-      let description = '';
-      if (workData.description) {
-        description = typeof workData.description === 'string'
-          ? workData.description
-          : workData.description.value || '';
-      }
-
-      let pdfUrl: string | null = null;
-      let readUrl: string | null = null;
-
-      if (book.ia && book.ia.length > 0) {
-        const iaId = book.ia[0];
-        pdfUrl = `https://archive.org/download/${iaId}/${iaId}.pdf`;
-        readUrl = `https://archive.org/details/${iaId}`;
-      }
-
-      const coverUrl = book.cover_i
-        ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`
-        : 'https://placehold.co/300x400/1e40af/ffffff?text=No+Cover';
-
-      setSelectedBook({
-        title: book.title,
-        authors: book.author_names || [],
-        coverUrl,
-        description,
-        pages: book.number_of_pages_median || 0,
-        year: book.first_publish_year || 0,
-        languages: book.language || [],
-        pdfUrl,
-        readUrl,
-      });
+      request.onsuccess = () => {
+        const result = request.result;
+        if (result && result.file) {
+          const blob = new Blob([result.file], { type: result.mimeType });
+          const url = URL.createObjectURL(blob);
+          setSelectedBook(book);
+          setSelectedBookUrl(url);
+        }
+      };
     } catch (err) {
-      console.error('Failed to load book details:', err);
-    } finally {
-      setLoadingDetails(false);
+      console.error('Failed to load PDF:', err);
     }
   };
 
-  const isInLibrary = (id: string) => library.includes(id);
-
-  const toggleLibrary = (id: string) => {
-    const newLibrary = isInLibrary(id)
-      ? library.filter((k) => k !== id)
-      : [...library, id];
-    setLibrary(newLibrary);
-    saveLibrary(newLibrary);
+  const handleDownload = () => {
+    if (!selectedBook || !selectedBookUrl) return;
+    
+    const a = document.createElement('a');
+    a.href = selectedBookUrl;
+    a.download = selectedBook.fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
-  // 🔥 CURATED AFRICAN STORY CARD (Colorful, Modern)
-  const CuratedCard = ({ story }: { story: typeof curatedAfricanStories[0] }) => {
-    const inLib = isInLibrary(story.id);
-    const title = language === 'fr' ? story.title : story.titleEn;
+  const handleDelete = async (book: UploadedBook) => {
+    if (!confirm(t.confirmDelete)) return;
 
-    return (
-      <div className="bg-gradient-to-br from-orange-900/40 to-amber-900/40 rounded-lg overflow-hidden border-2 border-amber-600/50 group relative hover:scale-105 transition-transform duration-300">
-        <div
-          onClick={() => handleSelectCurated(story)}
-          className="relative aspect-[2/3] cursor-pointer"
-        >
-          <img
-            src={story.cover}
-            alt={title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <span className="text-4xl">📖</span>
-          </div>
-          <div className="absolute top-2 right-2 bg-green-600 text-xs font-bold px-2 py-1 rounded">
-            {t.free}
-          </div>
-          <div className="absolute bottom-2 left-2 bg-amber-600 text-xs font-bold px-2 py-1 rounded">
-            🌍 {story.ageRange}
-          </div>
-        </div>
-
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleLibrary(story.id);
-          }}
-          className={`absolute top-2 left-2 w-8 h-8 rounded-full flex items-center justify-center text-lg transition ${
-            inLib ? 'bg-red-600 text-white' : 'bg-black/70 text-white hover:bg-red-600'
-          }`}
-        >
-          {inLib ? '♥' : '♡'}
-        </button>
-
-        <div className="p-3">
-          <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-amber-400 transition-colors">
-            {title}
-          </h3>
-          <p className="text-xs text-amber-300 mt-1">{story.author}</p>
-          <p className="text-xs text-gray-400 mt-1">
-            {story.pages} {t.pages} • {story.language.toUpperCase()}
-          </p>
-        </div>
-      </div>
-    );
+    try {
+      await deletePDFFromDB(book.id);
+      await loadBooks();
+      if (selectedBook?.id === book.id) {
+        setSelectedBook(null);
+        setSelectedBookUrl(null);
+      }
+    } catch (err) {
+      console.error('Delete failed:', err);
+    }
   };
 
-  // 🔥 MODERN BOOK CARD
-  const ModernCard = ({ book }: { book: ModernBook }) => {
-    const inLib = isInLibrary(book.key);
-    const coverUrl = book.cover_i
-      ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
-      : 'https://placehold.co/200x300/1e40af/ffffff?text=No+Cover';
+  const handleClose = () => {
+    setSelectedBook(null);
+    if (selectedBookUrl) {
+      URL.revokeObjectURL(selectedBookUrl);
+      setSelectedBookUrl(null);
+    }
+  };
 
-    return (
-      <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700 group relative hover:scale-105 transition-transform duration-300">
-        <div
-          onClick={() => handleSelectModern(book)}
-          className="relative aspect-[2/3] cursor-pointer"
-        >
-          <img
-            src={coverUrl}
-            alt={book.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <span className="text-4xl">📖</span>
-          </div>
-          <div className="absolute top-2 right-2 bg-green-600 text-xs font-bold px-2 py-1 rounded">
-            {t.free}
-          </div>
-          {book.has_fulltext && (
-            <div className="absolute bottom-2 left-2 bg-black/80 text-blue-400 text-xs font-bold px-2 py-1 rounded">
-              ⬇ PDF
-            </div>
-          )}
-        </div>
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  };
 
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleLibrary(book.key);
-          }}
-          className={`absolute top-2 left-2 w-8 h-8 rounded-full flex items-center justify-center text-lg transition ${
-            inLib ? 'bg-red-600 text-white' : 'bg-black/70 text-white hover:bg-red-600'
-          }`}
-        >
-          {inLib ? '♥' : '♡'}
-        </button>
-
-        <div className="p-3">
-          <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-blue-400 transition-colors">
-            {book.title}
-          </h3>
-          <p className="text-xs text-gray-400 mt-1 line-clamp-1">
-            {book.author_names?.join(', ') || 'Unknown'}
-          </p>
-          <p className="text-xs text-gray-500 mt-1">{book.first_publish_year || '?'}</p>
-        </div>
-      </div>
-    );
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US');
   };
 
   return (
@@ -435,218 +268,177 @@ export default function LibraryPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-          <h1
-            onClick={() => {
-              setShowMyLibrary(false);
-              setSelectedBook(null);
-              setResults([]);
-              setSearchQuery('');
-            }}
-            className="text-3xl md:text-4xl font-bold text-blue-500 cursor-pointer hover:text-blue-400 transition"
-          >
+          <h1 className="text-3xl md:text-4xl font-bold text-blue-500">
             {t.title}
           </h1>
 
-          <div className="flex gap-2 items-center flex-wrap justify-center">
-            <div className="flex bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-              <button
-                onClick={() => handleLanguageChange('en')}
-                className={`px-3 py-2 text-sm font-semibold transition ${
-                  language === 'en' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                🇬🇧 EN
-              </button>
-              <button
-                onClick={() => handleLanguageChange('fr')}
-                className={`px-3 py-2 text-sm font-semibold transition ${
-                  language === 'fr' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                🇫🇷 FR
-              </button>
-            </div>
-
-            <form onSubmit={handleSearch} className="flex gap-2">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.searchPlaceholder}
-                className="w-48 md:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500 text-white"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-semibold disabled:opacity-50 transition"
-              >
-                {loading ? '...' : t.search}
-              </button>
-            </form>
+          <div className="flex bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+            <button
+              onClick={() => handleLanguageChange('en')}
+              className={`px-3 py-2 text-sm font-semibold transition ${
+                language === 'en' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              🇬🇧 EN
+            </button>
+            <button
+              onClick={() => handleLanguageChange('fr')}
+              className={`px-3 py-2 text-sm font-semibold transition ${
+                language === 'fr' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              🇫🇷 FR
+            </button>
           </div>
         </div>
 
         <p className="text-center text-gray-400 mb-6 text-sm">{t.subtitle}</p>
 
-        {/* My Library Button */}
-        {library.length > 0 && !selectedBook && (
+        {/* Upload Section */}
+        <div className="mb-8 text-center">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="application/pdf"
+            className="hidden"
+          />
+          
           <button
-            onClick={() => setShowMyLibrary(!showMyLibrary)}
-            className={`mb-6 px-5 py-2 rounded-full font-semibold transition flex items-center gap-2 ${
-              showMyLibrary
-                ? 'bg-red-600 text-white'
-                : 'bg-gray-800 text-red-400 border border-red-600 hover:bg-red-600 hover:text-white'
-            }`}
+            onClick={handleUploadClick}
+            disabled={uploading}
+            className="bg-green-600 hover:bg-green-700 disabled:bg-gray-600 px-8 py-4 rounded-lg font-bold text-lg transition flex items-center gap-3 mx-auto"
           >
-            {t.myLibrary} ({library.length})
+            {uploading ? (
+              <>
+                <span className="animate-spin">⏳</span>
+                {t.uploading}
+              </>
+            ) : (
+              <>
+                <span className="text-2xl">📤</span>
+                {t.uploadButton}
+              </>
+            )}
           </button>
-        )}
 
-        {/* Book Details View */}
-        {selectedBook && (
+          {uploadSuccess && (
+            <div className="mt-4 text-green-400 font-semibold animate-pulse">
+              {t.uploadSuccess}
+            </div>
+          )}
+
+          <p className="text-sm text-gray-500 mt-3">{t.uploadHint}</p>
+        </div>
+
+        {/* Book Reader View */}
+        {selectedBook && selectedBookUrl && (
           <div className="mb-8 bg-gray-800 rounded-lg p-6 border border-gray-700">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h2 className="text-2xl font-bold mb-2">{selectedBook.title}</h2>
-                <p className="text-gray-400">
-                  {t.authors}: {selectedBook.authors.join(', ')}
+                <p className="text-gray-400 text-sm">
+                  {t.fileName}: {selectedBook.fileName} • {formatFileSize(selectedBook.fileSize)}
                 </p>
               </div>
               <button
-                onClick={() => setSelectedBook(null)}
+                onClick={handleClose}
                 className="text-red-400 hover:text-red-300 text-sm font-semibold"
               >
                 ✕ {t.backToHome}
               </button>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
-              <div>
-                <img
-                  src={selectedBook.coverUrl}
-                  alt={selectedBook.title}
-                  className="w-full rounded-lg shadow-lg"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <p className="text-gray-300 mb-4">{selectedBook.description}</p>
+            {/* PDF Viewer */}
+            <div className="bg-black rounded-lg overflow-hidden mb-4" style={{ height: '70vh' }}>
+              <iframe
+                src={selectedBookUrl}
+                className="w-full h-full"
+                title={selectedBook.title}
+              />
+            </div>
 
-                <div className="flex flex-wrap gap-3 mb-4">
-                  {selectedBook.pages > 0 && (
-                    <div className="bg-gray-700 px-4 py-2 rounded-lg">
-                      <div className="text-xs text-gray-400">{t.pages}</div>
-                      <div className="font-bold">{selectedBook.pages}</div>
-                    </div>
-                  )}
-                  {selectedBook.year > 0 && (
-                    <div className="bg-gray-700 px-4 py-2 rounded-lg">
-                      <div className="text-xs text-gray-400">{t.published}</div>
-                      <div className="font-bold">{selectedBook.year}</div>
-                    </div>
-                  )}
-                  {selectedBook.ageRange && (
-                    <div className="bg-amber-700 px-4 py-2 rounded-lg">
-                      <div className="text-xs text-amber-200">Âge / Age</div>
-                      <div className="font-bold">{selectedBook.ageRange}</div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Download Section */}
-                <div className="bg-blue-900/30 border border-blue-700 rounded-lg p-4 mb-4">
-                  <p className="text-sm text-blue-300 mb-3">{t.downloadHint}</p>
-                  <div className="flex flex-wrap gap-3">
-                    {selectedBook.pdfUrl && (
-                      <a
-                        href={selectedBook.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-green-600 hover:bg-green-700 px-5 py-3 rounded-lg font-semibold transition flex items-center gap-2"
-                      >
-                        {t.downloadPdf}
-                      </a>
-                    )}
-                    {selectedBook.readUrl && (
-                      <a
-                        href={selectedBook.readUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-gray-700 hover:bg-gray-600 px-5 py-3 rounded-lg font-semibold transition flex items-center gap-2"
-                      >
-                        {t.readOnline}
-                      </a>
-                    )}
-                    {!selectedBook.pdfUrl && !selectedBook.readUrl && (
-                      <div className="text-yellow-400 text-sm">{t.noDownload}</div>
-                    )}
-                  </div>
-                </div>
-              </div>
+            {/* Action Buttons */}
+            <div className="flex gap-3 flex-wrap">
+              <button
+                onClick={handleDownload}
+                className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition flex items-center gap-2"
+              >
+                {t.download}
+              </button>
+              <a
+                href={selectedBookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-lg font-semibold transition flex items-center gap-2"
+              >
+                {t.read}
+              </a>
+              <button
+                onClick={() => handleDelete(selectedBook)}
+                className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold transition flex items-center gap-2"
+              >
+                {t.delete}
+              </button>
             </div>
           </div>
         )}
 
-        {loadingDetails && (
-          <div className="text-center text-gray-400 py-12 animate-pulse">{t.loading}</div>
-        )}
-
-        {/* My Library View */}
-        {showMyLibrary && !selectedBook && (
+        {/* Library Grid */}
+        {!selectedBook && (
           <div>
-            <button
-              onClick={() => setShowMyLibrary(false)}
-              className="text-blue-400 hover:text-blue-300 text-sm font-semibold mb-4"
-            >
-              {t.backToHome}
-            </button>
-            <h2 className="text-2xl font-bold mb-4">{t.myLibrary}</h2>
-            {library.length === 0 ? (
-              <div className="text-center text-gray-400 py-12">{t.emptyLibrary}</div>
-            ) : (
+            <h2 className="text-2xl font-bold mb-4">{t.myLibrary} ({books.length})</h2>
+            
+            {books.length === 0 ? (
               <div className="text-center text-gray-400 py-12">
-                <p>{library.length} books saved. Click any to view details.</p>
+                <p className="text-xl mb-2">📚 {t.noBooks}</p>
+                <p className="text-sm">{t.tip}</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {books.map((book) => (
+                  <div
+                    key={book.id}
+                    className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700 group relative hover:scale-105 transition-transform duration-300 cursor-pointer"
+                    onClick={() => handleSelectBook(book)}
+                  >
+                    <div className="relative aspect-[2/3] bg-gradient-to-br from-blue-900 to-purple-900 flex items-center justify-center">
+                      <div className="text-6xl">📄</div>
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="text-4xl">📖</span>
+                      </div>
+                      <div className="absolute top-2 right-2 bg-green-600 text-xs font-bold px-2 py-1 rounded">
+                        PDF
+                      </div>
+                    </div>
+
+                    <div className="p-3">
+                      <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-blue-400 transition-colors">
+                        {book.title}
+                      </h3>
+                      <p className="text-xs text-gray-400 mt-1">
+                        {formatFileSize(book.fileSize)}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {formatDate(book.uploadDate)}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(book);
+                      }}
+                      className="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/70 text-white hover:bg-red-600 flex items-center justify-center text-lg transition opacity-0 group-hover:opacity-100"
+                      title={t.delete}
+                    >
+                      🗑
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
           </div>
-        )}
-
-        {/* Main Content: Curated + Search */}
-        {!showMyLibrary && !selectedBook && !loadingDetails && (
-          <>
-            {/* 🔥 FEATURED AFRICAN STORIES (Colorful, Modern, Culturally Relevant) */}
-            <section className="mb-12">
-              <h2 className="text-2xl font-bold mb-4">{t.featuredAfrican}</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {curatedAfricanStories.map((story) => (
-                  <CuratedCard key={story.id} story={story} />
-                ))}
-              </div>
-            </section>
-
-            {/* Modern Books Search Results */}
-            {results.length > 0 && (
-              <section className="mb-12">
-                <h2 className="text-2xl font-bold mb-4">{t.modernBooks}</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  {results.map((book) => (
-                    <ModernCard key={book.key} book={book} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Empty State */}
-            {results.length === 0 && !loading && (
-              <div className="text-center text-gray-400 py-12">
-                <p className="text-xl mb-2">👆 {t.startReading}</p>
-                <p className="text-sm">{t.tip1}</p>
-              </div>
-            )}
-
-            {loading && (
-              <div className="text-center text-gray-400 py-12 animate-pulse">{t.loading}</div>
-            )}
-          </>
         )}
       </div>
     </div>

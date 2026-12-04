@@ -1,0 +1,215 @@
+/* --- GOOGLE FONTS --- */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* --- COLOR VARIABLES (Refined Blush Pink – Slightly Warmer) --- */
+:root {
+    --primary-color: #2b2b2b;
+    --secondary-color: #f5c6d0;      /* slightly stronger blush */
+    --accent-color: #eab3bf;         /* warmer rose accent */
+    --bg-light: #fff1f4;             /* just a bit more pink */
+    --text-dark: #2b2b2b;
+    --text-secondary: #8f6a73;
+}
+
+/* --- GLOBAL STYLES --- */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    overflow-x: hidden;
+}
+
+a, a:visited {
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+a:hover, a:active {
+    color: var(--primary-color);
+}
+
+/* --- NAVBAR --- */
+.navbar {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    background: #fff !important;
+    padding: 10px 0;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--primary-color) !important;
+    letter-spacing: -0.5px;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: var(--text-secondary) !important;
+    transition: color 0.3s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--primary-color) !important;
+}
+
+/* --- PROFILE --- */
+.navbar-profile {
+    display: flex;
+    align-items: center;
+    margin-left: 15px;
+    padding-left: 15px;
+    border-left: 1px solid rgba(0,0,0,0.1);
+}
+
+.profile-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--secondary-color);
+    transition: all 0.3s ease;
+}
+
+.profile-img:hover {
+    transform: rotate(360deg);
+    border-color: #fff;
+}
+
+.about-link {
+    color: var(--text-secondary);
+    margin-left: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.about-link:hover {
+    color: var(--primary-color);
+}
+
+/* --- HERO SECTION --- */
+.hero-section {
+    background: linear-gradient(135deg, #f5c6d0 0%, #eab3bf 100%);
+    color: #2b2b2b;
+    padding: 80px 0;
+    border-radius: 0 0 50px 50px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 70%);
+    animation: rotate 20s linear infinite;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-title {
+    font-weight: 700;
+    font-size: 3rem;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    opacity: 0.85;
+    margin-bottom: 30px;
+}
+
+/* --- HERO BUTTONS --- */
+.btn-custom {
+    padding: 12px 35px;
+    border-radius: 50px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    background-color: var(--secondary-color);
+    color: var(--primary-color);
+}
+
+.btn-custom:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    background-color: #fff;
+}
+
+/* --- CATEGORY / SUBCATEGORY BUTTONS --- */
+.btn-category,
+.subcategory-btn,
+.btn-primary {
+    background-color: var(--secondary-color) !important;
+    color: var(--primary-color) !important;
+    border: 1px solid var(--accent-color) !important;
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+
+.btn-category:hover,
+.subcategory-btn:hover,
+.btn-primary:hover {
+    background-color: #fff !important;
+    transform: translateY(-2px);
+}
+
+.btn-category.active,
+.subcategory-btn.active,
+.btn-primary.active {
+    background-color: var(--accent-color) !important;
+    color: #fff !important;
+}
+
+/* --- CATEGORY CARDS --- */
+.category-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.category-card:hover {
+    transform: translateY(-10px);
+}
+
+/* --- PRODUCT CARDS --- */
+.product-card {
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    background: #fff;
+}
+
+.card-img-top {
+    height: 220px;
+    object-fit: cover;
+    background-color: #f6e1e6;
+}
+
+/* --- PRICE TAG --- */
+.price-tag {
+    color: var(--accent-color);
+    font-weight: 700;
+}
+
+/* --- AUTOSUGGEST SEARCH --- */
+.suggestion-item:hover {
+    background-color: #fdebee;
+}

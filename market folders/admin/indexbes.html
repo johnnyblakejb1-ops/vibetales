@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Emo</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:#0a0515;overflow:hidden;font-family:'Courier New',Courier,monospace;color:#fff;user-select:none;-webkit-user-select:none}
+        canvas{display:block;position:fixed;top:0;left:0;z-index:0}
+
+        #speech-bubble{
+            position:fixed;bottom:18%;left:50%;transform:translateX(-50%);
+            max-width:500px;width:90%;text-align:center;
+            font-size:20px;line-height:1.5;letter-spacing:1px;font-weight:300;
+            color:#fff;text-shadow:0 0 12px rgba(255,255,255,0.6),0 0 25px rgba(255,182,193,0.3);
+            opacity:0;transition:opacity .5s;z-index:20;pointer-events:none;
+            padding:0 10px;min-height:50px;
+        }
+
+        #chat-bar{
+            position:fixed;bottom:4%;left:50%;transform:translateX(-50%);
+            display:flex;gap:8px;align-items:center;z-index:20;
+            opacity:0;transition:opacity .5s;
+        }
+        #msg-input{
+            background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.2);
+            color:#fff;padding:12px 18px;font-size:16px;font-family:inherit;
+            border-radius:24px;outline:none;width:280px;
+            box-shadow:0 0 15px rgba(255,255,255,0.05);transition:border-color .3s;
+        }
+        #msg-input:focus{border-color:rgba(255,105,180,0.5)}
+        #msg-input::placeholder{color:rgba(255,255,255,0.3)}
+        #msg-input:disabled{opacity:.4;cursor:not-allowed}
+        #send-btn{
+            background:linear-gradient(135deg,#ff69b4,#ff1493);color:#fff;border:none;
+            padding:12px 18px;font-size:16px;font-family:inherit;border-radius:24px;
+            cursor:pointer;box-shadow:0 0 18px rgba(255,105,180,0.35);transition:all .15s;
+        }
+        #send-btn:active{transform:scale(.93)}
+        #send-btn:disabled{background:#444;box-shadow:none;cursor:not-allowed}
+
+        #mic-btn{
+            width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,105,180,0.4);
+            background:rgba(255,105,180,0.1);color:#ff69b4;font-size:20px;
+            cursor:pointer;display:flex;align-items:center;justify-content:center;
+            transition:all .2s;flex-shrink:0;position:relative;
+        }
+        #mic-btn:hover{background:rgba(255,105,180,0.25);border-color:#ff69b4}
+        #mic-btn:active{transform:scale(.9)}
+        #mic-btn.recording{
+            background:rgba(255,50,50,0.2);border-color:#ff4444;color:#ff4444;
+            animation:micPulse 1.2s infinite;
+        }
+        @keyframes micPulse{
+            0%,100%{box-shadow:0 0 0 0 rgba(255,50,50,0.4)}
+            50%{box-shadow:0 0 0 12px rgba(255,50,50,0)}
+        }
+        #mic-btn.recording::after{
+            content:'';position:absolute;inset:-6px;border-radius:50%;
+            border:2px solid rgba(255,50,50,0.3);animation:micRing 1.5s infinite;
+        }
+        @keyframes micRing{
+            0%{transform:scale(1);opacity:1}100%{transform:scale(1.4);opacity:0}
+        }
+        #mic-btn.disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+
+        .panel-btn{
+            position:fixed;z-index:30;
+            background:rgba(255,105,180,0.15);border:1px solid rgba(255,105,180,0.3);
+            color:#ff69b4;padding:10px 14px;border-radius:12px;cursor:pointer;
+            font-family:inherit;font-size:14px;transition:all .3s;
+        }
+        .panel-btn:hover{background:rgba(255,105,180,0.3);transform:scale(1.05)}
+        #sched-btn{top:15px;right:15px}
+        #notes-btn{top:60px;right:15px}
+        #voice-btn{top:105px;right:15px}
+        #sound-btn{top:15px;left:15px}
+        #sound-btn.muted{border-color:#555;color:#555;background:rgba(100,100,100,0.15)}
+
+        .panel{
+            position:fixed;top:0;right:-400px;width:380px;height:100%;z-index:40;
+            background:rgba(10,5,21,0.97);border-left:1px solid rgba(255,105,180,0.2);
+            backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+            transition:right .4s cubic-bezier(.4,0,.2,1);
+            display:flex;flex-direction:column;overflow:hidden;
+        }
+        .panel.open{right:0}
+        .panel-header{
+            padding:20px;border-bottom:1px solid rgba(255,105,180,0.15);
+            display:flex;justify-content:space-between;align-items:center;
+        }
+        .panel-header h2{font-size:18px;font-weight:400;color:#ff69b4;letter-spacing:2px}
+        .panel-close{
+            background:none;border:none;color:rgba(255,255,255,0.5);font-size:22px;
+            cursor:pointer;padding:5px 10px;font-family:inherit;
+        }
+        .panel-close:hover{color:#fff}
+        .panel-body{flex:1;overflow-y:auto;padding:15px}
+
+        .day-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:15px}
+        .day-tab{
+            background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+            color:rgba(255,255,255,0.5);padding:6px 10px;border-radius:8px;
+            font-size:11px;cursor:pointer;font-family:inherit;transition:all .2s;
+        }
+        .day-tab.active{background:rgba(255,105,180,0.2);border-color:#ff69b4;color:#ff69b4}
+        .day-tab:hover{border-color:rgba(255,105,180,0.5)}
+        .task-item{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid rgba(255,255,255,0.05);transition:background .2s}
+        .task-item:hover{background:rgba(255,255,255,0.03)}
+        .task-check{
+            width:20px;height:20px;border:2px solid rgba(255,105,180,0.4);
+            border-radius:50%;cursor:pointer;flex-shrink:0;transition:all .2s;
+            display:flex;align-items:center;justify-content:center;font-size:12px;
+        }
+        .task-check.done{background:#ff69b4;border-color:#ff69b4;color:#000}
+        .task-time{color:rgba(255,255,255,0.35);font-size:13px;min-width:45px}
+        .task-text{flex:1;font-size:14px;line-height:1.4}
+        .task-text.done-text{text-decoration:line-through;opacity:.4}
+        .task-del{background:none;border:none;color:rgba(255,255,255,0.2);cursor:pointer;font-size:16px;padding:2px 6px;transition:color .2s}
+        .task-del:hover{color:#ff4444}
+        .add-task-row{display:flex;gap:6px;margin-top:12px}
+        .add-task-row input{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:8px 10px;font-size:13px;font-family:inherit;border-radius:8px;outline:none}
+        .add-task-row input:focus{border-color:rgba(255,105,180,0.4)}
+        .add-task-row input[type="time"]{width:75px;flex:none}
+        .add-task-row button{background:rgba(255,105,180,0.2);border:1px solid #ff69b4;color:#ff69b4;padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px}
+        .add-task-row button:hover{background:rgba(255,105,180,0.4)}
+
+        .note-section{margin-bottom:24px}
+        .note-section h3{font-size:12px;color:rgba(255,255,255,0.35);letter-spacing:3px;margin-bottom:12px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid rgba(255,105,180,0.1)}
+        .note-item{display:flex;align-items:flex-start;gap:8px;padding:10px 6px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:14px;line-height:1.5;transition:background .2s}
+        .note-item:hover{background:rgba(255,255,255,0.02)}
+        .note-item span{flex:1}
+        .note-del{background:none;border:none;color:rgba(255,255,255,0.15);cursor:pointer;font-size:14px;flex-shrink:0}
+        .note-del:hover{color:#ff4444}
+        .add-note-row{display:flex;gap:6px;margin-top:10px}
+        .add-note-row input{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:8px 10px;font-size:13px;font-family:inherit;border-radius:8px;outline:none}
+        .add-note-row input:focus{border-color:rgba(255,105,180,0.4)}
+        .add-note-row button{background:rgba(255,105,180,0.2);border:1px solid #ff69b4;color:#ff69b4;padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px}
+
+        .voice-section{margin-bottom:20px}
+        .voice-section label{display:block;font-size:12px;color:rgba(255,255,255,0.35);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;margin-top:16px}
+        .voice-section label:first-child{margin-top:0}
+        .voice-select{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fff;padding:10px 12px;font-size:13px;font-family:inherit;border-radius:10px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ff69b4' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+        .voice-select:focus{border-color:rgba(255,105,180,0.4)}
+        .voice-select option{background:#1a0a2e;color:#fff}
+        .voice-slider-row{display:flex;align-items:center;gap:12px}
+        .voice-slider-row span{font-size:12px;color:rgba(255,255,255,0.3);min-width:40px}
+        .voice-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:rgba(255,105,180,0.2);border-radius:2px;outline:none}
+        .voice-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#ff69b4;cursor:pointer;box-shadow:0 0 8px rgba(255,105,180,0.4)}
+        .voice-slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:none;background:#ff69b4;cursor:pointer}
+        .voice-preview{margin-top:20px;background:rgba(255,105,180,0.15);border:1px solid rgba(255,105,180,0.3);color:#ff69b4;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px;text-align:center;transition:all .2s}
+        .voice-preview:hover{background:rgba(255,105,180,0.3)}
+        .voice-hint{font-size:11px;color:rgba(255,255,255,0.2);margin-top:8px;line-height:1.5}
+        .voice-count{font-size:11px;color:rgba(255,105,180,0.4);margin-top:4px}
+        .clear-row{margin-top:20px;padding-top:15px;border-top:1px solid rgba(255,255,255,0.06)}
+        .clear-btn{background:rgba(255,60,60,0.1);border:1px solid rgba(255,60,60,0.3);color:#ff6666;padding:8px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:12px;width:100%;transition:all .2s}
+        .clear-btn:hover{background:rgba(255,60,60,0.25)}
+
+        #speaking-dot{position:fixed;top:18%;left:50%;transform:translateX(-50%);color:#ff69b4;font-size:14px;letter-spacing:3px;opacity:0;transition:opacity .3s;text-shadow:0 0 8px #ff69b4;z-index:15}
+        #speaking-dot.active{animation:speakPulse 1s infinite}
+        @keyframes speakPulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+        #listening-indicator{
+            position:fixed;bottom:14%;left:50%;transform:translateX(-50%);
+            display:flex;align-items:center;gap:10px;
+            color:#ff69b4;font-size:14px;letter-spacing:2px;opacity:0;
+            transition:opacity .3s;z-index:20;pointer-events:none;
+        }
+        #listening-indicator.active{opacity:1}
+        .listen-dots{display:flex;gap:4px;align-items:center}
+        .listen-dots span{
+            width:6px;height:6px;border-radius:50%;background:#ff69b4;
+            animation:listenBounce 1.2s infinite;
+        }
+        .listen-dots span:nth-child(2){animation-delay:.15s}
+        .listen-dots span:nth-child(3){animation-delay:.3s}
+        @keyframes listenBounce{0%,80%,100%{transform:scale(1);opacity:.4}40%{transform:scale(1.6);opacity:1}}
+
+        .toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(255,105,180,0.9),rgba(255,20,147,0.9));color:#fff;padding:8px 22px;border-radius:16px;font-size:14px;z-index:100;pointer-events:none;white-space:nowrap;animation:toastAnim 2.5s forwards;box-shadow:0 0 20px rgba(255,105,180,0.4)}
+        @keyframes toastAnim{0%{opacity:0;transform:translateX(-50%) translateY(8px)}10%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0}}
+
+        #ctx-bar{position:fixed;top:15px;left:50%;transform:translateX(-50%);display:flex;gap:16px;font-size:12px;color:rgba(255,255,255,0.3);z-index:15;letter-spacing:1px}
+        #ctx-bar span{opacity:.6}
+
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:35;opacity:0;pointer-events:none;transition:opacity .3s}
+        .overlay.active{opacity:1;pointer-events:auto}
+
+        .panel-body::-webkit-scrollbar{width:4px}
+        .panel-body::-webkit-scrollbar-track{background:transparent}
+        .panel-body::-webkit-scrollbar-thumb{background:rgba(255,105,180,0.2);border-radius:2px}
+
+        #loading-screen{position:fixed;inset:0;background:#0a0515;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s}
+        #loading-screen.hidden{opacity:0;pointer-events:none}
+        #loading-screen p{color:#ff69b4;font-size:16px;letter-spacing:3px;margin-top:20px}
+        .loader{width:40px;height:40px;border:3px solid rgba(255,105,180,0.2);border-top-color:#ff69b4;border-radius:50%;animation:spin 1s linear infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        .empty-state{color:rgba(255,255,255,0.15);padding:24px 10px;text-align:center;font-size:13px;font-style:italic}
+
+        #bone-debug{position:fixed;bottom:60px;left:10px;background:rgba(10,5,21,0.92);border:1px solid rgba(255,105,180,0.2);color:rgba(255,255,255,0.6);font-size:10px;padding:8px 12px;border-radius:8px;z-index:25;max-height:150px;overflow-y:auto;font-family:monospace;line-height:1.6;pointer-events:none;opacity:0;transition:opacity .5s}
+        #bone-debug.visible{opacity:1}
+
+        @media(max-width:480px){
+            .panel{width:100%}
+            #msg-input{width:160px;font-size:14px;padding:10px 14px}
+            #send-btn{padding:10px 14px;font-size:14px}
+            #speech-bubble{font-size:16px;bottom:16%}
+            #ctx-bar{display:none}
+            .panel-btn{padding:8px 10px;font-size:12px}
+            #sched-btn{top:12px;right:10px}
+            #notes-btn{top:50px;right:10px}
+            #voice-btn{top:88px;right:10px}
+            #sound-btn{top:12px;left:10px}
+            #bone-debug{display:none}
+            #mic-btn{width:42px;height:42px;font-size:18px}
+        }
+    </style>
+</head>
+<body>
+
+<div id="loading-screen">
+    <div class="loader"></div>
+    <p>loading Emo...</p>
+</div>
+
+<div id="ctx-bar">
+    <span id="ctx-time"></span>
+    <span id="ctx-day"></span>
+    <span id="ctx-countdown"></span>
+</div>
+
+<div id="speaking-dot">Emo</div>
+<div id="speech-bubble"></div>
+
+<div id="listening-indicator">
+    <div class="listen-dots"><span></span><span></span><span></span></div>
+    <span>listening...</span>
+</div>
+
+<div id="chat-bar">
+    <input type="text" id="msg-input" placeholder="talk to Emo..." autocomplete="off">
+    <button id="mic-btn" title="Hold to speak">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+    </button>
+    <button id="send-btn">SEND</button>
+</div>
+
+<button class="panel-btn" id="sched-btn">SCHEDULE</button>
+<button class="panel-btn" id="notes-btn">NOTES</button>
+<button class="panel-btn" id="voice-btn">VOICE</button>
+<button class="panel-btn" id="sound-btn">SOUND ON</button>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="panel" id="sched-panel">
+    <div class="panel-header">
+        <h2>SCHEDULE</h2>
+        <button class="panel-close" onclick="closePanel()">CLOSE</button>
+    </div>
+    <div class="panel-body">
+        <div class="day-tabs" id="day-tabs"></div>
+        <div id="task-list"></div>
+        <div class="add-task-row">
+            <input type="time" id="new-task-time" value="09:00">
+            <input type="text" id="new-task-text" placeholder="new task...">
+            <button onclick="addTask()">ADD</button>
+        </div>
+    </div>
+</div>
+
+<div class="panel" id="notes-panel">
+    <div class="panel-header">
+        <h2>NOTES</h2>
+        <button class="panel-close" onclick="closePanel()">CLOSE</button>
+    </div>
+    <div class="panel-body" id="notes-body"></div>
+</div>
+
+<div class="panel" id="voice-panel">
+    <div class="panel-header">
+        <h2>VOICE</h2>
+        <button class="panel-close" onclick="closePanel()">CLOSE</button>
+    </div>
+    <div class="panel-body" id="voice-body"></div>
+</div>
+
+<div id="bone-debug"></div>
+
+<script>
+let chatId = localStorage.getItem('emo_chat_id') || null;
+let isWaiting = false;
+let soundOn = true;
+let currentUtterance = null;
+let emoContext = null;
+let selectedDay = '';
+let panelOpen = null;
+let allVoices = [];
+let voicesReady = false;
+let voiceLoadAttempts = 0;
+
+// ── SPEECH RECOGNITION ──
+let recognition = null;
+let isRecording = false;
+const micBtn = document.getElementById('mic-btn');
+const listenIndicator = document.getElementById('listening-indicator');
+
+function initRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        console.warn('Speech Recognition not supported');
+        micBtn.classList.add('disabled');
+        micBtn.title = 'Voice input not supported in this browser';
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        listenIndicator.classList.add('active');
+    };
+
+    recognition.onresult = (event) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript;
+            } else {
+                interimTranscript += transcript;
+            }
+        }
+
+        // Show interim in input while speaking
+        const input = document.getElementById('msg-input');
+        if (interimTranscript) {
+            input.value = interimTranscript;
+            input.style.borderColor = 'rgba(255,105,180,0.5)';
+        }
+
+        // When final result arrives, send it
+        if (finalTranscript) {
+            input.value = finalTranscript;
+            stopRecording();
+            // Small delay so user sees what was recognized
+            setTimeout(() => {
+                window.processUserInput(finalTranscript);
+            }, 300);
+        }
+    };
+
+    recognition.onerror = (event) => {
+        console.warn('Recognition error:', event.error);
+        stopRecording();
+        if (event.error === 'no-speech') {
+            toast('I didn\'t hear anything');
+        } else if (event.error === 'audio-capture') {
+            toast('No microphone found');
+        } else if (event.error === 'not-allowed') {
+            toast('Microphone access denied');
+            micBtn.classList.add('disabled');
+        } else if (event.error === 'network') {
+            toast('Network error. Try again.');
+        }
+    };
+
+    recognition.onend = () => {
+        stopRecording();
+    };
+}
+
+function startRecording() {
+    if (!recognition || isRecording || isWaiting) return;
+    // Stop any ongoing TTS first
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopSafariKeepAlive();
+    try {
+        recognition.start();
+    } catch(e) {
+        // Already started — ignore
+        console.warn('Recognition start error:', e);
+    }
+}
+
+function stopRecording() {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    listenIndicator.classList.remove('active');
+    document.getElementById('msg-input').style.borderColor = '';
+    try {
+        if (recognition) recognition.stop();
+    } catch(e) {}
+}
+
+// Hold-to-talk on desktop, tap-to-toggle on mobile
+let holdTimer = null;
+let isMobile = 'ontouchstart' in window;
+
+micBtn.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    if (isMobile) {
+        // Tap toggle on mobile
+        if (isRecording) stopRecording();
+        else startRecording();
+    } else {
+        // Hold on desktop
+        startRecording();
+    }
+});
+micBtn.addEventListener('mouseup', () => {
+    if (!isMobile) {
+        // On desktop, stop after hold release with a small delay
+        // to let the final result come in
+        setTimeout(() => stopRecording(), 800);
+    }
+});
+micBtn.addEventListener('mouseleave', () => {
+    if (!isMobile && isRecording) {
+        setTimeout(() => stopRecording(), 800);
+    }
+});
+micBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (isRecording) stopRecording();
+    else startRecording();
+}, { passive: false });
+micBtn.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    if (isMobile) {
+        // Auto-stop after 1s on mobile to let final result arrive
+        setTimeout(() => stopRecording(), 1000);
+    }
+});
+
+// ── TTS SYSTEM ──
+function getVoiceSettings() {
+    try { return JSON.parse(localStorage.getItem('emo_voice_settings')) || {}; }
+    catch(e) { return {}; }
+}
+function saveVoiceSettings(s) { localStorage.setItem('emo_voice_settings', JSON.stringify(s)); }
+
+function initVoices() {
+    const v = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if (v.length > 0) {
+        allVoices = v;
+        voicesReady = true;
+        if (panelOpen === 'voice') loadVoicePanel();
+    }
+}
+
+if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = () => {
+        initVoices();
+        voiceLoadAttempts++;
+        if (voiceLoadAttempts < 10) {
+            setTimeout(initVoices, 200);
+            setTimeout(initVoices, 1000);
+        }
+    };
+    setTimeout(initVoices, 50);
+    setTimeout(initVoices, 200);
+    setTimeout(initVoices, 500);
+    setTimeout(initVoices, 1000);
+    setTimeout(initVoices, 2000);
+    setTimeout(initVoices, 4000);
+}
+
+function forceLoadVoices() {
+    if (voicesReady) return;
+    if (!window.speechSynthesis) return;
+    try {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0; u.rate = 10; u.pitch = 0;
+        window.speechSynthesis.speak(u);
+        setTimeout(() => { window.speechSynthesis.cancel(); initVoices(); }, 100);
+        setTimeout(initVoices, 300);
+        setTimeout(initVoices, 600);
+        setTimeout(initVoices, 1200);
+    } catch(e) {}
+}
+
+function getSelectedVoice() {
+    const settings = getVoiceSettings();
+    if (settings.voiceName && allVoices.length) {
+        const found = allVoices.find(v => v.name === settings.voiceName);
+        if (found) return found;
+    }
+    const sweetPrefs = ['Google UK English Female','Microsoft Zira','Samantha','Karen','Moira','Victoria','Google US English','Microsoft Hazel','Fiona','Veena','Tessa','Google Australian Female','Microsoft Susan','Daniel','Google UK English Male'];
+    for (let p of sweetPrefs) { const v = allVoices.find(x => x.name.includes(p)); if (v) return v; }
+    const female = allVoices.find(x => x.lang.startsWith('en') && /female|woman|girl/i.test(x.name));
+    if (female) return female;
+    return allVoices.find(x => x.lang.startsWith('en')) || (allVoices.length ? allVoices[0] : null);
+}
+
+function speakText(text) {
+    if (!soundOn) return;
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    stopSafariKeepAlive();
+
+    setTimeout(() => {
+        if (!soundOn || !window.speechSynthesis) return;
+        const u = new SpeechSynthesisUtterance();
+        u.text = text.replace(/<br\s*\/?>/gi, '. ').replace(/<[^>]*>/g, '').replace(/[^\w\s.,!?'"\-():;@#$%&*]/g, '').replace(/\s{2,}/g, ' ').trim();
+        if (!u.text) return;
+        const voice = getSelectedVoice();
+        if (voice) u.voice = voice;
+        else if (allVoices.length) u.voice = allVoices[0];
+        const settings = getVoiceSettings();
+        u.pitch = settings.pitch !== undefined ? settings.pitch : 1.15;
+        u.rate = settings.rate !== undefined ? settings.rate : 0.85;
+        u.volume = 1;
+
+        u.onstart = () => {
+            document.getElementById('speaking-dot').style.opacity = 1;
+            document.getElementById('speaking-dot').classList.add('active');
+            if (window.setSpeakingMode) window.setSpeakingMode(true);
+        };
+        u.onend = () => {
+            document.getElementById('speaking-dot').style.opacity = 0;
+            document.getElementById('speaking-dot').classList.remove('active');
+            if (window.setSpeakingMode) window.setSpeakingMode(false);
+            stopSafariKeepAlive();
+        };
+        u.onerror = () => {
+            document.getElementById('speaking-dot').style.opacity = 0;
+            document.getElementById('speaking-dot').classList.remove('active');
+            if (window.setSpeakingMode) window.setSpeakingMode(false);
+            stopSafariKeepAlive();
+        };
+
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        if (/Safari|iPhone|iPad/i.test(navigator.userAgent) && !/Chrome|CriOS|FxiOS/i.test(navigator.userAgent)) {
+            startSafariKeepAlive();
+        }
+    }, 100);
+}
+
+let safariKeepAliveInterval = null;
+function startSafariKeepAlive() {
+    stopSafariKeepAlive();
+    safariKeepAliveInterval = setInterval(() => {
+        if (window.speechSynthesis.speaking) { window.speechSynthesis.pause(); window.speechSynthesis.resume(); }
+        else stopSafariKeepAlive();
+    }, 10000);
+}
+function stopSafariKeepAlive() {
+    if (safariKeepAliveInterval) { clearInterval(safariKeepAliveInterval); safariKeepAliveInterval = null; }
+}
+
+function toggleSound() {
+    soundOn = !soundOn;
+    const btn = document.getElementById('sound-btn');
+    btn.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+    btn.classList.toggle('muted', !soundOn);
+    if (!soundOn) {
+        window.speechSynthesis.cancel(); stopSafariKeepAlive();
+        document.getElementById('speaking-dot').classList.remove('active');
+        document.getElementById('speaking-dot').style.opacity = 0;
+        if (window.setSpeakingMode) window.setSpeakingMode(false);
+    }
+    toast(soundOn ? 'Sound on' : 'Sound off');
+}
+
+function loadVoicePanel() {
+    const body = document.getElementById('voice-body');
+    const settings = getVoiceSettings();
+    const enVoices = allVoices.filter(v => v.lang.startsWith('en'));
+    const otherVoices = allVoices.filter(v => !v.lang.startsWith('en'));
+
+    let optionsHtml = '<option value="">Auto (sweetest match)</option>';
+    if (enVoices.length) {
+        optionsHtml += '<optgroup label="English — ' + enVoices.length + ' voices">';
+        enVoices.forEach(v => {
+            const sel = v.name === settings.voiceName ? ' selected' : '';
+            const tag = v.localService ? '[device]' : '[cloud]';
+            optionsHtml += `<option value="${v.name}"${sel}>${v.name} ${tag}</option>`;
+        });
+        optionsHtml += '</optgroup>';
+    }
+    if (otherVoices.length) {
+        optionsHtml += '<optgroup label="Other — ' + otherVoices.length + '">';
+        otherVoices.forEach(v => {
+            const sel = v.name === settings.voiceName ? ' selected' : '';
+            optionsHtml += `<option value="${v.name}"${sel}>${v.name} (${v.lang})</option>`;
+        });
+        optionsHtml += '</optgroup>';
+    }
+
+    const total = allVoices.length;
+    const enCount = enVoices.length;
+
+    body.innerHTML = `
+        <div class="voice-section">
+            <label>Voice</label>
+            <select class="voice-select" id="voice-select">${optionsHtml}</select>
+            <div class="voice-count">${total > 0 ? enCount + ' English voices (total: ' + total + ')' : 'Loading voices...'}</div>
+            <label>Pitch</label>
+            <div class="voice-slider-row"><span>Low</span><input type="range" class="voice-slider" id="pitch-slider" min="0.5" max="2" step="0.05" value="${settings.pitch !== undefined ? settings.pitch : 1.15}"><span>High</span></div>
+            <div style="text-align:center;font-size:12px;color:rgba(255,105,180,0.5);margin-top:4px" id="pitch-val">${(settings.pitch !== undefined ? settings.pitch : 1.15).toFixed(2)}</div>
+            <label>Speed</label>
+            <div class="voice-slider-row"><span>Slow</span><input type="range" class="voice-slider" id="rate-slider" min="0.4" max="1.5" step="0.05" value="${settings.rate !== undefined ? settings.rate : 0.85}"><span>Fast</span></div>
+            <div style="text-align:center;font-size:12px;color:rgba(255,105,180,0.5);margin-top:4px" id="rate-val">${(settings.rate !== undefined ? settings.rate : 0.85).toFixed(2)}</div>
+            <button class="voice-preview" id="voice-preview-btn">Preview This Voice</button>
+            <p class="voice-hint">Higher pitch + slower speed = sweeter. Cloud voices [cloud] sound best. Close and reopen this panel if voices are missing.</p>
+        </div>
+        <div class="clear-row"><button class="clear-btn" id="clear-memory-btn">Clear Conversation Memory</button></div>
+    `;
+
+    if (total === 0) {
+        forceLoadVoices();
+        const retryTimer = setInterval(() => {
+            initVoices();
+            if (allVoices.length > 0) { clearInterval(retryTimer); loadVoicePanel(); }
+        }, 500);
+        setTimeout(() => clearInterval(retryTimer), 8000);
+    }
+
+    document.getElementById('voice-select').onchange = function() { const s = getVoiceSettings(); s.voiceName = this.value; saveVoiceSettings(s); };
+    document.getElementById('pitch-slider').oninput = function() { document.getElementById('pitch-val').textContent = parseFloat(this.value).toFixed(2); const s = getVoiceSettings(); s.pitch = parseFloat(this.value); saveVoiceSettings(s); };
+    document.getElementById('rate-slider').oninput = function() { document.getElementById('rate-val').textContent = parseFloat(this.value).toFixed(2); const s = getVoiceSettings(); s.rate = parseFloat(this.value); saveVoiceSettings(s); };
+    document.getElementById('voice-preview-btn').onclick = () => { forceLoadVoices(); speakText("Hi there, I'm Emo. I hope you like my voice!"); };
+    document.getElementById('clear-memory-btn').onclick = () => { chatId = null; localStorage.removeItem('emo_chat_id'); toast('Memory cleared'); };
+}
+
+function toast(msg) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+
+function openPanel(type) {
+    closePanel(); panelOpen = type;
+    document.getElementById(type + '-panel').classList.add('open');
+    document.getElementById('overlay').classList.add('active');
+    if (type === 'sched') loadSchedule();
+    if (type === 'notes') loadNotes();
+    if (type === 'voice') { forceLoadVoices(); loadVoicePanel(); }
+}
+function closePanel() {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+    document.getElementById('overlay').classList.remove('active');
+    panelOpen = null;
+}
+
+document.getElementById('sched-btn').onclick = () => openPanel('sched');
+document.getElementById('notes-btn').onclick = () => openPanel('notes');
+document.getElementById('voice-btn').onclick = () => openPanel('voice');
+document.getElementById('sound-btn').onclick = toggleSound;
+document.getElementById('overlay').onclick = () => closePanel();
+
+const DAYS = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+const DAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function loadSchedule() {
+    const tabs = document.getElementById('day-tabs'); tabs.innerHTML = '';
+    DAYS.forEach((d, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'day-tab' + (d === selectedDay ? ' active' : '');
+        btn.textContent = DAY_LABELS[i];
+        btn.onclick = () => { selectedDay = d; loadSchedule(); };
+        tabs.appendChild(btn);
+    });
+    renderTasks();
+}
+
+async function renderTasks() {
+    try {
+        const res = await fetch('emo_engine.php?action=schedule&day=' + selectedDay);
+        const tasks = await res.json();
+        const list = document.getElementById('task-list');
+        if (!tasks || !tasks.length) { list.innerHTML = '<div class="empty-state">nothing here yet</div>'; return; }
+        list.innerHTML = tasks.map(t => `<div class="task-item"><div class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</div><span class="task-time">${escHtml(t.time)}</span><span class="task-text ${t.done?'done-text':''}">${escHtml(t.task)}</span><button class="task-del" onclick="deleteTask('${t.id}')">×</button></div>`).join('');
+    } catch(e) { document.getElementById('task-list').innerHTML = '<div class="empty-state">could not load</div>'; }
+}
+
+async function addTask() {
+    const text = document.getElementById('new-task-text').value.trim();
+    const time = document.getElementById('new-task-time').value;
+    if (!text) return;
+    await post('add_task', { day: selectedDay, task: text, time });
+    document.getElementById('new-task-text').value = '';
+    renderTasks(); toast('Task added');
+}
+async function toggleTask(id) { await post('toggle_task', { day: selectedDay, task_id: id }); renderTasks(); }
+async function deleteTask(id) { await post('delete_task', { day: selectedDay, task_id: id }); renderTasks(); toast('Removed'); }
+
+function loadNotes() {
+    fetch('emo_engine.php?action=notes').then(r => r.json()).then(n => {
+        const body = document.getElementById('notes-body');
+        const types = [
+            { key: 'goals', label: 'Goals', placeholder: 'add a goal...' },
+            { key: 'ideas', label: 'Ideas', placeholder: 'add an idea...' },
+            { key: 'reminders', label: 'Reminders', placeholder: 'add a reminder...' }
+        ];
+        body.innerHTML = types.map(t => {
+            const items = n[t.key] || [];
+            const itemsHtml = items.length === 0
+                ? '<div class="empty-state">no ' + t.label.toLowerCase() + ' yet</div>'
+                : items.map((item, i) => `<div class="note-item"><span>${escHtml(item)}</span><button class="note-del" onclick="deleteNote('${t.key}',${i})">×</button></div>`).join('');
+            return `<div class="note-section"><h3>${t.label}</h3>${itemsHtml}<div class="add-note-row"><input type="text" id="new-${t.key}" placeholder="${t.placeholder}"><button onclick="addNote('${t.key}')">+</button></div></div>`;
+        }).join('');
+    }).catch(() => { document.getElementById('notes-body').innerHTML = '<div class="empty-state">could not load</div>'; });
+}
+
+async function addNote(type) {
+    const input = document.getElementById('new-' + type);
+    const text = input.value.trim(); if (!text) return;
+    await post('add_' + type, { text }); input.value = ''; loadNotes(); toast('Added');
+}
+async function deleteNote(type, index) { await post('delete_note', { type, index }); loadNotes(); }
+
+function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+async function post(action, data = {}) {
+    return fetch('emo_engine.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }) }).then(r => r.json());
+}
+
+async function loadContext() {
+    try {
+        const res = await fetch('emo_engine.php?action=context');
+        emoContext = await res.json();
+        document.getElementById('ctx-time').textContent = emoContext.time;
+        document.getElementById('ctx-day').textContent = emoContext.day;
+        document.getElementById('ctx-countdown').textContent = emoContext.days_left + ' days to 30';
+        selectedDay = emoContext.day;
+        return emoContext;
+    } catch(e) { return null; }
+}
+
+function detectEmotion(text) {
+    const l = text.toLowerCase();
+    if (/(sir|morning|hey|hello|good|nice|well done|proud|love|happy|great|awesome|thank)/i.test(l)) return 'happy';
+    if (/(\.\.\.|sorry|tough|hard|rough|difficult|don't|stop|wait|sad|miss|cry|hurt|pain)/i.test(l)) return 'sad';
+    if (/(!\?|\?\!|wow|seriously|!|omg|what|really|no way)/i.test(l)) return 'amazed';
+    return 'curious';
+}
+
+window.processUserInput = async function(text) {
+    if (isWaiting || !text.trim()) return;
+    isWaiting = true;
+    stopRecording();
+    const input = document.getElementById('msg-input');
+    const btn = document.getElementById('send-btn');
+    input.disabled = true; btn.disabled = true; input.value = '';
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopSafariKeepAlive();
+    if (window.setBotSleepMode) window.setBotSleepMode(true);
+    if (window.triggerReaction) window.triggerReaction('curious', '...');
+    try {
+        const res = await fetch('emo_engine.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, message: text }) });
+        const data = await res.json();
+        if (!data.success) throw new Error('Server error');
+        chatId = data.chat_id; localStorage.setItem('emo_chat_id', chatId);
+        if (data.reply) {
+            setTimeout(() => {
+                if (window.setBotSleepMode) window.setBotSleepMode(false);
+                if (window.triggerReaction) window.triggerReaction(data.emotion || detectEmotion(data.reply), data.reply);
+                speakText(data.reply); resetInput();
+            }, 800);
+        } else throw new Error('No reply');
+    } catch(e) {
+        if (window.setBotSleepMode) window.setBotSleepMode(false);
+        const msg = 'my brain glitched. try again?';
+        if (window.triggerReaction) window.triggerReaction('sad', msg);
+        speakText(msg); resetInput();
+    }
+};
+
+function resetInput() {
+    isWaiting = false;
+    document.getElementById('msg-input').disabled = false;
+    document.getElementById('send-btn').disabled = false;
+    setTimeout(() => document.getElementById('msg-input').focus(), 100);
+}
+
+document.getElementById('send-btn').onclick = () => window.processUserInput(document.getElementById('msg-input').value);
+document.getElementById('msg-input').onkeypress = (e) => { if (e.key === 'Enter') window.processUserInput(e.target.value); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (window.speechSynthesis) window.speechSynthesis.cancel(); stopSafariKeepAlive(); stopRecording(); } });
+
+// iOS Safari unlock
+let iosUnlocked = false;
+function unlockIOS() {
+    if (iosUnlocked) return;
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        try { const u = new SpeechSynthesisUtterance(''); u.volume = 0; window.speechSynthesis.speak(u); setTimeout(() => window.speechSynthesis.cancel(), 50); } catch(e) {}
+        iosUnlocked = true;
+        setTimeout(initVoices, 200); setTimeout(initVoices, 800);
+    }
+}
+document.addEventListener('click', unlockIOS);
+document.addEventListener('touchstart', unlockIOS, { passive: true });
+
+// Init recognition on page load
+initRecognition();
+
+(async function init() {
+    const ctx = await loadContext();
+    if (ctx && ctx.greeting) window._initialGreeting = ctx.greeting;
+    window._emoReady = true;
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.skypack.dev/three@0.132.2';
+import { GLTFLoader } from 'https://cdn.skypack.dev/three@0.132.2/examples/jsm/loaders/GLTFLoader.js';
+
+const MODEL_URL = 'https://cameroononlinesales.is-great.net/Rolie the robot.glb';
+const loadingScreen = document.getElementById('loading-screen');
+const boneDebug = document.getElementById('bone-debug');
+
+const uiText = document.getElementById('speech-bubble');
+const chatBar = document.getElementById('chat-bar');
+const chatInput = document.getElementById('msg-input');
+
+let reactionState = 'neutral';
+let currentReactionText = '';
+let reactionTimer = 0;
+let isSleeping = false;
+let isSpeaking = false;
+let modelLoaded = false;
+
+window.setBotSleepMode = function(s) { isSleeping = s; };
+window.setSpeakingMode = function(s) { isSpeaking = s; };
+window.triggerReaction = function(emotion, text) {
+    reactionState = emotion; state = 'reacting';
+    currentReactionText = text; reactionTimer = 0;
+    chatBar.style.opacity = 0;
+};
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 1000);
+camera.position.set(0, 1, 5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffeedd, 0.4));
+const keyLight = new THREE.DirectionalLight(0xfff5f0, 1.0);
+keyLight.position.set(-3, 5, 4); scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xe8e0ff, 0.5);
+fillLight.position.set(3, 3, 2); scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0xff69b4, 0.4);
+rimLight.position.set(0, 2, -5); scene.add(rimLight);
+const pinkGlow = new THREE.PointLight(0xff69b4, 0.5, 10);
+pinkGlow.position.set(0, 3, 3); scene.add(pinkGlow);
+const bottomFill = new THREE.PointLight(0xffd5e0, 0.2, 6);
+bottomFill.position.set(0, -1, 2); scene.add(bottomFill);
+
+// Table
+const tableGroup = new THREE.Group();
+const topMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.05, metalness: 0.95 });
+tableGroup.add(new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 2.5), topMat));
+const neonMat = new THREE.MeshBasicMaterial({ color: 0xff69b4 });
+const neF = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.02, 0.05), neonMat);
+neF.position.set(0, 0.05, 1.25); tableGroup.add(neF);
+const neB = neF.clone(); neB.position.z = -1.25; tableGroup.add(neB);
+const legTMat = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.2 });
+[[-2.2,-1.5,1],[2.2,-1.5,1],[-2.2,-1.5,-1],[2.2,-1.5,-1]].forEach(p => {
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 3, 8), legTMat);
+    l.position.set(...p); tableGroup.add(l);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 16), neonMat);
+    r.position.set(p[0], -2.9, p[2]); r.rotation.x = Math.PI / 2; tableGroup.add(r);
+});
+const cupMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.05 });
+const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.4, 16), cupMat);
+cup.position.set(1.2, 0.25, 0); tableGroup.add(cup);
+const handle = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 8, 16, Math.PI), cupMat);
+handle.position.set(1.4, 0.25, 0); handle.rotation.y = Math.PI / 2; tableGroup.add(handle);
+const steamMat = new THREE.MeshBasicMaterial({ color: 0xffb6c1, transparent: true, opacity: 0.25 });
+const steam = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), steamMat);
+steam.position.set(1.2, 0.6, 0); steam.scale.set(1, 1.8, 1); tableGroup.add(steam);
+const potMat = new THREE.MeshStandardMaterial({ color: 0xd4756b, roughness: 0.6 });
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.15, 12), potMat);
+pot.position.set(1.5, 0.125, 0.4); tableGroup.add(pot);
+const flowerMat = new THREE.MeshBasicMaterial({ color: 0xff69b4 });
+const flower = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), flowerMat);
+flower.position.set(1.5, 0.25, 0.4); tableGroup.add(flower);
+tableGroup.position.set(10, 0, 0); scene.add(tableGroup);
+
+// Particles
+const pGeom = new THREE.BufferGeometry();
+const pPos = new Float32Array(240);
+for (let i = 0; i < 240; i++) pPos[i] = (Math.random()-0.5)*25;
+pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const particles = new THREE.Points(pGeom, new THREE.PointsMaterial({ color: 0xffb6c1, size: 0.04, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+scene.add(particles);
+const p2Geom = new THREE.BufferGeometry();
+const p2Pos = new Float32Array(90);
+for (let i = 0; i < 90; i++) p2Pos[i] = (Math.random()-0.5)*20;
+p2Geom.setAttribute('position', new THREE.BufferAttribute(p2Pos, 3));
+const particles2 = new THREE.Points(p2Geom, new THREE.PointsMaterial({ color: 0xffffff, size: 0.015, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+scene.add(particles2);
+
+// ── LIMB SYSTEM ──
+let limbPivots = [];
+
+const ARM_PATTERNS = [/arm/i,/hand/i,/elbow/i,/shoulder/i,/upper.?arm/i,/forearm/i,/wrist/i,/palm/i,/bracio/i,/main/i,/aile/i,/ala/i,/^L_?(arm|hand|elbow|shoulder|upper|fore|wrist)/i,/^R_?(arm|hand|elbow|shoulder|upper|fore|wrist)/i,/^Arm_L/i,/^Arm_R/i,/^Hand_L/i,/^Hand_R/i,/^Elbow_L/i,/^Elbow_R/i,/^Shoulder_L/i,/^Shoulder_R/i,/^Wrist_L/i,/^Wrist_R/i,/mixamorig.*Arm/i,/mixamorig.*Hand/i,/mixamorig.*Elbow/i,/mixamorig.*Shoulder/i,/mixamorig.*ForeArm/i,/Bone.*arm/i,/Bone.*hand/i,/Joint.*arm/i];
+const LEG_PATTERNS = [/leg/i,/foot/i,/knee/i,/thigh/i,/shin/i,/ankle/i,/calf/i,/lower.?leg/i,/toe/i,/jambe/i,/pied/i,/genou/i,/^L_?(leg|foot|knee|thigh|shin|ankle|calf|lower|toe)/i,/^R_?(leg|foot|knee|thigh|shin|ankle|calf|lower|toe)/i,/^Leg_L/i,/^Leg_R/i,/^Foot_L/i,/^Foot_R/i,/^Knee_L/i,/^Knee_R/i,/^Thigh_L/i,/^Thigh_R/i,/^Shin_L/i,/^Shin_R/i,/^Ankle_L/i,/^Ankle_R/i,/^UpLeg_L/i,/^UpLeg_R/i,/^LoLeg_L/i,/^LoLeg_R/i,/mixamorig.*Leg/i,/mixamorig.*Foot/i,/mixamorig.*Knee/i,/mixamorig.*UpLeg/i,/mixamorig.*LoLeg/i,/Bone.*leg/i,/Bone.*foot/i,/Joint.*leg/i];
+const LEFT_PATTERNS = [/left/i,/^l_/i,/^l(?=[A-Z])/,/_l$/i,/_L$/i,/\.L\./i,/Left/i];
+const RIGHT_PATTERNS = [/right/i,/^r_/i,/^r(?=[A-Z])/,/_r$/i,/_R$/i,/\.R\./i,/Right/i];
+
+function matchesAny(name, patterns) { for (const p of patterns) if (p.test(name)) return true; return false; }
+
+function detectLimbs(model) {
+    limbPivots = [];
+    const leftArms = [], rightArms = [], leftLegs = [], rightLegs = [];
+
+    model.traverse(obj => {
+        const name = obj.name || '';
+        if (!name) return;
+        const isArm = matchesAny(name, ARM_PATTERNS);
+        const isLeg = matchesAny(name, LEG_PATTERNS);
+        if (!isArm && !isLeg) return;
+        const isLeft = matchesAny(name, LEFT_PATTERNS);
+        const isRight = matchesAny(name, RIGHT_PATTERNS);
+        if (!isLeft && !isRight) return;
+
+        const entry = { pivot: obj, originalRot: obj.rotation.clone(), name };
+        const noDup = (arr) => !arr.find(a => obj.isDescendantOf(a.pivot) || a.pivot.isDescendantOf(obj));
+
+        if (isArm) { if (isLeft && noDup(leftArms)) leftArms.push(entry); else if (isRight && noDup(rightArms)) rightArms.push(entry); }
+        else { if (isLeft && noDup(leftLegs)) leftLegs.push(entry); else if (isRight && noDup(rightLegs)) rightLegs.push(entry); }
+    });
+
+    function sortByDepth(arr) { return arr.sort((a, b) => getDepth(a.pivot, model) - getDepth(b.pivot, model)); }
+
+    function classifyLimbs(sorted, side, type) {
+        sorted.forEach((entry, i) => {
+            let lt = i === 0 ? type + '_upper_' + side : i === 1 ? type + '_middle_' + side : type + '_lower_' + side;
+            limbPivots.push({ pivot: entry.pivot, originalRot: entry.originalRot, type: lt, name: entry.name });
+        });
+    }
+
+    classifyLimbs(sortByDepth(leftArms), 'l', 'arm');
+    classifyLimbs(sortByDepth(rightArms), 'r', 'arm');
+    classifyLimbs(sortByDepth(leftLegs), 'l', 'leg');
+    classifyLimbs(sortByDepth(rightLegs), 'r', 'leg');
+
+    console.log(`Limbs: ${limbPivots.length} pivots detected`);
+    limbPivots.forEach(p => console.log(`  [${p.type}] "${p.name}"`));
+
+    if (limbPivots.length === 0) {
+        let allNames = [];
+        model.traverse(c => { if (c.name) allNames.push(c.name); });
+        console.log('All nodes:', allNames);
+        boneDebug.innerHTML = '<strong style="color:#ff69b4">No limbs found. All nodes:</strong><br>' + allNames.map(n => '&nbsp;&nbsp;' + escHtmlLocal(n)).join('<br>') + '<br><br><span style="color:rgba(255,255,255,0.3)">Share these names so I can match the joints.</span>';
+        boneDebug.classList.add('visible');
+    } else {
+        boneDebug.innerHTML = '<strong style="color:#ff69b4">Active:</strong><br>' + limbPivots.map(p => '&nbsp;&nbsp;[' + p.type + '] ' + escHtmlLocal(p.name)).join('<br>');
+        boneDebug.classList.add('visible');
+        setTimeout(() => boneDebug.classList.remove('visible'), 6000);
+    }
+}
+
+function getDepth(obj, root) { let d = 0, c = obj; while (c && c !== root) { d++; c = c.parent; } return d; }
+function escHtmlLocal(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function animateLimbs(t, emoState) {
+    const spd = isSpeaking ? 2.2 : 1.0;
+    limbPivots.forEach(({ pivot, originalRot, type }) => {
+        const ox = originalRot.x, oz = originalRot.z;
+        switch (type) {
+            case 'arm_upper_l':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.sin(t * 4) * 0.5;
+                else if (emoState === 'reacting') {
+                    if (reactionState === 'happy') pivot.rotation.x = ox - 0.5 + Math.sin(t * 6) * 0.35;
+                    else if (reactionState === 'amazed') pivot.rotation.x = ox - 0.7 + Math.sin(t * 4) * 0.2;
+                    else if (reactionState === 'sad') pivot.rotation.x = ox + 0.2;
+                    else pivot.rotation.x = ox - 0.25 + Math.sin(t * 2) * 0.15;
+                } else if (isSpeaking) pivot.rotation.x = ox - 0.18 + Math.sin(t * 3.5 * spd) * 0.14;
+                else pivot.rotation.x = ox + Math.sin(t * 0.8) * 0.03;
+                pivot.rotation.z = oz + Math.sin(t * 0.5) * 0.02;
+                break;
+            case 'arm_middle_l':
+                if (emoState === 'reacting' && (reactionState === 'happy' || reactionState === 'amazed')) pivot.rotation.x = ox - 0.35 - Math.abs(Math.sin(t * 6)) * 0.45;
+                else if (isSpeaking) pivot.rotation.x = ox - 0.18 + Math.sin(t * 4 * spd) * 0.12;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'arm_lower_l':
+                if (emoState === 'reacting' && (reactionState === 'happy' || reactionState === 'amazed')) pivot.rotation.x = ox - 0.2 - Math.abs(Math.sin(t * 7)) * 0.3;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'arm_upper_r':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.sin(t * 4 + Math.PI) * 0.5;
+                else if (emoState === 'reacting') {
+                    if (reactionState === 'happy') pivot.rotation.x = ox - 0.5 + Math.sin(t * 6 + Math.PI) * 0.35;
+                    else if (reactionState === 'amazed') pivot.rotation.x = ox - 0.7 + Math.sin(t * 4 + Math.PI) * 0.2;
+                    else if (reactionState === 'sad') pivot.rotation.x = ox + 0.2;
+                    else pivot.rotation.x = ox - 0.25 + Math.sin(t * 2 + Math.PI) * 0.15;
+                } else if (isSpeaking) pivot.rotation.x = ox - 0.18 + Math.sin(t * 3.5 * spd + 1.2) * 0.14;
+                else pivot.rotation.x = ox + Math.sin(t * 0.8 + 1) * 0.03;
+                pivot.rotation.z = oz + Math.sin(t * 0.5 + 1) * 0.02;
+                break;
+            case 'arm_middle_r':
+                if (emoState === 'reacting' && (reactionState === 'happy' || reactionState === 'amazed')) pivot.rotation.x = ox - 0.35 - Math.abs(Math.sin(t * 6 + Math.PI)) * 0.45;
+                else if (isSpeaking) pivot.rotation.x = ox - 0.18 + Math.sin(t * 4 * spd + 1.2) * 0.12;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'arm_lower_r':
+                if (emoState === 'reacting' && (reactionState === 'happy' || reactionState === 'amazed')) pivot.rotation.x = ox - 0.2 - Math.abs(Math.sin(t * 7 + Math.PI)) * 0.3;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'leg_upper_l':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.sin(t * 4 + Math.PI) * 0.4;
+                else if (emoState === 'reacting' && reactionState === 'happy') pivot.rotation.x = ox + Math.sin(t * 5) * 0.08;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'leg_middle_l':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.max(0, Math.sin(t * 4 + Math.PI)) * 0.4;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'leg_lower_l':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.max(0, Math.sin(t * 4 + Math.PI)) * 0.25;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'leg_upper_r':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.sin(t * 4) * 0.4;
+                else if (emoState === 'reacting' && reactionState === 'happy') pivot.rotation.x = ox + Math.sin(t * 5 + Math.PI) * 0.08;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'leg_middle_r':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.max(0, Math.sin(t * 4)) * 0.4;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            case 'leg_lower_r':
+                if (emoState === 'walking') pivot.rotation.x = ox + Math.max(0, Math.sin(t * 4)) * 0.25;
+                else pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+                break;
+            default: pivot.rotation.x += (ox - pivot.rotation.x) * 0.1;
+        }
+    });
+}
+
+// ── LOAD MODEL ──
+let emoModel = null;
+const emoGroup = new THREE.Group();
+scene.add(emoGroup);
+
+const loader = new GLTFLoader();
+loader.load(MODEL_URL, (gltf) => {
+    emoModel = gltf.scene;
+    const box = new THREE.Box3().setFromObject(emoModel);
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z);
+    emoModel.scale.setScalar(2.0 / maxDim);
+    const scaledBox = new THREE.Box3().setFromObject(emoModel);
+    const center = scaledBox.getCenter(new THREE.Vector3());
+    emoModel.position.sub(center);
+    emoModel.position.y += scaledBox.getSize(new THREE.Vector3()).y / 2;
+    emoGroup.add(emoModel);
+    emoGroup.position.y = 4;
+    detectLimbs(emoModel);
+    modelLoaded = true;
+    loadingScreen.classList.add('hidden');
+    setTimeout(() => loadingScreen.style.display = 'none', 900);
+    startTime = Date.now();
+}, (progress) => {
+    if (progress.total > 0) loadingScreen.querySelector('p').textContent = 'loading Emo... ' + Math.round((progress.loaded / progress.total) * 100) + '%';
+}, (error) => {
+    console.error('Model load failed:', error);
+    loadingScreen.querySelector('p').textContent = 'failed to load model';
+    loadingScreen.querySelector('p').style.color = '#ff4444';
+});
+
+// ── STATE MACHINE ──
+let state = 'sleeping';
+let startTime = Date.now();
+const mouse = new THREE.Vector2(0, 0);
+let walkTime = 0;
+const chatY = 0, tableY = 0, tableX = 1.8;
+
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+window.addEventListener('mousemove', e => { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = -(e.clientY / innerHeight) * 2 + 1; });
+window.addEventListener('touchmove', e => { if (e.touches[0]) { mouse.x = (e.touches[0].clientX / innerWidth) * 2 - 1; mouse.y = -(e.touches[0].clientY / innerHeight) * 2 + 1; } }, { passive: true });
+
+function animate() {
+    requestAnimationFrame(animate);
+    if (!modelLoaded || isSleeping) { renderer.render(scene, camera); return; }
+
+    const t = (Date.now() - startTime) / 1000;
+    particles.rotation.y += 0.0002;
+    particles2.rotation.y -= 0.0001;
+    let breathY = Math.sin(t * 1.8) * 0.02;
+
+    if (state === 'sleeping' && t > 0.5) state = 'descending';
+    if (state === 'descending') {
+        emoGroup.position.y += (chatY - emoGroup.position.y) * 0.03;
+        emoGroup.rotation.z = Math.sin(t * 2) * 0.1;
+        if (Math.abs(emoGroup.position.y - chatY) < 0.05) { emoGroup.position.y = chatY; state = 'waking'; }
+    }
+    if (state === 'waking') { emoGroup.rotation.z += (0 - emoGroup.rotation.z) * 0.05; if (t > 4) state = 'tiltingLeft'; }
+    if (state === 'tiltingLeft') { emoGroup.rotation.z += (0.12 - emoGroup.rotation.z) * 0.05; if (t > 7) state = 'tiltingRight'; }
+    if (state === 'tiltingRight') { emoGroup.rotation.z += (-0.12 - emoGroup.rotation.z) * 0.05; if (t > 10) state = 'speaking'; }
+    if (state === 'speaking') {
+        emoGroup.rotation.z += (0 - emoGroup.rotation.z) * 0.06;
+        const g = window._initialGreeting || "hello. i'm emo. nice to meet you.";
+        uiText.innerHTML = g.replace(/\n/g, '<br>'); uiText.style.opacity = 1;
+        chatBar.style.opacity = 1; chatInput.focus();
+        if (t > 15) state = 'deciding';
+    }
+    if (state === 'deciding') {
+        const g = window._initialGreeting || "hello. i'm emo.";
+        uiText.innerHTML = g.replace(/\n/g, '<br>'); uiText.style.opacity = 1; chatBar.style.opacity = 1;
+        emoGroup.rotation.y = Math.sin(t * 2) * 0.1;
+        if (t > 18) state = 'walking';
+    }
+    if (state === 'walking') {
+        walkTime += 0.12;
+        emoGroup.position.x += (tableX - emoGroup.position.x) * 0.015;
+        breathY = Math.abs(Math.sin(walkTime * 2)) * 0.08;
+        emoGroup.rotation.z = Math.sin(walkTime) * 0.04;
+        emoGroup.position.y = chatY + breathY;
+        camera.position.x += (2 - camera.position.x) * 0.02;
+        camera.position.y += (1 - camera.position.y) * 0.02;
+        camera.position.z += (5.5 - camera.position.z) * 0.02;
+        camera.lookAt(2, 0, 0);
+        tableGroup.position.x += (1.8 - tableGroup.position.x) * 0.02;
+        if (t > 24) state = 'landing';
+    }
+    if (state === 'landing') {
+        walkTime = 0;
+        emoGroup.rotation.z += (0 - emoGroup.rotation.z) * 0.1;
+        emoGroup.position.x += (tableX - emoGroup.position.x) * 0.08;
+        camera.position.x += (1.8 - camera.position.x) * 0.05;
+        camera.position.y += (0.5 - camera.position.y) * 0.05;
+        camera.position.z += (4.5 - camera.position.z) * 0.05;
+        camera.lookAt(emoGroup.position.x, 0.5, 0);
+        if (Math.abs(emoGroup.position.x - tableX) < 0.02) {
+            emoGroup.position.x = tableX; state = 'tableIdle';
+            const g = window._initialGreeting || "hello. i'm emo. nice to meet you.";
+            setTimeout(() => speakText(g), 500);
+        }
+    }
+    if (state === 'tableIdle') {
+        emoGroup.rotation.y += (mouse.x * 0.5 - emoGroup.rotation.y) * 0.08;
+        emoGroup.rotation.x += (-mouse.y * 0.15 - emoGroup.rotation.x) * 0.08;
+        emoGroup.position.y = tableY + breathY;
+        emoGroup.rotation.z = Math.sin(t * 0.5) * 0.015;
+        steam.position.y = 0.5 + Math.sin(t * 2) * 0.2;
+        steam.material.opacity = 0.2 + Math.sin(t * 3) * 0.1;
+        flower.position.x = 1.5 + Math.sin(t * 1.5) * 0.01;
+    }
+    if (state === 'reacting') {
+        reactionTimer += 0.016;
+        uiText.innerHTML = currentReactionText.replace(/\n/g, '<br>'); uiText.style.opacity = 1;
+        emoGroup.position.y = tableY + breathY;
+        if (reactionState === 'happy') { emoGroup.rotation.z = Math.sin(reactionTimer * 4) * 0.05; emoGroup.position.y += Math.abs(Math.sin(reactionTimer * 5)) * 0.05; }
+        else if (reactionState === 'sad') { emoGroup.rotation.z = 0; emoGroup.position.y -= 0.03; }
+        else if (reactionState === 'amazed') { emoGroup.position.y += Math.sin(reactionTimer * 8) * 0.03; }
+        else { emoGroup.rotation.z += (0.15 - emoGroup.rotation.z) * 0.05; emoGroup.rotation.y = Math.sin(reactionTimer * 2) * 0.1; }
+        if (reactionTimer > 3) uiText.style.opacity = 0;
+        if (reactionTimer > 4.5) {
+            state = 'tableIdle'; reactionState = 'neutral'; chatBar.style.opacity = 1;
+            chatInput.disabled = false; chatInput.focus(); isWaiting = false;
+            emoGroup.rotation.z += (0 - emoGroup.rotation.z) * 0.1;
+        }
+    }
+
+    const limbState = (state === 'walking' || state === 'landing') ? 'walking' : state === 'reacting' ? 'reacting' : 'idle';
+    animateLimbs(t, limbState);
+
+    pinkGlow.position.x = emoGroup.position.x;
+    pinkGlow.position.y = emoGroup.position.y + 2;
+    renderer.render(scene, camera);
+}
+
+animate();
+</script>
+</body>
+</html>

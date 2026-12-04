@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMO — Depth Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c9a84c;--gold-g:rgba(201,168,76,0.12);--danger:#8b2500;--forest:#2d5a3d;--deep:#080808;--base:#0e0e0e;--card:#161412;--card-h:#1c1916;--bdr:#2a2520;--bdr-l:#3a342d;--parch:#e8e0d0;--muted:#7a7265;--dim:#4a4540}
+html,body{height:100%;overflow:hidden;background:var(--deep);color:var(--parch)}
+body{font-family:'Cormorant Garamond',serif;font-size:17px;line-height:1.6}
+::selection{background:rgba(201,168,76,0.3);color:#fff}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--bdr-l)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit}
+
+.bg-atmos{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 20% 50%,rgba(45,90,61,0.06) 0%,transparent 60%),
+  radial-gradient(ellipse at 80% 20%,rgba(201,168,76,0.04) 0%,transparent 50%),
+  radial-gradient(ellipse at 50% 100%,rgba(139,37,0,0.03) 0%,transparent 40%)}
+@keyframes fl{0%,100%{opacity:1}25%{opacity:.97}50%{opacity:1}75%{opacity:.95}}
+.flicker{animation:fl 4s ease-in-out infinite}
+@keyframes br{0%,100%{opacity:1}50%{opacity:.85}}
+.breathe{animation:br 8s ease-in-out infinite}
+.dust{position:fixed;width:2px;height:2px;background:rgba(201,168,76,0.15);border-radius:50%;pointer-events:none;z-index:1;animation:flt linear infinite}
+@keyframes flt{0%{transform:translateY(100vh) translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) translateX(30px);opacity:0}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes typeDot{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-6px);opacity:1}}
+
+.app-header{position:fixed;top:0;left:0;right:0;z-index:50;height:56px;background:rgba(14,14,14,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 16px;gap:12px}
+.app-header h1{font-family:'Cinzel',serif;font-weight:700;font-size:20px;color:var(--gold);letter-spacing:3px}
+.app-header .sub{font-size:11px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;font-family:'Cinzel',serif}
+
+.ctx-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;border:1px solid var(--bdr);background:#111;color:var(--muted);white-space:nowrap;font-family:'Cinzel',serif;letter-spacing:.5px}
+.ctx-pill .val{color:var(--gold)}
+.ctx-pills{display:flex;align-items:center;gap:8px;flex:1;justify-content:center}
+
+.moon-vis{width:18px;height:18px;border-radius:50%;background:var(--parch);position:relative;overflow:hidden;flex-shrink:0}
+.moon-vis .shadow{position:absolute;top:0;height:100%;background:#111;border-radius:50%;transition:left .5s}
+
+.sidebar{position:fixed;top:56px;right:0;bottom:0;width:380px;z-index:40;background:rgba(14,14,14,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-left:1px solid var(--bdr);overflow-y:auto;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);padding:20px}
+.sidebar.open{transform:translateX(0)}
+@media(min-width:1024px){.sidebar.open{box-shadow:-20px 0 60px rgba(0,0,0,0.5)}}
+.overlay{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.show{opacity:1;pointer-events:auto}
+
+.panel{margin-bottom:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:8px 0;border-bottom:1px solid #1a1816;margin-bottom:12px;user-select:none}
+.panel-head h3{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.panel-head svg{width:14px;height:14px;color:var(--dim);transition:transform .2s}
+.panel.collapsed .panel-body{display:none}
+.panel.collapsed .panel-head svg{transform:rotate(-90deg)}
+
+.progress-track{display:flex;align-items:center;gap:0;margin:12px 0;padding:0 4px}
+.progress-node{width:10px;height:10px;border-radius:50%;border:2px solid var(--bdr);background:transparent;flex-shrink:0;position:relative;z-index:1;transition:all .4s}
+.progress-node.active{border-color:var(--gold);background:var(--gold);box-shadow:0 0 10px rgba(201,168,76,0.4)}
+.progress-node.passed{border-color:#8b7535;background:#8b7535}
+.progress-line{flex:1;height:2px;background:var(--bdr);transition:background .4s}
+.progress-line.passed{background:#8b7535}
+.progress-labels{display:flex;justify-content:space-between;margin-top:4px}
+.progress-labels span{font-size:10px;color:var(--dim);font-family:'Cinzel',serif;letter-spacing:.5px;text-align:center;flex:1}
+.progress-labels span.active{color:var(--gold)}
+
+.day-sel{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.day-btn{padding:4px 8px;font-size:11px;font-family:'Cinzel',serif;letter-spacing:.5px;border:1px solid var(--bdr);background:transparent;color:var(--dim);border-radius:4px;cursor:pointer;transition:all .2s}
+.day-btn:hover{border-color:var(--bdr-l);color:var(--muted)}
+.day-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,0.06)}
+
+.task-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #1a1816;border-radius:6px;margin-bottom:6px;transition:all .2s}
+.task-item:hover{border-color:var(--bdr);background:#111}
+.task-item.done{opacity:.45}
+.task-item.done .task-text{text-decoration:line-through}
+.task-time{font-size:12px;color:var(--gold);font-family:'Cinzel',serif;min-width:44px}
+.task-text{flex:1;font-size:15px;color:var(--parch)}
+.task-check{width:16px;height:16px;border:1.5px solid var(--bdr-l);border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:transparent}
+.task-check:hover{border-color:var(--gold)}
+.task-check.checked{border-color:var(--gold);background:var(--gold)}
+.task-check.checked svg{display:block}
+.task-check svg{display:none;width:10px;height:10px;color:var(--deep)}
+.task-del{opacity:0;color:var(--dim);cursor:pointer;transition:all .15s;padding:2px}
+.task-item:hover .task-del{opacity:1}
+.task-del:hover{color:var(--danger)}
+
+.add-form{display:none;padding:8px 10px;border:1px dashed var(--bdr);border-radius:6px;margin-bottom:8px;gap:6px}
+.add-form.show{display:flex;flex-wrap:wrap}
+.add-form input{background:#111;border:1px solid var(--bdr);color:var(--parch);padding:5px 8px;border-radius:4px;font-family:'Cormorant Garamond',serif;font-size:15px;outline:none}
+.add-form input:focus{border-color:var(--bdr-l)}
+.add-form input[type="time"]{width:90px}
+.add-form input[type="text"]{flex:1;min-width:100px}
+.add-btn{padding:5px 12px;background:rgba(201,168,76,0.1);border:1px solid var(--bdr);color:var(--gold);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.5px;transition:all .2s}
+.add-btn:hover{background:rgba(201,168,76,0.2);border-color:var(--gold)}
+
+.ktabs{display:flex;gap:2px;margin-bottom:12px;flex-wrap:wrap}
+.ktab{padding:4px 10px;font-size:11px;font-family:'Cinzel',serif;letter-spacing:.5px;border:none;background:transparent;color:var(--dim);cursor:pointer;border-radius:4px 4px 0 0;border-bottom:2px solid transparent;transition:all .2s}
+.ktab:hover{color:var(--muted)}
+.ktab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ktab .badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#1a1816;font-size:9px;margin-left:4px;padding:0 4px}
+.ktab.active .badge{background:rgba(201,168,76,0.15)}
+
+.note-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #111;font-size:15px}
+.note-item .note-text{flex:1;color:var(--parch);line-height:1.4}
+.note-item .note-text.warn-text{color:#b8860b}
+.note-item .note-text.danger-text{color:var(--danger)}
+.note-del{color:var(--dim);cursor:pointer;padding:2px;flex-shrink:0;transition:color .15s}
+.note-del:hover{color:var(--danger)}
+.note-empty{color:var(--dim);font-size:14px;font-style:italic;padding:12px 0}
+
+.learn-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.learn-tag{font-size:11px;padding:2px 8px;border-radius:10px;font-family:'Cinzel',serif;letter-spacing:.3px}
+.learn-tag.can{background:rgba(45,90,61,0.15);color:#5a9a6d;border:1px solid rgba(45,90,61,0.3)}
+.learn-tag.cant{background:rgba(139,37,0,0.08);color:#7a4a30;border:1px solid rgba(139,37,0,0.2)}
+
+.chat-wrap{position:fixed;top:56px;left:0;right:0;bottom:0;display:flex;flex-direction:column;z-index:10}
+.messages{flex:1;overflow-y:auto;padding:24px 16px 8px}
+.msg-row{display:flex;margin-bottom:16px;animation:msgIn .3s ease-out}
+.msg-row.user{justify-content:flex-end}
+.msg-row.bot{justify-content:flex-start}
+.msg-bubble{max-width:75%;padding:14px 18px;border-radius:12px;position:relative;font-size:16px;line-height:1.65}
+.msg-row.user .msg-bubble{background:#1a1816;border:1px solid var(--bdr);border-bottom-right-radius:4px}
+.msg-row.bot .msg-bubble{background:#13110f;border:1px solid #1f1c18;border-left:3px solid var(--bdr);border-bottom-left-radius:4px}
+.msg-row.bot .msg-bubble.emotion-remembering{border-left-color:#8b7535}
+.msg-row.bot .msg-bubble.emotion-serious{border-left-color:var(--danger)}
+.msg-row.bot .msg-bubble.emotion-teaching{border-left-color:var(--forest)}
+.msg-row.bot .msg-bubble.emotion-theorizing{border-left-color:#6a5acd}
+.msg-row.bot .msg-bubble.emotion-warning{border-left-color:#b8860b}
+.msg-row.bot .msg-bubble.emotion-curious{border-left-color:var(--gold)}
+.msg-row.bot .msg-bubble.emotion-uncertain{border-left-color:#5a6a7a}
+.msg-name{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.msg-row.user .msg-name{color:var(--dim);text-align:right}
+.msg-row.bot .msg-name{color:#8b7535}
+.msg-time{font-size:11px;color:var(--dim);margin-top:6px}
+.msg-row.user .msg-time{text-align:right}
+.msg-bubble ol,.msg-bubble ul{padding-left:20px;margin:8px 0}
+.msg-bubble li{margin-bottom:4px}
+.msg-bubble strong{color:var(--gold);font-weight:600}
+.msg-bubble em{color:#b8a070;font-style:italic}
+
+.msg-greeting{max-width:90%;margin:0 auto 20px;text-align:center;padding:32px 28px;background:linear-gradient(135deg,rgba(201,168,76,0.04),rgba(45,90,61,0.03));border:1px solid var(--bdr);border-radius:16px;animation:msgIn .6s ease-out}
+.msg-greeting .greet-text{font-size:18px;line-height:1.7;color:var(--parch);font-style:italic}
+.msg-greeting .greet-label{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:#8b7535;text-transform:uppercase;margin-bottom:10px}
+
+.risk-banner{max-width:75%;margin:0 0 12px 0;padding:10px 14px;background:rgba(184,134,11,0.06);border:1px solid rgba(184,134,11,0.2);border-radius:8px;border-left:3px solid #b8860b;animation:msgIn .3s ease-out}
+.risk-banner.critical{border-left-color:var(--danger);background:rgba(139,37,0,0.06);border-color:rgba(139,37,0,0.2)}
+.risk-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.risk-banner:not(.critical) .risk-title{color:#b8860b}
+.risk-banner.critical .risk-title{color:var(--danger)}
+.risk-item{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+.typing{display:flex;align-items:center;gap:4px;padding:14px 18px;margin-bottom:16px;animation:msgIn .2s ease-out}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:typeDot 1.4s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+
+.input-area{padding:12px 16px 16px;border-top:1px solid #1a1816;background:rgba(14,14,14,0.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.input-wrap{display:flex;align-items:flex-end;gap:10px;max-width:800px;margin:0 auto}
+.input-wrap textarea{flex:1;background:#111;border:1px solid var(--bdr);color:var(--parch);padding:12px 16px;border-radius:10px;font-family:'Cormorant Garamond',serif;font-size:16px;line-height:1.5;resize:none;outline:none;min-height:44px;max-height:140px;transition:border-color .2s}
+.input-wrap textarea:focus{border-color:var(--bdr-l)}
+.input-wrap textarea::placeholder{color:var(--dim);font-style:italic}
+.send-btn{width:44px;height:44px;border-radius:10px;border:1px solid var(--bdr);background:rgba(201,168,76,0.08);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.send-btn:hover:not(:disabled){background:rgba(201,168,76,0.18);border-color:var(--gold)}
+.send-btn:disabled{opacity:.3;cursor:not-allowed}
+.send-btn svg{width:18px;height:18px}
+
+.icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.icon-btn:hover{border-color:var(--bdr);color:var(--muted);background:#111}
+
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);padding:10px 20px;border-radius:8px;font-size:14px;z-index:100;opacity:0;transition:all .3s;pointer-events:none;font-family:'Cinzel',serif;letter-spacing:.5px;border:1px solid var(--bdr);background:var(--card);color:var(--parch)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:rgba(139,37,0,0.3);color:#b85a3a}
+
+.next-step{padding:10px 12px;background:rgba(45,90,61,0.08);border:1px solid rgba(45,90,61,0.2);border-radius:8px;margin-top:8px;font-size:14px;color:#5a9a6d;line-height:1.4}
+.next-step .ns-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#4a6a50;margin-bottom:4px}
+
+.cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.cond-cell{padding:8px;background:#111;border-radius:6px}
+.cond-label{font-size:10px;color:var(--dim);font-family:'Cinzel',serif;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.cond-val{color:var(--parch)}
+
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.status-dot.ok{background:#5a9a6d}
+.status-dot.err{background:var(--danger)}
+.status-dot.warn{background:#b8860b}
+
+@media(min-width:1024px){
+  .sidebar{transform:translateX(0);box-shadow:-10px 0 40px rgba(0,0,0,0.3)}
+  .sidebar.closed{transform:translateX(100%);box-shadow:none}
+  .chat-wrap{right:380px;transition:right .35s cubic-bezier(.4,0,.2,1)}
+  .chat-wrap.full{right:0}
+  .overlay{display:none!important}
+  .app-header{right:380px;transition:right .35s cubic-bezier(.4,0,.2,1)}
+  .app-header.full{right:0}
+}
+@media(max-width:640px){
+  .sidebar{width:100%}
+  .msg-bubble{max-width:88%}
+  .ctx-pills{display:none!important}
+  .app-header h1{font-size:17px;letter-spacing:2px}
+  .app-header .sub{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .dust,.flicker,.breathe{animation:none!important}
+  .msg-row,.msg-greeting,.risk-banner{animation:none!important}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-atmos breathe"></div>
+<div id="dust-container"></div>
+
+<header class="app-header" id="appHeader">
+  <button class="icon-btn" id="sidebarBtn" aria-label="Toggle sidebar">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <h1 class="flicker">EMO</h1>
+  <span class="sub">Depth Protocol</span>
+  <div class="ctx-pills" id="ctxPills"></div>
+  <button class="icon-btn" id="clearBtn" aria-label="Clear conversation" title="Clear conversation">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+  </button>
+</header>
+
+<div class="chat-wrap" id="chatWrap">
+  <div class="messages" id="messages"></div>
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="msgInput" rows="1" placeholder="Speak to Emo..." aria-label="Message input"></textarea>
+      <button class="send-btn" id="sendBtn" disabled aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="sidebar closed" id="sidebar">
+  <div class="panel" id="conditionsPanel">
+    <div class="panel-head" data-panel="conditionsPanel"><h3>Current Conditions</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="panel-body" id="conditionsBody"></div>
+  </div>
+  <div class="panel" id="progressPanel">
+    <div class="panel-head" data-panel="progressPanel"><h3>Your Progress</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="panel-body" id="progressBody"></div>
+  </div>
+  <div class="panel" id="schedulePanel">
+    <div class="panel-head" data-panel="schedulePanel"><h3>Practice Schedule</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="panel-body" id="scheduleBody"></div>
+  </div>
+  <div class="panel" id="knowledgePanel">
+    <div class="panel-head" data-panel="knowledgePanel"><h3>Knowledge</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="panel-body" id="knowledgeBody"></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='emo_engine.php';
+const LEVELS=['Uninitiated','Neophyte','Apprentice','Adept','Practitioner'];
+const DAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+let state={
+  context:null,
+  schedule:{monday:[],tuesday:[],wednesday:[],thursday:[],friday:[],saturday:[],sunday:[]},
+  notes:{goals:[],ideas:[],reminders:[],wealth_plan:[],spells_learned:[],ingredients_collected:[],warnings_issued:[],breakthroughs:[]},
+  chatId:null,
+  sending:false,
+  sidebarOpen:window.innerWidth>=1024,
+  selectedDay:'',
+  activeTab:'spells'
+};
+
+const $=id=>document.getElementById(id);
+const messagesEl=$('messages'),msgInput=$('msgInput'),sendBtn=$('sendBtn');
+const sidebar=$('sidebar'),overlay=$('overlay'),chatWrap=$('chatWrap');
+const appHeader=$('appHeader'),toastEl=$('toast');
+
+function createDust(){
+  const c=$('dust-container');
+  for(let i=0;i<25;i++){
+    const d=document.createElement('div');
+    d.className='dust';
+    d.style.left=Math.random()*100+'%';
+    d.style.animationDuration=(15+Math.random()*25)+'s';
+    d.style.animationDelay=Math.random()*20+'s';
+    d.style.width=d.style.height=(1+Math.random()*2)+'px';
+    c.appendChild(d);
+  }
+}
+
+function moonHTML(p){
+  const l=p.toLowerCase();
+  let sl='0%',sw='100%';
+  if(l.includes('new moon')){sw='100%';sl='0%'}
+  else if(l.includes('waxing crescent')){sw='75%';sl='75%'}
+  else if(l.includes('first quarter')){sw='50%';sl='50%'}
+  else if(l.includes('waxing gibbous')){sw='25%';sl='25%'}
+  else if(l.includes('full moon')){sw='0%';sl='100%'}
+  else if(l.includes('waning gibbous')){sw='25%';sl='0%'}
+  else if(l.includes('last quarter')){sw='50%';sl='0%'}
+  else if(l.includes('waning crescent')){sw='75%';sl='0%'}
+  return'<div class="moon-vis"><div class="shadow" style="left:'+sl+';width:'+sw+'"></div></div>';
+}
+
+function fmt(t){
+  let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  h=h.replace(/^### (.+)$/gm,'<strong style="font-size:15px;display:block;margin:10px 0 4px">$1</strong>');
+  h=h.replace(/^## (.+)$/gm,'<strong style="font-size:16px;display:block;margin:12px 0 6px;color:#c9a84c">$1</strong>');
+  h=h.replace(/^(\d+)\. (.+)$/gm,'<li style="margin-left:16px;margin-bottom:3px">$2</li>');
+  h=h.replace(/^- (.+)$/gm,'<li style="margin-left:16px;margin-bottom:3px;list-style:disc">$1</li>');
+  h=h.replace(/\n\n/g,'</p><p style="margin-top:8px">');
+  h=h.replace(/\n/g,'<br>');
+  return'<p>'+h+'</p>';
+}
+
+function toast(m,err){
+  toastEl.textContent=m;
+  toastEl.className='toast show'+(err?' err':'');
+  setTimeout(()=>toastEl.className='toast',3500);
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+async function api(d){
+  try{
+    const r=await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(d)
+    });
+    if(!r.ok){
+      const txt=await r.text();
+      console.error('API HTTP error:',r.status,txt);
+      return{success:false,error:'HTTP_'+r.status};
+    }
+    return await r.json();
+  }catch(e){
+    console.error('API fetch error:',e);
+    toast('Connection lost — is emo_engine.php running?',true);
+    return null;
+  }
+}
+
+async function apiGet(p){
+  try{
+    const r=await fetch(API+'?'+new URLSearchParams(p));
+    if(!r.ok){
+      const txt=await r.text();
+      console.error('GET HTTP error:',r.status,txt);
+      return null;
+    }
+    return await r.json();
+  }catch(e){
+    console.error('GET fetch error:',e);
+    return null;
+  }
+}
+
+function levelColor(l){
+  return{Uninitiated:'#4a4540',Neophyte:'#5a9a6d',Apprentice:'#c9a84c',Adept:'#b8860b',Practitioner:'#e8e0d0'}[l]||'#4a4540';
+}
+
+async function loadContext(){
+  const d=await apiGet({action:'context'});
+  if(!d){
+    messagesEl.innerHTML='<div style="text-align:center;padding:60px 20px;color:var(--dim);font-style:italic">Cannot reach emo_engine.php. Make sure both files are in the same folder and PHP is running.</div>';
+    return;
+  }
+  state.context=d;
+  state.selectedDay=d.day;
+  state.notes.spells_learned=d.spells_learned||[];
+  state.notes.ingredients_collected=d.ingredients||[];
+  state.notes.warnings_issued=d.warnings||[];
+  state.notes.breakthroughs=d.breakthroughs||[];
+
+  $('ctxPills').innerHTML=
+    moonHTML(d.moon_phase)+
+    '<span class="ctx-pill"><span class="val">'+d.time+'</span></span>'+
+    '<span class="ctx-pill">'+d.day_ruler+' &middot; <span class="val">'+d.planetary_hour+'</span></span>'+
+    '<span class="ctx-pill" style="border-color:'+levelColor(d.student_level)+';color:'+levelColor(d.student_level)+'">'+d.student_level+'</span>';
+
+  renderConditions(d);
+  renderProgress(d);
+  await loadSchedule();
+  renderKnowledge();
+}
+
+async function loadSchedule(){
+  const d=await apiGet({action:'schedule',day:state.selectedDay});
+  if(d)state.schedule[state.selectedDay]=d;
+}
+
+function renderConditions(c){
+  $('conditionsBody').innerHTML=
+    '<div class="cond-grid">'+
+      '<div class="cond-cell"><div class="cond-label">Time</div><div class="cond-val">'+c.time+' &middot; '+c.period+'</div></div>'+
+      '<div class="cond-cell"><div class="cond-label">Date</div><div class="cond-val">'+c.date+'</div></div>'+
+      '<div class="cond-cell"><div class="cond-label">Moon</div><div class="cond-val" style="font-size:13px">'+c.moon_phase+'</div></div>'+
+      '<div class="cond-cell"><div class="cond-label">Planetary</div><div class="cond-val">'+c.day_ruler+' day &middot; <span style="color:#c9a84c">'+c.planetary_hour+'</span> hour</div></div>'+
+    '</div>';
+}
+
+function renderProgress(c){
+  const idx=LEVELS.indexOf(c.student_level);
+  const nodes=LEVELS.map((l,i)=>
+    '<div class="progress-node'+(i<idx?' passed':'')+(i===idx?' active':'')+'"></div>'+
+    (i<LEVELS.length-1?'<div class="progress-line'+(i<idx?' passed':'')+'"></div>':'')
+  ).join('');
+  const labels=LEVELS.map((l,i)=>
+    '<span class="'+(i===idx?' active':'')+'">'+l+'</span>'
+  ).join('');
+  $('progressBody').innerHTML=
+    '<div style="text-align:center;margin-bottom:4px">'+
+      '<span style="font-family:Cinzel,serif;font-size:14px;color:'+levelColor(c.student_level)+';letter-spacing:2px">'+c.student_level+'</span>'+
+    '</div>'+
+    '<div class="progress-track">'+nodes+'</div>'+
+    '<div class="progress-labels">'+labels+'</div>'+
+    '<div style="margin-top:12px"><div class="cond-label" style="margin-bottom:6px">Can Learn</div>'+
+      '<div class="learn-tags">'+c.can_learn.map(t=>'<span class="learn-tag can">'+t.replace(/_/g,' ')+'</span>').join('')+'</div>'+
+    '</div>'+
+    (c.cannot_learn.length?
+      '<div style="margin-top:8px"><div class="cond-label" style="margin-bottom:6px">Not Yet</div>'+
+        '<div class="learn-tags">'+c.cannot_learn.map(t=>'<span class="learn-tag cant">'+t.replace(/_/g,' ')+'</span>').join('')+'</div>'+
+      '</div>':''
+    )+
+    '<div class="next-step"><div class="ns-label">Next Step</div>'+c.next_step+'</div>';
+}
+
+function renderSchedule(){
+  const day=state.selectedDay;
+  const tasks=state.schedule[day]||[];
+  const btns=DAYS.map(d=>
+    '<button class="day-btn'+(d===day?' active':'')+'" data-day="'+d+'">'+d.slice(0,3)+'</button>'
+  ).join('');
+  const th=tasks.length===0?
+    '<div class="note-empty">Nothing scheduled</div>':
+    tasks.map(t=>
+      '<div class="task-item'+(t.done?' done':'')+'">'+
+        '<span class="task-time">'+esc(t.time)+'</span>'+
+        '<span class="task-text">'+esc(t.task)+'</span>'+
+        '<div class="task-check'+(t.done?' checked':'')+'" data-id="'+t.id+'" data-day="'+day+'">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'+
+        '</div>'+
+        '<div class="task-del" data-id="'+t.id+'" data-day="'+day+'">'+
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'+
+        '</div>'+
+      '</div>'
+    ).join('');
+
+  $('scheduleBody').innerHTML=
+    '<div class="day-sel">'+btns+'</div>'+
+    '<div id="taskList">'+th+'</div>'+
+    '<div class="add-form" id="addTaskForm">'+
+      '<input type="time" id="taskTime" value="09:00">'+
+      '<input type="text" id="taskText" placeholder="Practice task...">'+
+      '<button class="add-btn" id="addTaskBtn">Add</button>'+
+      '<button class="add-btn" id="cancelTaskBtn" style="color:#7a7265;border-color:#2a2520">Cancel</button>'+
+    '</div>'+
+    '<button class="add-btn" id="showAddTask" style="width:100%;margin-top:4px;padding:8px">+ Add Task</button>';
+
+  bindSchedule();
+}
+
+function bindSchedule(){
+  document.querySelectorAll('.day-btn').forEach(b=>
+    b.addEventListener('click',async()=>{
+      state.selectedDay=b.dataset.day;
+      const d=await apiGet({action:'schedule',day:state.selectedDay});
+      if(d)state.schedule[state.selectedDay]=d;
+      renderSchedule();
+    })
+  );
+  const sb=$('showAddTask');
+  if(sb)sb.addEventListener('click',()=>{
+    sb.style.display='none';
+    $('addTaskForm').classList.add('show');
+    $('taskText').focus();
+  });
+  const ab=$('addTaskBtn');
+  if(ab)ab.addEventListener('click',addTask);
+  const cb=$('cancelTaskBtn');
+  if(cb)cb.addEventListener('click',()=>{
+    $('addTaskForm').classList.remove('show');
+    if(sb)sb.style.display='';
+  });
+  const tt=$('taskText');
+  if(tt)tt.addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+  document.querySelectorAll('.task-check').forEach(c=>
+    c.addEventListener('click',()=>toggleTask(c.dataset.day,c.dataset.id))
+  );
+  document.querySelectorAll('.task-del').forEach(d=>
+    d.addEventListener('click',()=>deleteTask(d.dataset.day,d.dataset.id))
+  );
+}
+
+async function addTask(){
+  const text=$('taskText').value.trim();
+  const time=$('taskTime').value;
+  if(!text)return;
+  const r=await api({action:'add_task',day:state.selectedDay,task:text,time:time});
+  if(r&&r.success){
+    state.schedule=Object.assign(state.schedule,r.schedule);
+    renderSchedule();
+  }
+}
+
+async function toggleTask(day,id){
+  const r=await api({action:'toggle_task',day:day,task_id:id});
+  if(r&&r.success){
+    state.schedule=Object.assign(state.schedule,r.schedule);
+    renderSchedule();
+  }
+}
+
+async function deleteTask(day,id){
+  const r=await api({action:'delete_task',day:day,task_id:id});
+  if(r&&r.success){
+    state.schedule=Object.assign(state.schedule,r.schedule);
+    renderSchedule();
+  }
+}
+
+function renderKnowledge(){
+  const n=state.notes;
+  const tabs=[
+    {key:'spells',label:'Spells',data:n.spells_learned||[],type:'spells_learned'},
+    {key:'ingredients',label:'Ingredients',data:n.ingredients_collected||[],type:'ingredients_collected'},
+    {key:'warnings',label:'Warnings',data:n.warnings_issued||[],type:'warnings_issued',color:'warn-text',noAdd:true},
+    {key:'breakthroughs',label:'Insights',data:n.breakthroughs||[],type:'breakthroughs'},
+    {key:'goals',label:'Goals',data:n.goals||[],type:'goals'},
+    {key:'ideas',label:'Ideas',data:n.ideas||[],type:'ideas'}
+  ];
+  const tb=tabs.map(t=>
+    '<button class="ktab'+(state.activeTab===t.key?' active':'')+'" data-tab="'+t.key+'">'+
+      t.label+'<span class="badge">'+t.data.length+'</span>'+
+    '</button>'
+  ).join('');
+  const active=tabs.find(t=>t.key===state.activeTab)||tabs[0];
+  const ih=active.data.length===0?
+    '<div class="note-empty">None yet</div>':
+    active.data.map((item,i)=>
+      '<div class="note-item">'+
+        '<span class="note-text '+(active.color||'')+'">'+esc(item)+'</span>'+
+        (!active.noAdd?
+          '<span class="note-del" data-type="'+active.type+'" data-idx="'+i+'">'+
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'+
+          '</span>':''
+        )+
+      '</div>'
+    ).join('');
+
+  const am={spells:'add_spell_learned',ingredients:'add_ingredient',breakthroughs:'add_breakthrough',goals:'add_goal',ideas:'add_idea'};
+  const an=am[active.key];
+
+  $('knowledgeBody').innerHTML=
+    '<div class="ktabs">'+tb+'</div>'+
+    '<div id="kItems">'+ih+'</div>'+
+    (an?
+      '<div class="add-form" id="addNoteForm">'+
+        '<input type="text" id="noteText" placeholder="Add '+active.label.toLowerCase()+'..." style="flex:1">'+
+        '<button class="add-btn" id="addNoteBtn">Add</button>'+
+        '<button class="add-btn" id="cancelNoteBtn" style="color:#7a7265;border-color:#2a2520">Cancel</button>'+
+      '</div>'+
+      '<button class="add-btn" id="showAddNote" style="width:100%;margin-top:8px;padding:8px">+ Add '+active.label.slice(0,-1)+'</button>'
+    :'');
+
+  bindKnowledge(tabs,an);
+}
+
+function bindKnowledge(tabs,an){
+  document.querySelectorAll('.ktab').forEach(b=>
+    b.addEventListener('click',()=>{state.activeTab=b.dataset.tab;renderKnowledge()})
+  );
+  const sb=$('showAddNote');
+  const ab=$('addNoteBtn');
+  const cb=$('cancelNoteBtn');
+  const nt=$('noteText');
+
+  if(sb)sb.addEventListener('click',()=>{
+    sb.style.display='none';
+    $('addNoteForm').classList.add('show');
+    if(nt)nt.focus();
+  });
+  if(ab)ab.addEventListener('click',async()=>{
+    const text=nt?nt.value.trim():'';
+    if(!text)return;
+    const r=await api({action:an,text:text});
+    if(r&&r.success&&r.notes){
+      const km={
+        add_spell_learned:'spells_learned',
+        add_ingredient:'ingredients_collected',
+        add_breakthrough:'breakthroughs',
+        add_goal:'goals',
+        add_idea:'ideas'
+      };
+      const sk=km[an];
+      if(sk)state.notes[sk]=r.notes[sk]||[];
+      renderKnowledge();
+    }
+  });
+  if(cb)cb.addEventListener('click',()=>{
+    $('addNoteForm').classList.remove('show');
+    if(sb)sb.style.display='';
+  });
+  if(nt)nt.addEventListener('keydown',e=>{if(e.key==='Enter'&&ab)ab.click()});
+  document.querySelectorAll('.note-del').forEach(d=>
+    d.addEventListener('click',async()=>{
+      const r=await api({action:'delete_note',type:d.dataset.type,index:parseInt(d.dataset.idx)});
+      if(r&&r.success&&r.notes){
+        state.notes[d.dataset.type]=r.notes[d.dataset.type]||[];
+        renderKnowledge();
+      }
+    })
+  );
+}
+
+function addMessage(name,text,from,time,emotion){
+  const div=document.createElement('div');
+  div.className='msg-row '+(from==='user'?'user':'bot');
+  div.innerHTML=
+    '<div class="msg-bubble'+(emotion?' emotion-'+emotion:'')+'">'+
+      '<div class="msg-name">'+esc(name)+'</div>'+
+      (from==='bot'?fmt(text):esc(text))+
+      '<div class="msg-time">'+esc(time)+'</div>'+
+    '</div>';
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+
+function addGreeting(text){
+  const div=document.createElement('div');
+  div.className='msg-greeting';
+  div.innerHTML=
+    '<div class="greet-label">Emo</div>'+
+    '<div class="greet-text">'+fmt(text)+'</div>';
+  messagesEl.appendChild(div);
+}
+
+function addRiskBanner(risks){
+  const cr=risks.some(r=>r.level==='CRITICAL');
+  const div=document.createElement('div');
+  div.className='risk-banner'+(cr?' critical':'');
+  div.innerHTML=
+    '<div class="risk-title">'+(cr?'Critical Risk':'Risk Assessment')+'</div>'+
+    risks.map(r=>'<div class="risk-item"><strong>'+esc(r.level)+':</strong> '+esc(r.reason)+'</div>').join('');
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+
+function showTyping(){
+  const div=document.createElement('div');
+  div.className='typing';
+  div.id='typingIndicator';
+  div.innerHTML='<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+
+function hideTyping(){const t=$('typingIndicator');if(t)t.remove()}
+
+function now(){return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false})}
+
+async function sendMessage(){
+  const text=msgInput.value.trim();
+  if(!text||state.sending)return;
+  state.sending=true;
+  sendBtn.disabled=true;
+  msgInput.value='';
+  msgInput.style.height='auto';
+  addMessage('Blake',text,'user',now());
+  showTyping();
+
+  const r=await api({action:'chat',message:text,chat_id:state.chatId});
+  hideTyping();
+  state.sending=false;
+
+  if(!r){
+    toast('No response from server',true);
+    sendBtn.disabled=true;
+    return;
+  }
+
+  if(r.success){
+    state.chatId=r.chat_id;
+    if(r.risks&&r.risks.length>0)addRiskBanner(r.risks);
+    addMessage('Emo',r.reply,'bot',now(),r.emotion);
+    if(r.source==='fallback'&&r.fallback_for){
+      console.log('Fallback used because:',r.fallback_for);
+      if(r.fallback_for==='NO_API_KEY'){
+        toast('No API key set — using offline responses',true);
+      }
+    }
+    if(r.student_level&&state.context&&r.student_level!==state.context.student_level){
+      toast('Level advanced: '+r.student_level);
+      loadContext();
+    }
+  }else{
+    toast(r.error||'Something went wrong',true);
+  }
+
+  sendBtn.disabled=msgInput.value.trim()==='';
+}
+
+function toggleSidebar(){
+  state.sidebarOpen=!state.sidebarOpen;
+  if(window.innerWidth>=1024){
+    sidebar.classList.toggle('closed',!state.sidebarOpen);
+    chatWrap.classList.toggle('full',!state.sidebarOpen);
+    appHeader.classList.toggle('full',!state.sidebarOpen);
+  }else{
+    sidebar.classList.toggle('open',state.sidebarOpen);
+    overlay.classList.toggle('show',state.sidebarOpen);
+  }
+}
+
+document.addEventListener('click',e=>{
+  const h=e.target.closest('.panel-head');
+  if(h)h.closest('.panel').classList.toggle('collapsed');
+});
+
+async function clearChat(){
+  if(!confirm('Clear all messages?'))return;
+  await api({action:'clear_chat'});
+  messagesEl.innerHTML='';
+  state.chatId=null;
+  if(state.context)addGreeting(state.context.greeting);
+  toast('Conversation cleared');
+}
+
+msgInput.addEventListener('input',()=>{
+  msgInput.style.height='auto';
+  msgInput.style.height=Math.min(msgInput.scrollHeight,140)+'px';
+  sendBtn.disabled=msgInput.value.trim()==='';
+});
+
+msgInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+
+sendBtn.addEventListener('click',sendMessage);
+ $('sidebarBtn').addEventListener('click',toggleSidebar);
+overlay.addEventListener('click',toggleSidebar);
+ $('clearBtn').addEventListener('click',clearChat);
+
+window.addEventListener('resize',()=>{
+  const d=window.innerWidth>=1024;
+  if(d){
+    overlay.classList.remove('show');
+    sidebar.classList.remove('open');
+    if(state.sidebarOpen){
+      sidebar.classList.remove('closed');
+      chatWrap.classList.remove('full');
+      appHeader.classList.remove('full');
+    }
+  }else{
+    sidebar.classList.remove('closed');
+    sidebar.classList.remove('open');
+    chatWrap.classList.remove('full');
+    appHeader.classList.remove('full');
+    overlay.classList.remove('show');
+  }
+});
+
+async function init(){
+  createDust();
+
+  // Diagnostic check first
+  const diag=await apiGet({action:'diag'});
+  if(!diag){
+    messagesEl.innerHTML=
+      '<div style="text-align:center;padding:80px 20px">'+
+        '<div style="font-family:Cinzel,serif;font-size:14px;color:var(--danger);letter-spacing:2px;margin-bottom:16px">CONNECTION FAILED</div>'+
+        '<div style="color:var(--muted);max-width:400px;margin:0 auto;line-height:1.7">'+
+          'Cannot reach <strong style="color:var(--parch)">emo_engine.php</strong>.<br><br>'+
+          'Make sure both files are in the <strong style="color:var(--parch)">same folder</strong> and you are opening <strong style="color:var(--parch)">index.html through a PHP server</strong> (not file://).<br><br>'+
+          '<span style="color:var(--dim)">Options:</span><br>'+
+          '• XAMPP/WAMP/MAMP — put files in htdocs/www, visit localhost<br>'+
+          '• PHP built-in server — run: php -S localhost:8000<br>'+
+          '• Any web host with PHP 7.4+'+
+        '</div>'+
+      '</div>';
+    return;
+  }
+
+  console.log('Diagnostics:',diag);
+
+  if(window.innerWidth>=1024&&state.sidebarOpen){
+    sidebar.classList.remove('closed');
+    chatWrap.classList.remove('full');
+    appHeader.classList.remove('full');
+  }
+
+  await loadContext();
+  if(state.context)addGreeting(state.context.greeting);
+}
+
+init();
+setInterval(loadContext,60000);
+</script>
+</body>
+</html>

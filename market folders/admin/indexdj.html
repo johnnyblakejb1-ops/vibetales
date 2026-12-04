@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emo Bot - Modern Sweetheart</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000000 100%);
+            overflow: hidden; 
+            font-family: 'Courier New', Courier, monospace; 
+        }
+        canvas { display: block; }
+        
+        #ui-layer {
+            position: absolute;
+            bottom: 8%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #speech-ui {
+            color: #ffffff;
+            font-size: 22px;
+            letter-spacing: 2px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            text-shadow: 0 0 15px #ffffff, 0 0 30px rgba(255, 182, 193, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 0 20px;
+            min-height: 60px;
+            font-weight: 300;
+        }
+
+        #chat-box {
+            display: flex;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: auto;
+            align-items: center;
+        }
+
+        #chat-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            outline: none;
+            border-radius: 20px;
+            width: 300px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+        #chat-input:disabled { opacity: 0.5; cursor: not-allowed; }
+        #chat-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+        #send-btn {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+            transition: transform 0.1s;
+        }
+        #send-btn:active { transform: scale(0.95); }
+        #send-btn:disabled { background: #555; cursor: not-allowed; box-shadow: none; }
+
+        #sound-toggle {
+            background: rgba(255, 105, 180, 0.2);
+            border: 1px solid #ff69b4;
+            color: #ff69b4;
+            padding: 12px 15px;
+            font-size: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.3);
+            transition: all 0.3s;
+            pointer-events: auto;
+        }
+        #sound-toggle:hover {
+            background: rgba(255, 105, 180, 0.4);
+            transform: scale(1.05);
+        }
+        #sound-toggle.muted {
+            background: rgba(100, 100, 100, 0.2);
+            border-color: #666;
+            color: #666;
+            box-shadow: none;
+        }
+
+        #speaking-indicator {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff69b4;
+            font-size: 16px;
+            letter-spacing: 3px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            text-shadow: 0 0 10px #ff69b4;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            #speech-ui { font-size: 16px; }
+            #chat-input { width: 200px; font-size: 15px; padding: 10px 12px; }
+            #send-btn { padding: 10px 14px; font-size: 15px; }
+            #sound-toggle { padding: 10px 12px; font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="speaking-indicator">🔊 Emoooo...</div>
+
+<div id="ui-layer">
+    <div id="speech-ui">Hello, i'm Emo.<br>Nice to meet you <br>who are you?</div>
+    <div id="chat-box">
+        <input type="text" id="chat-input" placeholder="type here..." autocomplete="off">
+        <button id="send-btn">SEND</button>
+        <button id="sound-toggle" onclick="toggleSound()">🔊</button>
+    </div>
+</div>
+
+<script>
+    let chatId = localStorage.getItem("emo_chat_id") || null;
+    let isWaitingForAPI = false;
+    
+    let soundEnabled = true;
+    let currentUtterance = null;
+
+    function detectEmotion(text) {
+        const lower = text.toLowerCase();
+        if (lower.includes("sad") || lower.includes("sorry") || lower.includes("cry") || lower.includes("alone") || lower.includes("miss")) return "sad";
+        if (lower.includes("love") || lower.includes("happy") || lower.includes("hehe") || lower.includes("blush") || lower.includes("cute") || lower.includes("pretty")) return "happy";
+        if (lower.includes("wow") || lower.includes("cool") || lower.includes("awesome") || lower.includes("neon") || lower.includes("hack")) return "amazed";
+        return "curious";
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('sound-toggle');
+        
+        if (soundEnabled) {
+            btn.classList.remove('muted');
+            btn.innerHTML = '🔊';
+            showNotification('🔊 Sound ON');
+        } else {
+            btn.classList.add('muted');
+            btn.innerHTML = '🔇';
+            window.speechSynthesis.cancel();
+            document.getElementById('speaking-indicator').style.opacity = 0;
+            if (window.setSpeakingMode) window.setSpeakingMode(false);
+            showNotification('🔇 Sound OFF');
+        }
+    }
+
+    function showNotification(text) {
+        const notif = document.createElement('div');
+        notif.style.cssText = `
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.9), rgba(255, 20, 147, 0.9));
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            z-index: 1000;
+            animation: fadeOut 2s forwards;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+        `;
+        notif.textContent = text;
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 2000);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes fadeOut { 0% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }`;
+    document.head.appendChild(style);
+
+    function speakText(text, emotion = 'neutral') {
+        if (!soundEnabled || !window.speechSynthesis) return;
+
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        currentUtterance = utterance;
+
+        const cleanText = text.replace(/<br\s*\/?>/gi, '. ').replace(/[^a-zA-Z0-9\s\.\,\!\?\\'\"\-\_\:\;]/g, '');
+        utterance.text = cleanText;
+
+        const voices = window.speechSynthesis.getVoices();
+        
+        const preferredVoices = [
+            'Google UK English Female',
+            'Microsoft Zira',
+            'Samantha',
+            'Victoria',
+            'Karen',
+            'Microsoft Hazel',
+            'Moira',
+            'Female',
+            'English'
+        ];
+
+        let selectedVoice = null;
+        for (let pref of preferredVoices) {
+            selectedVoice = voices.find(v => v.name.includes(pref));
+            if (selectedVoice) break;
+        }
+
+        if (!selectedVoice) {
+            selectedVoice = voices.find(v => 
+                v.lang.startsWith('en') && 
+                (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('woman'))
+            );
+        }
+
+        if (!selectedVoice) {
+            selectedVoice = voices.find(v => v.lang.startsWith('en'));
+        }
+
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+        }
+
+        switch(emotion) {
+            case 'happy':
+                utterance.pitch = 1.18;
+                utterance.rate = 1.02;
+                break;
+            case 'sad':
+                utterance.pitch = 0.88;
+                utterance.rate = 0.88;
+                break;
+            case 'amazed':
+                utterance.pitch = 1.22;
+                utterance.rate = 1.08;
+                break;
+            default:
+                utterance.pitch = 1.05;
+                utterance.rate = 0.92;
+        }
+
+        utterance.volume = 1.0;
+        utterance.pitch += (Math.random() * 0.03 - 0.015);
+
+        utterance.onstart = () => {
+            console.log('🔊 Emo started speaking:', cleanText.substring(0, 30) + '...');
+            document.getElementById('speaking-indicator').style.opacity = 1;
+            if (window.setSpeakingMode) window.setSpeakingMode(true);
+        };
+
+        utterance.onend = () => {
+            console.log('✅ Emo finished speaking');
+            document.getElementById('speaking-indicator').style.opacity = 0;
+            if (window.setSpeakingMode) window.setSpeakingMode(false);
+        };
+
+        utterance.onerror = (event) => {
+            console.error('❌ Speech error:', event);
+            document.getElementById('speaking-indicator').style.opacity = 0;
+            if (window.setSpeakingMode) window.setSpeakingMode(false);
+        };
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = () => {
+            console.log('🎤 Voices loaded:', window.speechSynthesis.getVoices().length);
+        };
+        window.speechSynthesis.getVoices();
+    }
+
+    window.processUserInput = async function(text) {
+        if (isWaitingForAPI || text.trim() === "") return;
+        isWaitingForAPI = true;
+        
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        chatInput.disabled = true;
+        sendBtn.disabled = true;
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+
+        if (window.setBotSleepMode) window.setBotSleepMode(true);
+        
+        window.triggerReaction("curious", "...");
+        chatInput.value = "";
+
+        try {
+            const response = await fetch('emo_engine.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    message: text
+                })
+            });
+
+            const data = await response.json();
+
+            if (!data.success) throw new Error("Server error");
+
+            chatId = data.chat_id;
+            localStorage.setItem("emo_chat_id", chatId);
+
+            if (data.reply) {
+                setTimeout(() => {
+                    if (window.setBotSleepMode) window.setBotSleepMode(false);
+                    
+                    const emotion = detectEmotion(data.reply);
+                    
+                    window.triggerReaction(emotion, data.reply);
+                    
+                    speakText(data.reply, emotion);
+                    
+                    resetInput();
+                }, 1000);
+            } else {
+                throw new Error("No reply in response");
+            }
+
+        } catch (error) {
+            console.error("Error:", error);
+            if (window.setBotSleepMode) window.setBotSleepMode(false);
+            window.triggerReaction("sad", "uh oh... my brain glitched. try again?");
+            
+            speakText("uh oh... my brain glitched. try again?", "sad");
+            
+            resetInput();
+        }
+    };
+
+    function resetInput() {
+        isWaitingForAPI = false;
+        document.getElementById('chat-input').disabled = false;
+        document.getElementById('send-btn').disabled = false;
+        document.getElementById('chat-input').focus();
+    }
+</script>
+
+<!-- EMO'S BODY - SOFT WHITE + O-SHAPED MOUTH -->
+<script type="module">
+    import * as THREE from 'https://cdn.skypack.dev/three@0.132.2';
+
+    const uiText = document.getElementById('speech-ui');
+    const chatBox = document.getElementById('chat-box');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    let reactionState = "neutral"; 
+    let currentReactionText = ""; 
+    let reactionTimer = 0;
+    let isSleeping = false;
+    let isSpeaking = false;
+
+    window.setBotSleepMode = function(sleep) {
+        isSleeping = sleep;
+        if (sleep) {
+            renderer.setPixelRatio(0.5);
+        } else {
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        }
+    };
+
+    window.setSpeakingMode = function(speaking) {
+        isSpeaking = speaking;
+    };
+
+    window.triggerReaction = function(emotion, text) {
+        reactionState = emotion;
+        state = "reacting";
+        currentReactionText = text;
+        reactionTimer = 0;
+        chatBox.style.opacity = 0;
+    };
+
+    sendBtn.addEventListener('click', () => window.processUserInput(chatInput.value));
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') window.processUserInput(chatInput.value); });
+
+    // --- 3D SCENE SETUP ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0.5, 4.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // *** SOFTENED MATERIALS - Less Bright! ***
+    // Body - pure white but with reduced emission (softer glow)
+    const bodyMat = new THREE.MeshStandardMaterial({ 
+        color: 0xffffff,
+        roughness: 0.55,          // Increased from 0.35 (less shiny)
+        metalness: 0.02,          // Reduced from 0.05 (less metallic)
+        emissive: 0x000000,       // REMOVED self-glow (was causing brightness)
+        emissiveIntensity: 0      // No inner light
+    });
+    
+    // Limbs - soft white
+    const limbMat = new THREE.MeshStandardMaterial({ 
+        color: 0xf5f5f5,          // Slightly warmer white
+        roughness: 0.5,
+        metalness: 0.05,
+        emissive: 0x000000,
+        emissiveIntensity: 0
+    });
+    
+    // Eyes - cyan glow (keep this!)
+    const cyanGlow = new THREE.MeshBasicMaterial({ 
+        color: 0x00ffff, 
+        transparent: true, 
+        opacity: 0 
+    });
+    
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    
+    // Ears - pink (reduced intensity)
+    let currentEarColor = new THREE.Color(0xff69b4);
+    const earMat = new THREE.MeshStandardMaterial({ 
+        color: 0xffb6c1,
+        emissive: currentEarColor, 
+        emissiveIntensity: 0.45   // Reduced from 0.7 (less glowing)
+    });
+
+    const bot = new THREE.Group();
+
+    // Head
+    const head = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), bodyMat); 
+    head.position.y = 1.4; 
+    bot.add(head);
+    
+    // Ears
+    const earGeom = new THREE.SphereGeometry(0.28, 16, 16);
+    const lEar = new THREE.Mesh(earGeom, earMat); 
+    lEar.position.set(-0.72, 2.22, -0.1); 
+    bot.add(lEar);
+    const rEar = new THREE.Mesh(earGeom, earMat); 
+    rEar.position.set(0.72, 2.22, -0.1); 
+    bot.add(rEar);
+
+    // Eyes
+    const eyeGeom = new THREE.SphereGeometry(0.22, 16, 16);
+    const lEye = new THREE.Mesh(eyeGeom, cyanGlow); 
+    lEye.position.set(-0.35, 1.58, 0.88); 
+    lEye.scale.set(1, 0.65, 0.3); 
+    bot.add(lEye);
+    const rEye = new THREE.Mesh(eyeGeom, cyanGlow.clone()); 
+    rEye.position.set(0.35, 1.58, 0.88); 
+    rEye.scale.set(1, 0.65, 0.3); 
+    bot.add(rEye);
+    
+    // Pupils
+    const pupilGeom = new THREE.SphereGeometry(0.06, 8, 8);
+    const lPupil = new THREE.Mesh(pupilGeom, pupilMat); 
+    lPupil.position.set(0, 0, 0.12); 
+    lEye.add(lPupil);
+    const rPupil = new THREE.Mesh(pupilGeom, pupilMat); 
+    rPupil.position.set(0, 0, 0.12); 
+    rEye.add(rPupil);
+    const maxPupilTravel = 0.09; 
+
+    // *** MOUTH SYSTEM - SMILE + O-SHAPE ***
+    const mouthMat = new THREE.MeshBasicMaterial({ 
+        color: 0xffb6c1,           
+        transparent: true, 
+        opacity: 0 
+    });
+    
+    // Create smile geometry
+    function createSmileGeometry(width, depth, thickness, segments) {
+        const points = []; 
+        for (let i = 0; i <= segments; i++) { 
+            const t = (i / segments) * Math.PI; 
+            points.push(new THREE.Vector3(Math.cos(t) * width, -Math.sin(t) * depth, 0)); 
+        }
+        return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, thickness, 8, false);
+    }
+    
+    // *** NEW: Create O-shaped mouth (like saying "O") ***
+    function createOGeometry(radiusX, radiusY, thickness) {
+        // Use TorusGeometry for perfect O shape
+        return new THREE.TorusGeometry(radiusX, thickness, 12, 24, Math.PI * 2);
+    }
+    
+    // *** MOUTH STATE TRACKING ***
+    let mouthShape = "smile";  // Current shape: "smile" or "o"
+    let targetMouthShape = "smile";  // Target shape we're transitioning to
+    let mouthTransitionProgress = 1.0;  // 1.0 = fully in target shape
+    
+    // Start with smile
+    let mouth = new THREE.Mesh(createSmileGeometry(0.22, 0.12, 0.022, 24), mouthMat);
+    mouth.position.set(0, 1.12, 0.95);
+    mouth.scale.set(0.6, 0.6, 0.6);
+    bot.add(mouth);
+    let smileProgress = 0.6;
+
+    // Hands
+    const handGeom = new THREE.SphereGeometry(0.18, 16, 16);
+    const lHandGroup = new THREE.Group(); 
+    lHandGroup.position.set(-1.25, 1.0, 0.4); 
+    bot.add(lHandGroup);
+    const lHand = new THREE.Mesh(handGeom, limbMat); 
+    lHand.scale.set(1, 0.7, 1.2); 
+    lHandGroup.add(lHand);
+    const rHandGroup = new THREE.Group(); 
+    rHandGroup.position.set(1.25, 1.0, 0.4); 
+    bot.add(rHandGroup);
+    const rHand = new THREE.Mesh(handGeom, limbMat); 
+    rHand.scale.set(1, 0.7, 1.2); 
+    rHandGroup.add(rHand);
+
+    // Arms
+    let lArmMesh, rArmMesh;
+    const armMat = new THREE.MeshStandardMaterial({ 
+        color: 0xf5f5f5,
+        roughness: 0.5,
+        metalness: 0.05
+    });
+    function createArm(start, end, midOffset) {
+        return new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(start, midOffset, end), 12, 0.05, 8, false), armMat);
+    }
+
+    // Legs
+    const legGroupL = new THREE.Group(); 
+    const legGroupR = new THREE.Group();
+    const legGeom = new THREE.CylinderGeometry(0.08, 0.18, 0.4, 16); 
+    const footGeom = new THREE.SphereGeometry(0.18, 16, 8);
+    const lLegMain = new THREE.Mesh(legGeom, limbMat); 
+    lLegMain.position.y = 0.3; 
+    const lFoot = new THREE.Mesh(footGeom, limbMat); 
+    lFoot.position.y = 0.1; 
+    lFoot.scale.y = 0.5; 
+    legGroupL.add(lLegMain, lFoot);
+    const rLegMain = new THREE.Mesh(legGeom, limbMat); 
+    rLegMain.position.y = 0.3; 
+    const rFoot = new THREE.Mesh(footGeom, limbMat); 
+    rFoot.position.y = 0.1; 
+    rFoot.scale.y = 0.5; 
+    legGroupR.add(rLegMain, rFoot);
+    legGroupL.position.set(-0.35, 0, 0.1); 
+    legGroupR.position.set(0.35, 0, 0.1); 
+    bot.add(legGroupL, legGroupR);
+
+    bot.position.y = 3.5;
+    scene.add(bot);
+
+    // --- THE TABLE ---
+    const tableGroup = new THREE.Group();
+    const topMat = new THREE.MeshStandardMaterial({ 
+        color: 0x1a1a1a, 
+        roughness: 0.1, 
+        metalness: 0.9 
+    });
+    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 2.5), topMat); 
+    tableGroup.add(tableTop);
+    
+    const neonMat = new THREE.MeshBasicMaterial({ color: 0xff69b4 });
+    const neonEdgeF = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.02, 0.05), neonMat); 
+    neonEdgeF.position.set(0, 0.05, 1.25); 
+    tableGroup.add(neonEdgeF);
+    const neonEdgeB = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.02, 0.05), neonMat); 
+    neonEdgeB.position.set(0, 0.05, -1.25); 
+    tableGroup.add(neonEdgeB);
+    
+    const legTableMat = new THREE.MeshStandardMaterial({ 
+        color: 0x222222, 
+        metalness: 0.8, 
+        roughness: 0.2 
+    });
+    const legTableGeom = new THREE.CylinderGeometry(0.06, 0.1, 3, 8);
+    [[-2.2, -1.5, 1], [2.2, -1.5, 1], [-2.2, -1.5, -1], [2.2, -1.5, -1]].forEach(pos => {
+        const leg = new THREE.Mesh(legTableGeom, legTableMat); 
+        leg.position.set(...pos); 
+        tableGroup.add(leg);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 16), neonMat); 
+        ring.position.set(pos[0], -2.9, pos[2]); 
+        ring.rotation.x = Math.PI / 2; 
+        tableGroup.add(ring);
+    });
+    
+    const cupMat = new THREE.MeshStandardMaterial({ 
+        color: 0xffffff,
+        roughness: 0.3,
+        metalness: 0.05
+    });
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.4, 16), cupMat); 
+    cup.position.set(1.5, 0.25, 0); 
+    tableGroup.add(cup);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 8, 16, Math.PI), cupMat); 
+    handle.position.set(1.7, 0.25, 0); 
+    handle.rotation.y = Math.PI / 2; 
+    tableGroup.add(handle);
+    
+    const steamMat = new THREE.MeshBasicMaterial({ 
+        color: 0xffb6c1,
+        transparent: true, 
+        opacity: 0.3 
+    });
+    const steam = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), steamMat); 
+    steam.position.set(1.5, 0.6, 0); 
+    steam.scale.set(1, 1.5, 1); 
+    tableGroup.add(steam);
+    
+    tableGroup.position.set(10, 0, 0);
+    scene.add(tableGroup);
+
+    // *** SOFTENED LIGHTING - Reduced Brightness! ***
+    scene.add(new THREE.AmbientLight(0xffffff, 0.22));  // Reduced from 0.35
+    
+    // Softer directional lights
+    const dirLight1 = new THREE.DirectionalLight(0xfff0f5, 1.0);  // Reduced from 1.4
+    dirLight1.position.set(-5, 3, 2); 
+    scene.add(dirLight1);
+    
+    const dirLight2 = new THREE.DirectionalLight(0xf0ffff, 0.85);  // Reduced from 1.2
+    dirLight2.position.set(5, 3, 2); 
+    scene.add(dirLight2);
+    
+    // Pink point light - reduced intensity
+    const tp = new THREE.PointLight(0xff69b4, 0.7, 12);  // Reduced from 1.2/15
+    tp.position.set(0, 4, 2); 
+    scene.add(tp);
+    
+    const tableSpotlight = new THREE.SpotLight(0x00ffff, 0, 15, Math.PI / 4, 0.5, 1); 
+    tableSpotlight.position.set(2, 5, 2); 
+    tableSpotlight.target.position.set(2, -1, 0); 
+    scene.add(tableSpotlight); 
+    scene.add(tableSpotlight.target);
+
+    // Rim light - very subtle now
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.25);  // Reduced from 0.6
+    rimLight.position.set(0, 2, -5);
+    scene.add(rimLight);
+
+    // Particles - slightly dimmer
+    const particleCount = 80;
+    const particlesGeom = new THREE.BufferGeometry();
+    const particlePositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i++) {
+        particlePositions[i] = (Math.random() - 0.5) * 30;
+    }
+    particlesGeom.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particlesMat = new THREE.PointsMaterial({ 
+        color: 0xff69b4,
+        size: 0.02,              // Slightly smaller
+        transparent: true, 
+        opacity: 0.5,             // Reduced from 0.7
+        blending: THREE.AdditiveBlending
+    });
+    const particles = new THREE.Points(particlesGeom, particlesMat);
+    scene.add(particles);
+
+    // *** STATE MACHINE ***
+    let state = "sleeping"; 
+    let startTime = Date.now(); 
+    const mouse = new THREE.Vector2(0, 0);
+    let isBlinking = false; 
+    let blinkTimer = 0; 
+    const baseLHand = new THREE.Vector3(-1.25, 1.0, 0.4); 
+    const baseRHand = new THREE.Vector3(1.25, 1.0, 0.4);
+    let lHandTarget = baseLHand.clone(); 
+    let rHandTarget = baseRHand.clone();
+    let walkCycleTime = 0;
+
+    const targetChatY = 0.1;
+    const tableY = 0.35;
+    const tableX = 2;
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // *** UPDATE MOUTH SHAPE FUNCTION ***
+    function updateMouthShape(targetShape) {
+        if (targetShape === targetMouthShape) return;  // Already transitioning to this
+        
+        targetMouthShape = targetShape;
+        mouthTransitionProgress = 0;  // Start transition
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        
+        if (isSleeping) {
+            lEye.scale.y = 0.05;
+            rEye.scale.y = 0.05;
+            mouth.scale.set(0.5, 0.5, 0.5);
+            renderer.render(scene, camera);
+            return; 
+        }
+
+        const elapsed = (Date.now() - startTime) / 1000;
+        
+        particles.rotation.y += 0.0003;
+        particles.rotation.x += 0.0001;
+
+        if (lArmMesh) bot.remove(lArmMesh); 
+        if (rArmMesh) bot.remove(rArmMesh);
+        lHandTarget.copy(baseLHand); 
+        rHandTarget.copy(baseRHand);
+        let breathY = Math.sin(elapsed * 1.8) * 0.02; 
+        let targetPupilX = mouse.x * maxPupilTravel; 
+        let targetPupilY = mouse.y * maxPupilTravel;
+
+        // Ear colors
+        let targetEarColor = new THREE.Color(0xff69b4);
+        if (reactionState === "happy") targetEarColor = new THREE.Color(0xff1493);
+        if (reactionState === "sad") targetEarColor = new THREE.Color(0xdda0dd);
+        if (reactionState === "amazed") targetEarColor = new THREE.Color(0xffb6c1);
+        earMat.emissive.lerp(targetEarColor, 0.05);
+
+        // *** MOUTH SHAPE TRANSITION ***
+        // Animate transition progress
+        if (mouthTransitionProgress < 1.0) {
+            mouthTransitionProgress += 0.08;  // Speed of morphing
+            
+            if (mouthTransitionProgress >= 1.0) {
+                mouthTransitionProgress = 1.0;
+                mouthShape = targetMouthShape;
+                
+                // Actually swap geometry when transition completes
+                if (mouthShape === "o") {
+                    bot.remove(mouth);
+                    mouth = new THREE.Mesh(createOGeometry(0.09, 0.11, 0.025), mouthMat);
+                    mouth.position.set(0, 1.13, 0.96);
+                    mouth.scale.set(0.01, 0.01, 0.01);
+                    bot.add(mouth);
+                } else {
+                    bot.remove(mouth);
+                    mouth = new THREE.Mesh(createSmileGeometry(0.22, 0.12, 0.022, 24), mouthMat);
+                    mouth.position.set(0, 1.12, 0.95);
+                    mouth.scale.set(0.01, 0.01, 0.01);
+                    bot.add(mouth);
+                }
+            }
+        }
+        
+        // Scale up mouth based on transition
+        if (mouthShape === "smile") {
+            const targetScale = smileProgress;
+            mouth.scale.x += (targetScale - mouth.scale.x) * 0.15;
+            mouth.scale.y += (targetScale - mouth.scale.y) * 0.15;
+            mouth.scale.z += (targetScale - mouth.scale.z) * 0.15;
+        } else if (mouthShape === "o") {
+            // O shape scale varies with speech intensity
+            let oScale = 0.7;
+            if (isSpeaking) {
+                oScale = 0.75 + Math.sin(elapsed * 30) * 0.15;  // Pulse while speaking
+            }
+            mouth.scale.x += (oScale - mouth.scale.x) * 0.15;
+            mouth.scale.y += (oScale - mouth.scale.y) * 0.15;
+            mouth.scale.z += (oScale - mouth.scale.z) * 0.15;
+        }
+
+        // Animation states
+        
+        if (state === "sleeping" && elapsed > 0.5) state = "descending";
+        
+        if (state === "descending") {
+            bot.position.y += (targetChatY - bot.position.y) * 0.03;
+            bot.rotation.z = Math.sin(elapsed * 2) * 0.1;
+            lEye.material.opacity += 0.015;
+            rEye.material.opacity += 0.015;
+            mouth.material.opacity += 0.015;
+            smileProgress += (0.6 - smileProgress) * 0.05;
+            
+            // Keep smile during descent
+            updateMouthShape("smile");
+            
+            if (Math.abs(bot.position.y - targetChatY) < 0.05) {
+                bot.position.y = targetChatY;
+                state = "waking";
+            }
+        }
+        
+        if (state === "waking") { 
+            lEye.material.opacity += 0.02; 
+            rEye.material.opacity += 0.02; 
+            mouth.material.opacity += 0.02; 
+            targetPupilY = 0.05; 
+            smileProgress += (0.7 - smileProgress) * 0.05;
+            updateMouthShape("smile");
+            if (lEye.material.opacity >= 1) state = "tiltingLeft"; 
+        }
+        
+        if (state === "tiltingLeft") { 
+            bot.rotation.z += (0.22 - bot.rotation.z) * 0.05; 
+            if (elapsed > 5) state = "tiltingRight";
+            smileProgress += (0.7 - smileProgress) * 0.1;
+            updateMouthShape("smile");
+        }
+        
+        if (state === "tiltingRight") { 
+            bot.rotation.z += (-0.22 - bot.rotation.z) * 0.05; 
+            if (elapsed > 9) state = "speaking";
+            smileProgress += (0.7 - smileProgress) * 0.1;
+            updateMouthShape("smile");
+        }
+
+        if (state === "speaking") {
+            bot.rotation.z += (0 - bot.rotation.z) * 0.06;
+            uiText.innerHTML = "hello. i'm emo.<br>nice to meet you. who are you?"; 
+            uiText.style.opacity = 1;
+            
+            // *** SWITCH TO O-SHAPE WHEN SPEAKING GREETING ***
+            if (isSpeaking) {
+                updateMouthShape("o");  // O shape for speech!
+            } else {
+                updateMouthShape("smile");  // Smile when not speaking
+                // Gentle movement for non-speech
+                mouth.scale.set(
+                    0.7 + Math.sin(elapsed * 10) * 0.15, 
+                    0.7 + Math.sin(elapsed * 10) * 0.15, 
+                    1
+                );
+            }
+            
+            rHandTarget.set(1.1, 1.2 + Math.sin(elapsed * 15) * 0.15, 0.6); 
+            rHand.rotation.z = Math.sin(elapsed * 15) * 0.6;
+            chatBox.style.opacity = 1; 
+            chatInput.focus();
+            smileProgress += (0.9 - smileProgress) * 0.1;
+            
+            if (elapsed > 14) state = "deciding";
+        }
+
+        if (state === "deciding") { 
+            uiText.innerHTML = "hello. i'm emo.<br>nice to meet you. who are you?"; 
+            uiText.style.opacity = 1; 
+            chatBox.style.opacity = 1;
+            smileProgress += (0.7 - smileProgress) * 0.1;
+            targetPupilX = Math.sin(elapsed * 3) * 0.08;
+            updateMouthShape("smile");
+            
+            if (elapsed > 17) state = "walking";
+        }
+        
+        if (state === "walking") {
+            walkCycleTime += 0.15;
+            legGroupL.rotation.x = Math.sin(walkCycleTime) * 0.6;
+            legGroupR.rotation.x = Math.sin(walkCycleTime + Math.PI) * 0.6;
+            lHandTarget.set(-1.0 + Math.sin(walkCycleTime + Math.PI) * 0.3, 1.2 + Math.abs(Math.sin(walkCycleTime)) * 0.3, 0.4);
+            rHandTarget.set(1.0 + Math.sin(walkCycleTime) * 0.3, 1.2 + Math.abs(Math.sin(walkCycleTime + Math.PI)) * 0.3, 0.4);
+            breathY = Math.abs(Math.sin(walkCycleTime * 2)) * 0.15;
+            bot.rotation.z = Math.sin(walkCycleTime) * 0.05;
+            bot.position.x += (tableX - bot.position.x) * 0.015;
+            camera.position.x += (2.5 - camera.position.x) * 0.02;
+            camera.position.y += (1.5 - camera.position.y) * 0.02;
+            camera.position.z += (7 - camera.position.z) * 0.02;
+            camera.lookAt(2, -0.5, 0);
+            tableGroup.position.x += (2 - tableGroup.position.x) * 0.02;
+            tableSpotlight.intensity += (2 - tableSpotlight.intensity) * 0.02;
+            smileProgress += (0.7 - smileProgress) * 0.1;
+            bot.position.y = targetChatY;
+            updateMouthShape("smile");
+            
+            if (elapsed > 23) state = "landing";
+        }
+
+        if (state === "landing") {
+            walkCycleTime = 0;
+            legGroupL.rotation.x += (0 - legGroupL.rotation.x) * 0.1;
+            legGroupR.rotation.x += (0 - legGroupR.rotation.x) * 0.1;
+            bot.rotation.z += (0 - bot.rotation.z) * 0.1;
+            bot.position.y += (tableY - bot.position.y) * 0.08;
+            bot.position.x += (tableX - bot.position.x) * 0.08;
+            camera.position.x += (2 - camera.position.x) * 0.05;
+            camera.position.y += (0.8 - camera.position.y) * 0.05;
+            camera.position.z += (5.5 - camera.position.z) * 0.05;
+            camera.lookAt(bot.position.x, bot.position.y, bot.position.z);
+            smileProgress += (0.85 - smileProgress) * 0.1;
+            updateMouthShape("smile");
+            
+            if (Math.abs(bot.position.y - tableY) < 0.01) {
+                bot.position.y = tableY;
+                state = "tableIdle";
+                
+                if (window.soundEnabled !== false && window.speakText) {
+                    setTimeout(() => {
+                        window.speakText("hello. i'm emo. nice to meet you. who are you?", "curious");
+                    }, 500);
+                }
+            }
+        }
+
+        if (state === "tableIdle") {
+            bot.rotation.y += (mouse.x * 0.6 - bot.rotation.y) * 0.1;
+            bot.rotation.x += (-mouse.y * 0.4 - bot.rotation.x) * 0.1;
+            lHandTarget.set(-0.8, 0.2, 0.6);
+            rHandTarget.set(0.8, 0.2, 0.6);
+            steam.position.y = 0.5 + Math.sin(elapsed * 2) * 0.2;
+            steam.material.opacity = 0.2 + Math.sin(elapsed * 3) * 0.1;
+            smileProgress += (0.75 - smileProgress) * 0.05;
+            bot.position.y = tableY + breathY;
+            bot.rotation.z = Math.sin(elapsed * 0.5) * 0.02;
+            targetPupilX = Math.sin(elapsed * 0.7) * 0.03;
+            targetPupilY = Math.sin(elapsed * 0.9) * 0.02;
+            updateMouthShape("smile");
+        }
+
+        if (state === "reacting") {
+            reactionTimer += 0.016;
+            uiText.innerHTML = currentReactionText; 
+            uiText.style.opacity = 1;
+            
+            // *** O-SHAPE WHEN SPEAKING REPLY! ***
+            if (isSpeaking) {
+                updateMouthShape("o");  // O shape while speaking!
+                
+                // Pulse the O slightly for realism
+                const oPulse = 0.72 + Math.sin(reactionTimer * 28) * 0.12;
+                if (mouthShape === "o") {
+                    mouth.scale.x += (oPulse - mouth.scale.x) * 0.2;
+                    mouth.scale.y += (oPulse - mouth.scale.y) * 0.2;
+                    mouth.scale.z += (oPulse - mouth.scale.z) * 0.2;
+                }
+            } else {
+                updateMouthShape("smile");  // Back to smile after speaking
+                
+                // Normal emotion expression
+                mouth.scale.set(
+                    0.8 + Math.sin(reactionTimer * 12) * 0.2, 
+                    0.8 + Math.sin(reactionTimer * 12) * 0.2, 
+                    1
+                );
+            }
+
+            if (reactionState === "happy") { 
+                smileProgress += (1.0 - smileProgress) * 0.15; 
+                bot.rotation.z = Math.sin(reactionTimer * 4) * 0.05; 
+                rHandTarget.set(1.25, 1.4 + Math.sin(reactionTimer * 6) * 0.1, 0.4); 
+                rHand.rotation.z = Math.sin(reactionTimer * 6) * 0.4; 
+                targetPupilY = 0.04; 
+            } 
+            else if (reactionState === "sad") { 
+                smileProgress += (0.3 - smileProgress) * 0.1; 
+                // Small O for sad pout
+                if (!isSpeaking) {
+                    updateMouthShape("smile");
+                }
+                bot.rotation.z = 0; 
+                targetPupilY = -0.08; 
+            }
+            else if (reactionState === "amazed") { 
+                smileProgress += (0.9 - smileProgress) * 0.1; 
+                lEye.scale.y += (0.9 - lEye.scale.y) * 0.1; 
+                rEye.scale.y += (0.9 - rEye.scale.y) * 0.1; 
+                // Big O for amazed!
+                if (isSpeaking) {
+                    updateMouthShape("o");
+                }
+            }
+            else { 
+                smileProgress += (0.75 - smileProgress) * 0.1; 
+                bot.rotation.z += (0.2 - bot.rotation.z) * 0.05; 
+                targetPupilX = Math.sin(reactionTimer * 2) * 0.05; 
+            }
+
+            if (state === "reacting" && bot.position.y > 1) {
+                bot.position.y = targetChatY + breathY;
+            } else {
+                bot.position.y = tableY + breathY;
+            }
+
+            if (reactionTimer > 3) { 
+                uiText.style.opacity = 0; 
+            }
+            
+            if (reactionTimer > 4.5) {
+                state = "tableIdle";  
+                reactionState = "neutral";
+                chatBox.style.opacity = 1; 
+                chatInput.disabled = false; 
+                sendBtn.disabled = false; 
+                chatInput.focus();
+                isWaitingForAPI = false; 
+                lEye.scale.y += (0.65 - lEye.scale.y) * 0.2; 
+                rEye.scale.y += (0.65 - rEye.scale.y) * 0.2;
+                bot.rotation.z += (0 - bot.rotation.z) * 0.1;
+                // Return to smile
+                updateMouthShape("smile");
+            }
+        }
+
+        // Smooth pupil tracking
+        lPupil.position.x += (targetPupilX - lPupil.position.x) * 0.2; 
+        lPupil.position.y += (targetPupilY - lPupil.position.y) * 0.2;
+        rPupil.position.x += (targetPupilX - rPupil.position.x) * 0.2; 
+        rPupil.position.y += (targetPupilY - rPupil.position.y) * 0.2;
+
+        // Blinking
+        if (state !== "sleeping" && state !== "waking" && state !== "descending" && 
+            state !== "walking" && state !== "landing" && state !== "reacting") {
+            blinkTimer += 0.016; 
+            if (!isBlinking && blinkTimer > 3.5 + Math.sin(elapsed * 0.5) * 1.5) { 
+                isBlinking = true; 
+                blinkTimer = 0; 
+            }
+            if (isBlinking) { 
+                lEye.scale.y -= 0.25; 
+                rEye.scale.y -= 0.25; 
+                if (lEye.scale.y <= 0) isBlinking = false; 
+            } 
+            else { 
+                lEye.scale.y += (0.65 - lEye.scale.y) * 0.2; 
+                rEye.scale.y += (0.65 - rEye.scale.y) * 0.2; 
+            }
+        }
+
+        // Smooth hand movement
+        lHandGroup.position.lerp(lHandTarget, 0.1); 
+        rHandGroup.position.lerp(rHandTarget, 0.1);
+        
+        // Update noodle arms
+        const bodyAttachL = new THREE.Vector3(-0.7, 1.2, 0); 
+        const bodyAttachR = new THREE.Vector3(0.7, 1.2, 0);
+        lArmMesh = createArm(bodyAttachL, lHandGroup.position, new THREE.Vector3(-1, 0.6, 0.2)); 
+        rArmMesh = createArm(bodyAttachR, rHandGroup.position, new THREE.Vector3(1, (state === "speaking" || state === "reacting") ? 1.3 : 0.6, 0.2));
+        bot.add(lArmMesh, rArmMesh);
+
+        renderer.render(scene, camera);
+    }
+
+    // Mouse/touch tracking
+    window.addEventListener('mousemove', (e) => { 
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1; 
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1; 
+    });
+    window.addEventListener('touchmove', (e) => { 
+        if (e.touches[0]) { 
+            mouse.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1; 
+            mouse.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1; 
+        } 
+    });
+    
+    animate();
+</script>
+</body>
+</html>

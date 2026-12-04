@@ -29,7 +29,7 @@ import {
   Clock, Flame, ChevronRight, ChevronUp, Lock, Users, PenLine,
   Clapperboard, Gem, TrendingUp, Play, Heart, Search, Zap,
   GraduationCap, Feather, Wand2, LibraryBig, BookOpenText, Radio,
-  Crown, DoorOpen, Sparkles,
+  Crown, DoorOpen, Sparkles, BookHeart,
 } from "lucide-react";
 
 const icons = {
@@ -350,9 +350,10 @@ export function HomeView() {
       <CinemaBillboard stories={dramaSeries} />
 
       {/* quick jump */}
-      <nav aria-label="Quick jump" className="grid grid-cols-4 gap-2.5 sm:gap-3">
+      <nav aria-label="Quick jump" className="grid grid-cols-5 gap-2 sm:gap-3">
         <QuickIcon onClick={() => navigate({ name: "list", category: "ALL" })} icon={<BookOpenText className="h-5 w-5" />} label="Stories" />
         <QuickIcon href="/series" accent icon={<Clapperboard className="h-5 w-5" />} label="Watch" />
+        <QuickIcon href="/tales" icon={<BookHeart className="h-5 w-5" />} label="Tales" />
         <QuickIcon onClick={() => navigate({ name: "library" })} icon={<LibraryBig className="h-5 w-5" />} label={library.length > 0 ? `Library · ${library.length}` : "Library"} />
         <QuickIcon href="/community" icon={<Users className="h-5 w-5" />} label="Community" />
       </nav>
@@ -606,6 +607,24 @@ export function HomeView() {
             body="Send your story. If it's a hit, we sell it premium and split the money with you."
             cta="Start writing"
             ctaCls="text-fuchsia-300"
+          />
+          <PortalCard
+            href="/tales"
+            icon={<BookHeart className="h-5 w-5" />}
+            iconCls="bg-gradient-to-br from-amber-500 to-rose-600 shadow-[0_0_22px_-6px_oklch(0.78_0.16_60/0.9)]"
+            title="Sweet Tales — Alice's shelf"
+            body="21 sweet, family-safe classics from Wilde, Andersen, Jacobs & Potter. Public domain, free to read forever."
+            cta="Enter the wonderland"
+            ctaCls="text-amber-300"
+          />
+          <PortalCard
+            href="/library"
+            icon={<LibraryBig className="h-5 w-5" />}
+            iconCls="bg-gradient-to-br from-cyan-500 to-blue-600 shadow-[0_0_22px_-6px_oklch(0.70_0.15_230/0.9)]"
+            title="Bibliothèque"
+            body="The study — search books in English & French and keep your PDFs right on your device."
+            cta="Open the library"
+            ctaCls="text-cyan-300"
           />
         </div>
       </section>

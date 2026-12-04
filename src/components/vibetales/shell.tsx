@@ -38,6 +38,7 @@ import { LiveSignalStrip } from "./ticker";
 const NAV = [
   { key: "home", label: "Home", view: { name: "home" } as View },
   { key: "stories", label: "Stories", view: { name: "list", category: "ALL" } as View },
+  { key: "tales", label: "Tales", href: "/tales" },
   { key: "library", label: "Library", view: { name: "library" } as View },
   { key: "drama", label: "Drama", href: "/series" },
   { key: "shorts", label: "Shorts", href: "/shorts" },
@@ -291,6 +292,14 @@ export function AppFooter() {
             Premium shelf
           </Link>
           <span className="opacity-40">·</span>
+          <Link href="/tales" className="transition-colors hover:text-amber-300">
+            Sweet tales
+          </Link>
+          <span className="opacity-40">·</span>
+          <Link href="/library" className="transition-colors hover:text-cyan-300">
+            Bibliothèque
+          </Link>
+          <span className="opacity-40">·</span>
           <Link href="/series" className="transition-colors hover:text-violet-300">
             Drama &amp; Shorts
           </Link>
@@ -313,7 +322,7 @@ export function AppFooter() {
         </p>
         {/* build stamp — proof-of-deploy: every rebuild bumps BUILD below */}
         <p className="mt-1 font-mono text-[9px] tracking-[0.3em] opacity-50">
-          Build 2050.16 - GENIE DANCER
+          Build 2050.17 - ALICE IN WONDERLAND
         </p>
       </div>
     </footer>

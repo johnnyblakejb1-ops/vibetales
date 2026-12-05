@@ -16,7 +16,8 @@
    "blurb": "Five sisters, one entailed house, and a proud stranger with ten thousand a year. Elizabeth Bennet spars with Mr. Darcy across every ballroom in Hertfordshire — and every reader since 1813 has wanted to watch. The love story that started the enemies-to-lovers trope.",
    "words": 122290,
    "minutes": 556,
-   "chapterCount": 61
+   "chapterCount": 61,
+   "lang": "en"
   },
   {
    "slug": "jane-eyre",
@@ -33,7 +34,8 @@
    "blurb": "A plain, poor governess walks into Thornfield Hall and refuses to be small. Jane Eyre demands love on equal terms — even when the house starts whispering from the attic. The original gothic romance, still burning.",
    "words": 184376,
    "minutes": 838,
-   "chapterCount": 38
+   "chapterCount": 38,
+   "lang": "en"
   },
   {
    "slug": "wuthering-heights",
@@ -50,7 +52,8 @@
    "blurb": "Catherine and Heathcliff love each other the way storms love moorland — violently, for life, past the grave. The darkest love story ever written, on the wild Yorkshire flats. Not a comfort read; a possession.",
    "words": 115872,
    "minutes": 527,
-   "chapterCount": 34
+   "chapterCount": 34,
+   "lang": "en"
   },
   {
    "slug": "persuasion",
@@ -67,7 +70,8 @@
    "blurb": "Eight years after Anne Elliot was talked out of marrying him, Captain Wentworth returns rich, cold, and unreadable. Austen's autumn masterpiece — a second-chance romance where every glance carries a history. The letter at the end wrecks people.",
    "words": 83233,
    "minutes": 378,
-   "chapterCount": 24
+   "chapterCount": 24,
+   "lang": "en"
   },
   {
    "slug": "sense-and-sensibility",
@@ -84,7 +88,8 @@
    "blurb": "Two sisters, two heartbreaks: Elinor hides hers, Marianne performs hers. With their fortune gone, the Dashwoods learn that in love, what you show and what you feel are different skills. Austen's first published novel.",
    "words": 118651,
    "minutes": 539,
-   "chapterCount": 50
+   "chapterCount": 50,
+   "lang": "en"
   },
   {
    "slug": "emma",
@@ -101,7 +106,8 @@
    "blurb": "Rich, clever, bored Emma Woodhouse appoints herself the village matchmaker — and blinds herself to the one heart that matters. A comedy of errors with the sharpest heroine Austen ever drew.",
    "words": 157313,
    "minutes": 715,
-   "chapterCount": 55
+   "chapterCount": 55,
+   "lang": "en"
   },
   {
    "slug": "northanger-abbey",
@@ -118,7 +124,8 @@
    "blurb": "Bookworm Catherine Morland gets invited to an actual abbey and expects skeletons in every closet. Austen's funniest novel — half gothic spoof, half love story — and her first ever written.",
    "words": 76934,
    "minutes": 350,
-   "chapterCount": 31
+   "chapterCount": 31,
+   "lang": "en"
   },
   {
    "slug": "little-women",
@@ -135,7 +142,8 @@
    "blurb": "Four sisters, one thin purse, and a war outside the window: Meg, Jo, Beth and Amy March grow up in Concord while their father is away. Jo's story has made generations of readers furious at one particular plot choice — read it to pick your side.",
    "words": 185681,
    "minutes": 844,
-   "chapterCount": 47
+   "chapterCount": 47,
+   "lang": "en"
   },
   {
    "slug": "anne-of-green-gables",
@@ -152,7 +160,8 @@
    "blurb": "An orphan girl with red hair and a mouth that never stops arrives at Green Gables — where a boy was expected. Anne Shirley renames lakes, breaks slates, and wins every heart on Prince Edward Island. The coziest book ever written about belonging.",
    "words": 101964,
    "minutes": 463,
-   "chapterCount": 38
+   "chapterCount": 38,
+   "lang": "en"
   },
   {
    "slug": "alice-in-wonderland",
@@ -169,7 +178,8 @@
    "blurb": "A white rabbit with a watch, a tea party gone wrong, a queen who orders beheadings: Lewis Carroll's dream-logic masterpiece, exactly as strange as you remember. The book every mad idea since has borrowed from.",
    "words": 26375,
    "minutes": 120,
-   "chapterCount": 12
+   "chapterCount": 12,
+   "lang": "en"
   },
   {
    "slug": "peter-pan",
@@ -186,7 +196,8 @@
    "blurb": "The boy who wouldn't grow up flies through a nursery window and takes three children to Neverland. Peter Pan with the Lost Boys, Tinker Bell's jealousy, and Captain Hook — darker and more wistful than any film version.",
    "words": 47051,
    "minutes": 214,
-   "chapterCount": 17
+   "chapterCount": 17,
+   "lang": "en"
   },
   {
    "slug": "the-jungle-book",
@@ -203,7 +214,8 @@
    "blurb": "A wolf-pack raises a man-cub, a panther teaches him the Law, and a tiger holds a grudge for life. Kipling's Mowgli stories — Shere Khan, Baloo, Kaa — are leaner, wilder and older than the cartoon you grew up with.",
    "words": 50774,
    "minutes": 231,
-   "chapterCount": 7
+   "chapterCount": 7,
+   "lang": "en"
   },
   {
    "slug": "pinocchio",
@@ -220,7 +232,8 @@
    "blurb": "Geppetto carves a puppet who walks, lies, and grows a nose the whole world knows. Collodi's original Pinocchio is rowdier, funnier and far more perilous than the films — a story about earning your right to be real.",
    "words": 39581,
    "minutes": 180,
-   "chapterCount": 36
+   "chapterCount": 36,
+   "lang": "en"
   },
   {
    "slug": "the-snow-queen",
@@ -237,7 +250,8 @@
    "blurb": "A mirror shard in the eye turns a boy's heart to ice, and a fierce little girl walks barefoot to the end of the world to get him back. Andersen's seven-part winter epic — the tale Frozen was built on, with all its original frost.",
    "words": 11863,
    "minutes": 54,
-   "chapterCount": 7
+   "chapterCount": 7,
+   "lang": "en"
   },
   {
    "slug": "grimms-fairy-tales",
@@ -254,7 +268,8 @@
    "blurb": "The original storybook behind the fairy-tale films: Cinderella, Snow White, Rapunzel, Rumpelstiltskin, Hansel and Gretel — collected by the Brothers Grimm with the darkness still in. Every 'Once upon a time' you know grew from this book.",
    "words": 100592,
    "minutes": 457,
-   "chapterCount": 65
+   "chapterCount": 65,
+   "lang": "en"
   },
   {
    "slug": "the-blue-fairy-book",
@@ -271,7 +286,8 @@
    "blurb": "Andrew Lang's famous first fairy anthology: Beauty and the Beast, Aladdin and the Wonderful Lamp, Sleeping Beauty, Puss in Boots, East of the Sun and West of the Moon. The actual print edition the great tale-films were borrowed from — the whole treasury, free.",
    "words": 138104,
    "minutes": 628,
-   "chapterCount": 35
+   "chapterCount": 35,
+   "lang": "en"
   },
   {
    "slug": "andersens-fairy-tales",
@@ -288,7 +304,8 @@
    "blurb": "The collected tales of Andersen: the Little Mermaid who pays for legs with her voice, the Ugly Duckling, the Steadfast Tin Soldier, Thumbelina. His endings ache — that's why they stay. The true source of the gentlest classics.",
    "words": 63996,
    "minutes": 291,
-   "chapterCount": 33
+   "chapterCount": 33,
+   "lang": "en"
   },
   {
    "slug": "west-african-folk-tales",
@@ -305,7 +322,8 @@
    "blurb": "Why the spider's legs are thin, why the moon floats in the sky, how cunning beats strength: the West African tales of Anansi and friends, told as they were told under the evening tree. Trickster wisdom, straight from the source.",
    "words": 23440,
    "minutes": 107,
-   "chapterCount": 33
+   "chapterCount": 33,
+   "lang": "en"
   },
   {
    "slug": "cunnie-rabbit-and-mr-spider",
@@ -322,7 +340,8 @@
    "blurb": "Cunnie Rabbit, Mr. Spider and a whole forest of schemers trade tricks across dozens of West African stories collected at the turn of the century. Smart animals, sharper morals, and the oldest hustle tales on record.",
    "words": 55742,
    "minutes": 253,
-   "chapterCount": 51
+   "chapterCount": 51,
+   "lang": "en"
   },
   {
    "slug": "south-african-folk-tales",
@@ -339,7 +358,566 @@
    "blurb": "Jackal outwits Lion, Tortoise outwaits everyone: tales from the Kalahari and the veld about how the world got its ways. A companion shelf of African story-craft — animal cunning with human hearts.",
    "words": 19775,
    "minutes": 90,
+   "chapterCount": 39,
+   "lang": "en"
+  },
+  {
+   "slug": "the-picture-of-dorian-gray",
+   "title": "The Picture of Dorian Gray",
+   "author": "Oscar Wilde",
+   "year": 1890,
+   "genre": "Scary",
+   "tags": [
+    "portrait",
+    "vanity",
+    "secret",
+    "gothic"
+   ],
+   "blurb": "A beautiful young man wishes his portrait would age instead of him — and the wish comes true. Dorian stays perfect while the painting rots with every sin he commits. Wilde's only novel: gorgeous, wicked, and quietly terrifying.",
+   "lang": "en",
+   "words": 78878,
+   "minutes": 359,
+   "chapterCount": 21
+  },
+  {
+   "slug": "dracula",
+   "title": "Dracula",
+   "author": "Bram Stoker",
+   "year": 1897,
+   "genre": "Scary",
+   "tags": [
+    "vampire",
+    "gothic",
+    "transylvania",
+    "epistolary"
+   ],
+   "blurb": "A young lawyer travels to a castle in the Carpathians and finds a host who never eats, never ages, and casts no reflection. Stoker's Count built the vampire — every caped creature of the night since is borrowing from this book.",
+   "lang": "en",
+   "words": 160900,
+   "minutes": 731,
+   "chapterCount": 27
+  },
+  {
+   "slug": "frankenstein",
+   "title": "Frankenstein",
+   "author": "Mary Shelley",
+   "year": 1818,
+   "genre": "Scary",
+   "tags": [
+    "monster",
+    "science",
+    "creation",
+    "gothic"
+   ],
+   "blurb": "A student of natural philosophy stitches together a living man and instantly regrets it. The creature learns language, love and cruelty from the humans who flee him. Mary Shelley invented science fiction at nineteen — and it still asks the hardest question: who is the real monster?",
+   "lang": "en",
+   "words": 74917,
+   "minutes": 341,
+   "chapterCount": 25
+  },
+  {
+   "slug": "the-adventures-of-sherlock-holmes",
+   "title": "The Adventures of Sherlock Holmes",
+   "author": "Arthur Conan Doyle",
+   "year": 1892,
+   "genre": "Mystery",
+   "tags": [
+    "detective",
+    "london",
+    "deduction",
+    "short cases"
+   ],
+   "blurb": "A consulting detective who reads your life from your shirt cuffs takes twelve impossible cases — a hound on the moor, a king in disguise, a red-headed league that makes no sense. Doyle's first Holmes collection, where every mystery hides in plain sight.",
+   "lang": "en",
+   "words": 104350,
+   "minutes": 474,
+   "chapterCount": 12
+  },
+  {
+   "slug": "great-expectations",
+   "title": "Great Expectations",
+   "author": "Charles Dickens",
+   "year": 1861,
+   "genre": "Romance",
+   "tags": [
+    "orphan",
+    "fortune",
+    "unrequited love",
+    "victorian"
+   ],
+   "blurb": "An orphan boy helps an escaped convict one foggy morning, and it follows him for life — a mysterious fortune, London society, and Estella, raised from birth to break hearts, his above all. Dickens' most personal novel about what money can and cannot fix.",
+   "lang": "en",
+   "words": 184196,
+   "minutes": 837,
+   "chapterCount": 59
+  },
+  {
+   "slug": "oliver-twist",
+   "title": "Oliver Twist",
+   "author": "Charles Dickens",
+   "year": 1838,
+   "genre": "Adventure",
+   "tags": [
+    "orphan",
+    "london underworld",
+    "pickpockets",
+    "survival"
+   ],
+   "blurb": "A workhouse boy asks for more — and is thrown out into London's underworld of pickpockets, fences and Fagin's gang. Dickens' most famous orphan fights his way from the streets to the truth about who he really is.",
+   "lang": "en",
+   "words": 156891,
+   "minutes": 713,
+   "chapterCount": 53
+  },
+  {
+   "slug": "treasure-island",
+   "title": "Treasure Island",
+   "author": "Robert Louis Stevenson",
+   "year": 1883,
+   "genre": "Adventure",
+   "tags": [
+    "pirates",
+    "treasure map",
+    "mutiny",
+    "sea"
+   ],
+   "blurb": "A tavern boy finds a map in a dead sailor's chest and sails after Captain Flint's gold — with Long John Silver, one leg, one dream and every pirate trick ever invented, cooking for the crew. The book that built every pirate story since.",
+   "lang": "en",
+   "words": 67692,
+   "minutes": 308,
+   "chapterCount": 34
+  },
+  {
+   "slug": "robinson-crusoe",
+   "title": "Robinson Crusoe",
+   "author": "Daniel Defoe",
+   "year": 1719,
+   "genre": "Adventure",
+   "tags": [
+    "shipwreck",
+    "island",
+    "survival",
+    "castaway"
+   ],
+   "blurb": "Shipwrecked alone on an island with only what he can salvage, Crusoe builds a life from nothing — fort, farm, calendar, faith — until a footprint in the sand changes everything. The original castaway novel, three centuries old and still gripping.",
+   "lang": "en",
+   "words": 120687,
+   "minutes": 549,
+   "chapterCount": 20
+  },
+  {
+   "slug": "gullivers-travels",
+   "title": "Gulliver's Travels",
+   "author": "Jonathan Swift",
+   "year": 1726,
+   "genre": "Fantasy",
+   "tags": [
+    "lilliput",
+    "giants",
+    "satire",
+    "voyage"
+   ],
+   "blurb": "A ship's surgeon washes ashore tied to the ground by a thousand six-inch people — and that is only his first voyage. Swift tours Lilliput, the giants of Brobdingnag and the flying island, sharper and funnier than any children's version.",
+   "lang": "en",
+   "words": 102872,
+   "minutes": 468,
    "chapterCount": 39
+  },
+  {
+   "slug": "the-time-machine",
+   "title": "The Time Machine",
+   "author": "H. G. Wells",
+   "year": 1895,
+   "genre": "Fantasy",
+   "tags": [
+    "time travel",
+    "eloi",
+    "morlocks",
+    "future"
+   ],
+   "blurb": "A Victorian inventor rides a machine through time itself and lands in the year 802,701 — where gentle, beautiful people live above ground, and something else lives below. Wells founded time-travel fiction with one of its darkest endings.",
+   "lang": "en",
+   "words": 32298,
+   "minutes": 147,
+   "chapterCount": 16
+  },
+  {
+   "slug": "the-wonderful-wizard-of-oz",
+   "title": "The Wonderful Wizard of Oz",
+   "author": "L. Frank Baum",
+   "year": 1900,
+   "genre": "Fantasy",
+   "tags": [
+    "oz",
+    "yellow brick road",
+    "friendship",
+    "witches"
+   ],
+   "blurb": "A cyclone drops Dorothy and her little dog into a land of Munchkins, yellow brick road and witches — the original Oz, stranger and funnier than the film, with silver shoes, a tin heart and a wizard who is not at all what he seems.",
+   "lang": "en",
+   "words": 39298,
+   "minutes": 179,
+   "chapterCount": 25
+  },
+  {
+   "slug": "the-secret-garden",
+   "title": "The Secret Garden",
+   "author": "Frances Hodgson Burnett",
+   "year": 1911,
+   "genre": "Classics",
+   "tags": [
+    "garden",
+    "orphan",
+    "healing",
+    "yorkshire"
+   ],
+   "blurb": "A sour, unloved orphan girl arrives at a house on the moor — a hundred locked rooms and a garden walled up for ten years. Mary finds the key, and the garden quietly fixes everyone it touches. The most healing book ever written.",
+   "lang": "en",
+   "words": 80312,
+   "minutes": 365,
+   "chapterCount": 27
+  },
+  {
+   "slug": "the-railway-children",
+   "title": "The Railway Children",
+   "author": "E. Nesbit",
+   "year": 1906,
+   "genre": "Classics",
+   "tags": [
+    "family",
+    "railway",
+    "father's secret",
+    "warm"
+   ],
+   "blurb": "Three children watch their father being taken away by two gentlemen, and their mother never explains why. The railway becomes their whole world — waving at the 9.15, saving a train, and slowly finding out the truth. Warm, funny and quietly moving.",
+   "lang": "en",
+   "words": 59195,
+   "minutes": 269,
+   "chapterCount": 14
+  },
+  {
+   "slug": "far-from-the-madding-crowd",
+   "title": "Far from the Madding Crowd",
+   "author": "Thomas Hardy",
+   "year": 1874,
+   "genre": "Romance",
+   "tags": [
+    "farm",
+    "three suitors",
+    "wessex",
+    "shepherd"
+   ],
+   "blurb": "Gabriel Oak loses everything and becomes shepherd to the woman who refused him; Bathsheba inherits a farm and three men want her — the steady one, the soldier, and the charming one who ruins. Hardy's warmest story about loving well the second time.",
+   "lang": "en",
+   "words": 136204,
+   "minutes": 619,
+   "chapterCount": 57
+  },
+  {
+   "slug": "tess-of-the-durbervilles",
+   "title": "Tess of the d'Urbervilles",
+   "author": "Thomas Hardy",
+   "year": 1891,
+   "genre": "Romance",
+   "tags": [
+    "tragedy",
+    "injustice",
+    "purity",
+    "wessex"
+   ],
+   "blurb": "The d'Urberville name brings Tess nothing but ruin: a titled seducer, a 'pure woman' the world refuses to forgive, and Hardy fighting Victorian morality through her story. One of the great tragic heroines — read with your heart braced.",
+   "lang": "en",
+   "words": 148342,
+   "minutes": 674,
+   "chapterCount": 59
+  },
+  {
+   "slug": "silas-marner",
+   "title": "Silas Marner",
+   "author": "George Eliot",
+   "year": 1861,
+   "genre": "Classics",
+   "tags": [
+    "weaver",
+    "stolen gold",
+    "child",
+    "redemption"
+   ],
+   "blurb": "A broken weaver hoards gold in a cottage by the quarry — until a lost toddler walks in through the open door and sleeps by his fire. Eliot's little masterpiece about what money is for, and what it cannot buy.",
+   "lang": "en",
+   "words": 70844,
+   "minutes": 322,
+   "chapterCount": 21
+  },
+  {
+   "slug": "the-prisoner-of-zenda",
+   "title": "The Prisoner of Zenda",
+   "author": "Anthony Hope",
+   "year": 1894,
+   "genre": "Adventure",
+   "tags": [
+    "lookalike king",
+    "swordplay",
+    "ruritania",
+    "disguise"
+   ],
+   "blurb": "An English gentleman on holiday discovers he is the exact double of the King of Ruritania — who has just been drugged on his coronation morning. So Rudolf Rassendyll plays the king, with swords, conspiracies and a princess who must never learn the truth.",
+   "lang": "en",
+   "words": 53428,
+   "minutes": 243,
+   "chapterCount": 22
+  },
+  {
+   "slug": "kidnapped",
+   "title": "Kidnapped",
+   "author": "Robert Louis Stevenson",
+   "year": 1886,
+   "genre": "Adventure",
+   "tags": [
+    "scotland",
+    "highlands",
+    "betrayal",
+    "fugitives"
+   ],
+   "blurb": "Orphaned David Balfour is cheated of his inheritance, kidnapped onto a ship, and thrown back onto Scottish shores with Alan Breck — a Highland swordsman with a price on his head. Across the mountains they go, hunted through the murder country. Stevenson at full speed.",
+   "lang": "en",
+   "words": 79828,
+   "minutes": 363,
+   "chapterCount": 30
+  },
+  {
+   "slug": "the-call-of-the-wild",
+   "title": "The Call of the Wild",
+   "author": "Jack London",
+   "year": 1903,
+   "genre": "Adventure",
+   "tags": [
+    "dog",
+    "yukon",
+    "gold rush",
+    "wild"
+   ],
+   "blurb": "Buck is stolen from a California estate and sold into the Klondike — sled dog, fight dog, and finally the answer to something older than any master. London's masterpiece: civilization peels off Buck layer by layer, and the wild calls.",
+   "lang": "en",
+   "words": 31716,
+   "minutes": 144,
+   "chapterCount": 7
+  },
+  {
+   "slug": "le-comte-de-monte-cristo",
+   "title": "Le Comte de Monte-Cristo",
+   "author": "Alexandre Dumas",
+   "year": 1844,
+   "genre": "Adventure",
+   "tags": [
+    "vengeance",
+    "trésor",
+    "évasion",
+    "épopée"
+   ],
+   "blurb": "Trahi le jour de ses noces, enfoui au château d'If, Edmond Dantès s'évade avec un trésor qui fait de lui un comte — et consacre vingt ans à rendre à chacun ce qu'il a volé. La plus grande histoire de vengeance jamais écrite, dans sa langue.",
+   "lang": "fr",
+   "words": 121400,
+   "minutes": 552,
+   "chapterCount": 31
+  },
+  {
+   "slug": "les-trois-mousquetaires",
+   "title": "Les Trois Mousquetaires",
+   "author": "Alexandre Dumas",
+   "year": 1844,
+   "genre": "Adventure",
+   "tags": [
+    "mousquetaires",
+    "épée",
+    "conspiration",
+    "d'Artagnan"
+   ],
+   "blurb": "Un Béarnais arrive à Paris avec une lettre volée et une épée rapide : Athos, Porthos et Aramis deviennent ses frères, et la Reine de France son affaire. Duels, intrigues et diamants de la reine — le grand roman d'aventure à la française.",
+   "lang": "fr",
+   "words": 224363,
+   "minutes": 1020,
+   "chapterCount": 68
+  },
+  {
+   "slug": "vingt-mille-lieues-sous-les-mers",
+   "title": "Vingt mille lieues sous les mers",
+   "author": "Jules Verne",
+   "year": 1870,
+   "genre": "Adventure",
+   "tags": [
+    "Nautilus",
+    "capitaine Nemo",
+    "sous la mer",
+    "merveilles"
+   ],
+   "blurb": "Un monstre éventre les navires : c'est un sous-marin, le Nautilus, et son capitaine Nemo ne remonte jamais à la surface. Aronnax et ses compagnons font le tour du monde sous les mers — Verne invente l'océan des merveilles.",
+   "lang": "fr",
+   "words": 142955,
+   "minutes": 650,
+   "chapterCount": 47
+  },
+  {
+   "slug": "le-tour-du-monde-en-quatre-vingts-jours",
+   "title": "Le Tour du monde en quatre-vingts jours",
+   "author": "Jules Verne",
+   "year": 1873,
+   "genre": "Adventure",
+   "tags": [
+    "pari",
+    "train",
+    "bateau",
+    "Passepartout"
+   ],
+   "blurb": "Un pari de vingt mille livres : Phileas Fogg doit boucler la planète en quatre-vingts jours, avec un valet de cœur, un bateau racheté en route et une princesse à sauver. Le voyage le plus ponctuel de la littérature — et le plus célèbre retard de deux jours.",
+   "lang": "fr",
+   "words": 66744,
+   "minutes": 303,
+   "chapterCount": 37
+  },
+  {
+   "slug": "l-ile-mysterieuse",
+   "title": "L'Île mystérieuse",
+   "author": "Jules Verne",
+   "year": 1874,
+   "genre": "Adventure",
+   "tags": [
+    "île",
+    "ingénieur",
+    "mystère",
+    "survie"
+   ],
+   "blurb": "Cinq prisonniers s'évadent en ballon et tombent sur une île inconnue du Pacifique — où tout ce qui leur manque leur est donné, comme par un ami invisible. Verne mélange Robinson, ingénierie et un secret qui réunit deux de ses romans.",
+   "lang": "fr",
+   "words": 195865,
+   "minutes": 890,
+   "chapterCount": 62
+  },
+  {
+   "slug": "de-la-terre-a-la-lune",
+   "title": "De la Terre à la Lune",
+   "author": "Jules Verne",
+   "year": 1865,
+   "genre": "Adventure",
+   "tags": [
+    "canon",
+    "Gun-Club",
+    "lune",
+    "pari insensé"
+   ],
+   "blurb": "Après la guerre, le Gun-Club n'a plus d'obus à lancer — alors Barbicane propose d'envoyer un projectile sur la Lune. Un canon de deux cent quatre-vingts mètres, un pari insensé, et l'Amérique entière aux tribunes. Verne écrit la conquête spatiale un siècle d'avance.",
+   "lang": "fr",
+   "words": 53032,
+   "minutes": 241,
+   "chapterCount": 28
+  },
+  {
+   "slug": "madame-bovary",
+   "title": "Madame Bovary",
+   "author": "Gustave Flaubert",
+   "year": 1857,
+   "genre": "Romance",
+   "tags": [
+    "province",
+    "passions",
+    "dettes",
+    "désillusion"
+   ],
+   "blurb": "Emma Bovary a épousé un médecin de campagne et rêve des passions des romans — elle dépense, elle aime, elle s'enfonce, et rien ne ressemble jamais au livre. Flaubert écrit le roman le plus parfait de la langue française sur le fossé entre rêve et vie.",
+   "lang": "fr",
+   "words": 112265,
+   "minutes": 510,
+   "chapterCount": 35
+  },
+  {
+   "slug": "pierre-et-jean",
+   "title": "Pierre et Jean",
+   "author": "Guy de Maupassant",
+   "year": 1888,
+   "genre": "Romance",
+   "tags": [
+    "frères",
+    "jalousie",
+    "héritage",
+    "Le Havre"
+   ],
+   "blurb": "Deux frères aiment la même femme — et l'héritage d'un vieil ami vient tout révéler sur le passé de leur mère. Maupassant serre le roman familial jusqu'à ce que la jalousie devienne un océan. Le plus parfait de ses romans.",
+   "lang": "fr",
+   "words": 42204,
+   "minutes": 192,
+   "chapterCount": 9
+  },
+  {
+   "slug": "le-rouge-et-le-noir",
+   "title": "Le Rouge et le Noir",
+   "author": "Stendhal",
+   "year": 1830,
+   "genre": "Romance",
+   "tags": [
+    "ambition",
+    "Julien",
+    "séminaire",
+    "1830"
+   ],
+   "blurb": "Fils de charpentier, Julien Sorel veut conquérir la France par l'hypocrisie ou l'amour — le séminaire, Paris, la marquise de la Mole... Stendhal dissèque l'ambition et la passion dans la France de 1830, au scalpel.",
+   "lang": "fr",
+   "words": 171526,
+   "minutes": 780,
+   "chapterCount": 75
+  },
+  {
+   "slug": "germinal",
+   "title": "Germinal",
+   "author": "Émile Zola",
+   "year": 1885,
+   "genre": "Classics",
+   "tags": [
+    "mine",
+    "grève",
+    "ouvriers",
+    "courage"
+   ],
+   "blurb": "Dans la mine de Montsou, Étienne descend les échelles du puits et trouve la faim, la grève et le courage des mineurs. Zola a tout visité, tout pesé — Germinal reste le plus grand roman social jamais écrit.",
+   "lang": "fr",
+   "words": 164369,
+   "minutes": 747,
+   "chapterCount": 40
+  },
+  {
+   "slug": "notre-dame-de-paris",
+   "title": "Notre-Dame de Paris",
+   "author": "Victor Hugo",
+   "year": 1831,
+   "genre": "Romance",
+   "tags": [
+    "cathédrale",
+    "Quasimodo",
+    "Esmeralda",
+    "Hugo"
+   ],
+   "blurb": "Sous les tours de Notre-Dame : Quasimodo le sonneur bossu, Esmeralda la danseuse, Frollo l'archidiacre qui brûle. Hugo a écrit un monde entier autour d'une cathédrale — et sauvé celle-ci en l'écrivant.",
+   "lang": "fr",
+   "words": 170016,
+   "minutes": 773,
+   "chapterCount": 59
+  },
+  {
+   "slug": "cyrano-de-bergerac",
+   "title": "Cyrano de Bergerac",
+   "author": "Edmond Rostand",
+   "year": 1897,
+   "genre": "Romance",
+   "tags": [
+    "panache",
+    "lettres",
+    "Roxane",
+    "vers"
+   ],
+   "blurb": "Il a le plus beau panache de Paris et le plus grand nez — alors Cyrano écrit ses déclarations d'amour pour un autre. Rostand met en vers la plus émouvante des amours à trois : le beau parle, l'esprit aime. Panache.",
+   "lang": "fr",
+   "words": 37677,
+   "minutes": 171,
+   "chapterCount": 5
   }
  ]
 }

@@ -14,6 +14,7 @@ import {
 import { books, bookNeighbors, fmtMinutes, getBookMeta } from "@/lib/books";
 import { loadBook } from "@/lib/book-content";
 import { StorySignal } from "@/components/vibetales/story-signal";
+import { StoryCover } from "@/components/vibetales/story-cover";
 
 type Params = { params: Promise<{ book: string }> };
 
@@ -65,39 +66,54 @@ export default async function BookPage({ params }: Params) {
           <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
             {full.title}
           </h1>
-          <p className="mt-1.5 text-sm font-semibold text-amber-400/90">
-            by {full.author} · {full.year}
-          </p>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {full.blurb}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
-              <Layers className="h-3.5 w-3.5" /> {full.chapters.length} chapters
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
-              <Clock className="h-3.5 w-3.5" /> {fmtMinutes(full.minutes)} to read the whole book
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
-              {full.words.toLocaleString()} words
-            </span>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {full.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[11px] font-semibold text-foreground/70"
+          <div className="mt-6 flex flex-col gap-6 sm:flex-row">
+            <div className="mx-auto shrink-0 sm:mx-0">
+              <StoryCover
+                book={full}
+                className="h-[270px] w-[180px] rounded-xl shadow-[0_18px_55px_rgba(0,0,0,.5)]"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-amber-400/90">
+                by {full.author} · {full.year}
+              </p>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                {full.blurb}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
+                  <Layers className="h-3.5 w-3.5" /> {full.chapters.length} chapters
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
+                  <Clock className="h-3.5 w-3.5" /> {fmtMinutes(full.minutes)} to read the whole book
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
+                  {full.words.toLocaleString()} words
+                </span>
+                {full.lang === "fr" && (
+                  <span className="inline-flex items-center rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1 text-xs font-bold text-fuchsia-300">
+                    En français
+                  </span>
+                )}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {full.tags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[11px] font-semibold text-foreground/70"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <Link
+                href={`/tales/book/${full.slug}/1`}
+                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.02]"
               >
-                {t}
-              </span>
-            ))}
+                Start Chapter 1 <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <Link
-            href={`/tales/book/${full.slug}/1`}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.02]"
-          >
-            Start Chapter 1 <ChevronRight className="h-4 w-4" />
-          </Link>
         </header>
 
         {/* chapter list */}

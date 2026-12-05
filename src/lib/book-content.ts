@@ -20,6 +20,7 @@ export interface BookFull {
   genre: string;
   tags: string[];
   blurb: string;
+  lang?: "en" | "fr";
   words: number;
   minutes: number;
   source: string;

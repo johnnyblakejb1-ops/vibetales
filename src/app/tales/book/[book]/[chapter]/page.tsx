@@ -12,6 +12,7 @@ import {
 import { books, fmtMinutes, getBookMeta } from "@/lib/books";
 import { loadBook } from "@/lib/book-content";
 import { StorySignal } from "@/components/vibetales/story-signal";
+import { StoryCover } from "@/components/vibetales/story-cover";
 
 type Params = { params: Promise<{ book: string; chapter: string }> };
 
@@ -66,19 +67,29 @@ export default async function ChapterPage({ params }: Params) {
               The Library · chapter {n} of {full.chapters.length}
             </p>
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {ch.title}
-          </h1>
-          <p className="mt-1 text-sm font-semibold text-amber-400/90">
-            {full.title} · by {full.author}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
-              <Clock className="h-3.5 w-3.5" /> {ch.minutes} min
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
-              {fmtMinutes(full.minutes)} in the whole book
-            </span>
+          <div className="mt-5 flex gap-4">
+            <div className="shrink-0">
+              <StoryCover
+                book={full}
+                className="h-[110px] w-[73px] rounded-md shadow-[0_8px_28px_rgba(0,0,0,.45)] sm:h-[132px] sm:w-[88px]"
+              />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {ch.title}
+              </h1>
+              <p className="mt-1 text-sm font-semibold text-amber-400/90">
+                {full.title} · by {full.author}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
+                  <Clock className="h-3.5 w-3.5" /> {ch.minutes} min
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-white/[0.04] px-3 py-1">
+                  {fmtMinutes(full.minutes)} in the whole book
+                </span>
+              </div>
+            </div>
           </div>
         </header>
 

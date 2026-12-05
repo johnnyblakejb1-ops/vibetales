@@ -27,6 +27,7 @@ import {
 import { clock, serialGenreCount, serials } from "@/lib/serials";
 import { tales } from "@/lib/tales";
 import { books, bookGenreCount, fmtMinutes } from "@/lib/books";
+import { StoryCover } from "@/components/vibetales/story-cover";
 import type { Serial } from "@/lib/serials";
 import type { Tale } from "@/lib/tales";
 import type { BookMeta } from "@/lib/books";
@@ -102,10 +103,18 @@ const CHIP_ORDER = [
   "Folklore", "Classics", "Library",
 ];
 
-const BOOK_GENRES = new Set(["Romance", "Fantasy", "Folklore"]);
+const BOOK_GENRES = new Set(["Romance", "Fantasy", "Folklore", "Scary", "Mystery", "Adventure", "Classics"]);
+
+type BookLang = "all" | "en" | "fr";
+const LANG_CHIPS: { key: BookLang; label: string }[] = [
+  { key: "all", label: "All languages" },
+  { key: "en", label: "English" },
+  { key: "fr", label: "Français" },
+];
 
 export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
   const [active, setActive] = useState("All");
+  const [bookLang, setBookLang] = useState<BookLang>("all");
 
   const shownSerials = useMemo(() => {
     if (active === "All") return serialList;
@@ -114,12 +123,13 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
   }, [active, serialList]);
 
   const showClassics = active === "All" || active === "Classics";
-  const shownBooks =
+  const shownBooks = (
     active === "All" || active === "Library"
       ? books
       : BOOK_GENRES.has(active)
         ? books.filter((b) => b.genre === active)
-        : [];
+        : []
+  ).filter((b) => bookLang === "all" || b.lang === bookLang);
 
   return (
     <div>
@@ -132,7 +142,7 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
             g === "All"
               ? serials.length + tales.length + books.length
               : g === "Classics"
-                ? tales.length
+                ? tales.length + bookGenreCount("Classics")
                 : g === "Library"
                   ? books.length
                   : serialGenreCount(g) + (BOOK_GENRES.has(g) ? bookGenreCount(g) : 0);
@@ -222,10 +232,30 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
                 Whole books, free
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                {books.length} full-length public-domain books Alice hunted down — the great
-                romances, the original fairy-tale collections, the African folklore shelves.
-                Chapter by chapter, no cliffhangers, no paywall.
+                {books.length} full-length public-domain books the pipeline keeps pulling in —
+                the great romances, mysteries and adventures, the original fairy tales, the
+                African folklore shelves, and a growing shelf en français. Chapter by chapter,
+                no cliffhangers, no paywall.
               </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {LANG_CHIPS.map((l) => {
+                  const n = l.key === "all" ? books.length : books.filter((b) => b.lang === l.key).length;
+                  const on = bookLang === l.key;
+                  return (
+                    <button
+                      key={l.key}
+                      onClick={() => setBookLang(l.key)}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-all ${
+                        on
+                          ? "border-sky-400 bg-sky-400 text-black"
+                          : "border-sky-500/30 bg-sky-500/10 text-sky-300 hover:border-sky-400/50"
+                      }`}
+                    >
+                      {l.label} <span className="opacity-60">{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <span className="hidden shrink-0 items-center gap-1 rounded-full border border-sky-400/25 bg-sky-500/10 px-3 py-1 text-xs text-sky-300 sm:inline-flex">
               <BookOpen className="h-3.5 w-3.5" /> {books.length} books
@@ -239,14 +269,26 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
                 <Link
                   key={b.slug}
                   href={`/tales/book/${b.slug}`}
-                  className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-5"
+                  className="glass glass-top card-neon group relative flex gap-3.5 overflow-hidden rounded-2xl p-5 sm:gap-4"
                 >
+                  <div className="shrink-0 self-start">
+                    <StoryCover
+                      book={b}
+                      className="h-[126px] w-[84px] rounded-lg shadow-[0_8px_24px_rgba(0,0,0,.45)] sm:h-[168px] sm:w-[112px]"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.badge}`}
                     >
                       <GIcon className="h-3 w-3" /> {b.genre}
                     </span>
+                    {b.lang === "fr" && (
+                      <span className="inline-flex items-center rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
+                        FR
+                      </span>
+                    )}
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {b.year}
                     </span>
@@ -274,6 +316,7 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
                       Start Chapter 1
                       <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
                     </span>
+                  </div>
                   </div>
                 </Link>
               );

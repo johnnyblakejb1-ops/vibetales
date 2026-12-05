@@ -12,6 +12,7 @@ export interface BookMeta {
   genre: string;
   tags: string[];
   blurb: string;
+  lang: "en" | "fr";
   words: number;
   minutes: number;
   chapterCount: number;

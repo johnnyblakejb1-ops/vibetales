@@ -14,129 +14,73 @@ export const aiDramaShorts: Series = {
       title: "The Last Text",
       minutes: 2,
       hook: "She texts her husband every night at 9. Tonight, the phone answers by itself.",
-      body: `LOGLINE: A widow keeps texting her husband's dead phone. One night, it types back.
+      body: `Every night at nine o'clock, Grace sends a text to her husband's phone. The phone has been dead for two years — she keeps it charged on the side table, next to his reading glasses, because it still holds his voice notes and the photos from their last trip to the village. Charging it is not hope, she tells her sister. It is just charging a phone.
 
-SCENE 1 — INT. LIVING ROOM – NIGHT
-A single lamp. A woman, 40s, on the sofa. On the table: one smartphone, old model, screen dark.
+That night the children had asked about him again, the way small children do, and after they slept she typed the usual message: Goodnight, dear. The children asked about you today. She pressed send. One grey tick, delivered to a phone nobody would ever wake to answer. She put the phone down with the tired smile of a woman who has made peace with her routine, and reached for the lamp switch.
 
-WOMAN
-(typing)
-Goodnight, dear. The children asked about you today.
+The screen lit up on its own.
 
-She sends it. Delivered. As always, no reply. She smiles the tired smile of routine. Puts the phone down.
+Three grey dots appeared in the reply box. Typing. Her hand stopped halfway to the lamp. The dots vanished, and a message slid into the thread beneath her name.
 
-SCENE 2 — SAME ROOM – CLOSE ON PHONE
-The screen lights up by itself. Three grey dots appear. typing...
+"The children. Which names did you give them?"
 
-WOMAN
-(frozen)
-...What?
+Grace grabbed the phone with both hands. Nobody had that SIM. The number had been suspended since the month of the funeral — she had begged the network office herself, signed the forms, cried in the corridor. She typed with shaking thumbs: Who is this? That phone has been off for two years. I only charge it for the pictures.
 
-The dots vanish. A message arrives. It reads: "The children. Which names did you give them?"
+The reply came before she lifted her finger off the send button.
 
-SCENE 3 — INT. LIVING ROOM – CONTINUOUS
-She grabs the phone with both hands.
+"I know. I'm not calling from the phone, dear. I'm calling from the address on the deed you signed last week."
 
-WOMAN
-(typing, shaking)
-Who is this? That phone has been off for two years. I charge it for the pictures.
+Grace sat very still in the lamplight. Then she raised her eyes, slowly, toward the children's room at the end of the corridor.
 
-Delivered. The reply lands instantly:
-
-"I know. I'm not calling from the phone, dear.
-I'm calling from the address on the deed you signed last week."
-
-She looks up — slowly — toward the door of the children's room. It is open. She closed it at seven.
-
-END CARD: "The Last Text — Part 2 drops tomorrow."
-
-FILMING NOTES (AI video tools): keep it to 3 shots — the lamp-lit sofa, extreme close-up of the typing dots, the slowly opening door. Add a clock ticking in the sound design. Post as 3 parts for maximum follows.`,
+The door was open. She had closed it at seven.`,
     },
     {
       n: 2,
       title: "Market Queen",
       minutes: 2,
       hook: "A rich woman tried to disgrace the tomato seller. The market decided otherwise.",
-      body: `LOGLINE: A market woman humiliates a proud customer — and the whole market silently takes sides.
+      body: `The SUV parked badly, one tyre up on the gutter, right in front of Mama Ejike's tomato stall, and the whole row of traders felt the morning change its temperature. Out stepped a woman in designer everything, sunglasses pushed up like a crown, a small dog riding in her handbag. She looked at the stall the way you look at a pothole.
 
-SCENE 1 — EXT. MARKET STALL – DAY
-Bright chaos. A tomato stall. MAMA EJIKE, 55, wrapper tied high, scales of iron. A SUV parks badly. BERTHA, 35, designer everything, steps out with a small dog.
+"Who sells tomatoes here?" she announced, loud enough for the entire market. "Something fresh. Not this village arrangement."
 
-BERTHA
-(to the market, loudly)
-Who sells tomatoes here? Something fresh, not this village arrangement.
+Mama Ejike did not look up. She had been selling in that market since before the woman was wearing perfume that expensive, and she continued sorting her tomatoes one by one, like a judge reading a case file. "Everything here is fresh," she said at last. "But everything here has a price. Even manners."
 
-SCENE 2 — THE STALL
-Mama Ejike doesn't look up. She sorts tomatoes, one by one, like a judge.
+The woman laughed — a short, glassy laugh that carried. "How much for everything?"
 
-MAMA EJIKE
-Everything here is fresh. But everything here has a price. Even manners.
+"Everything? Forty thousand."
 
-BERTHA
-(excited)
-How much for everything?
+"FORTY? For tomatoes? Are they planted in the bank?"
 
-MAMA EJIKE
-Everything? Forty thousand.
+That was when Mama Ejike finally looked up. She took her time, the way the old take their time, and when she smiled it reached her eyes. "No. But they are planted by somebody whose daughter is in the university, because madams like you pay school fees without knowing it."
 
-BERTHA
-FORTY? For tomatoes? Are they planted in the bank?
+The market had gone quiet. Twenty traders, ten customers, one church choirmaster who had only come to buy pepper — all listening. Mama Ejike picked a single tomato, the reddest one in the crate, and held it out. "Taste it. If it is not the sweetest thing that entered your mouth this year, I will pay YOU forty thousand."
 
-MAMA EJIKE
-(looks up, finally, smiles)
-No. But they are planted by somebody whose daughter is in the university because madams like you pay school fees without knowing.
+The woman hesitated. Then she bit it — and the market watched her eyes close, watched her chew slowly, like a woman suddenly remembering her grandmother's kitchen, a house she had not thought about in thirty years.
 
-SCENE 3 — THE TWIST
-A silence. The whole market has gone quiet — twenty traders, all watching. Mama Ejike picks ONE tomato and hands it over.
+"...I'll take everything," she said quietly.
 
-MAMA EJIKE
-Taste it. If it is not the sweetest thing that entered your mouth this year, I will pay YOU forty thousand.
-
-Bertha bites it. Pause. The market waits. Her eyes close. She chews like a woman remembering her village.
-
-BERTHA
-(quiet, defeated)
-...I'll take everything.
-
-MAMA EJIKE
-(turning to her scales, to the whole market, loud)
-Make una come o! Today God don remember market women!
-
-END CARD: "Market Queen — Episode 2: The Dog Offends the Pepper Seller."
-
-FILMING NOTES (AI video tools): golden-hour light, handheld feel, one slow-motion tomato bite. Sound: real market ambience. This format loves Series repetition — same characters, new disrespect, new ruling.`,
+Mama Ejike turned to her scales and addressed the entire market at once, loud and glad. "Make una come o! Today God don remember market women!"`,
     },
     {
       n: 3,
       title: "The Funeral Photographer",
       minutes: 2,
       hook: "He photographed forty funerals. The same stranger was in the back of every photo.",
-      body: `LOGLINE: A wedding photographer takes funeral gigs for money. Then he notices a pattern.
+      body: `Peter was a wedding photographer who took funerals because funerals paid cash the same day and never asked for discounts. Second-hand camera, borrowed tripod, forty funeral jobs in two years — enough to keep his one-room apartment and his mother's medicine both running. Nobody photographs funerals for glory. He did it for the ledger.
 
-SCENE 1 — EXT. CHURCH COMPOUND – DAY
-Overcast. A funeral crowd in black. PETER, 28, second-hand camera, works the crowd like a pro.
+It was the ledger that saved him, or destroyed him — he has not decided which. One night, going through his files for tax purposes, he noticed the pattern. In the back of every single group shot, standing slightly left of the third pillar, sometimes half-hidden by a canopy pole but always there: the same man. Ageless face. Grey suit. No expression, not even at the graveside where everybody cries or checks their phone.
 
-SCENE 2 — INT. ONE-ROOM APARTMENT – NIGHT
-Peter scrolls his laptop. Forty funeral jobs in two years — the gigs nobody wants, the ones that pay cash. He opens photo after photo. Zooms. In the back of every. single. group shot: the same MAN. Ageless. Grey suit. No expression.
+Peter counted. All forty.
 
-SCENE 3 — EXT. CHURCH COMPOUND – DAY (NEW FUNERAL)
-Peter works nervously. He positions the group. Checks the viewfinder. The back row is empty. He exhales — clicks. Lowers the camera.
+The next funeral, he worked with his skin crawling. He positioned the family carefully, checked the viewfinder twice, and made sure the back row behind the canopy was completely empty — he personally looked. He exhaled. He clicked.
 
-The back row is full. The man in the grey suit stands dead center, looking directly into the lens.
+When he lowered the camera, the back row was full. The man in the grey suit stood dead centre of the group he had just photographed, looking directly into the lens, though the mourners in front of him stood relaxed, smiling at Peter, entirely unaware that the frame behind them had learned to fill itself.
 
-PETER
-(whisper)
-...who are you?
+"Who are you?" Peter whispered. The shutter's memory card clicked once more, all by itself, like a throat clearing.
 
-THE MAN
-(lips moving, no sound, but Peter hears it anyway)
-The one who hires you. Check who pays your account.
+The man's lips did not move, but the words arrived anyway, in the voice you use when you talk to yourself: "The one who hires you. Check who pays your account."
 
-Peter's phone buzzes. A bank alert. The sender's name on the transfer is the name on today's coffin.
-
-END CARD: "The Funeral Photographer — Part 2: The Client List."
-
-FILMING NOTES (AI video tools): desaturated colour, one jump-scare (the back row filling), a bank-alert sound as the sting. Perfect three-part cliffhanger series — end every part one line earlier than viewers expect.`,
+Peter's phone buzzed in his pocket. A bank alert. Three hundred thousand naira, payment for today's job, from a sender whose name matched the name printed on today's coffin — the man he had spent the morning photographing at rest.`,
     },
   ],
 };

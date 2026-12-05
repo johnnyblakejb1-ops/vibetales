@@ -18,25 +18,28 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ACT4 } from "@/config/act4";
 import {
-  availableCoupons, brainQuiet, lastAdShownAt, pickAd,
-  trackAdClick, trackAdDismiss, trackAdImpression, trackPageDwell, trackPageView,
-  type AdPick, type Coupon,
+  availableCoupons, brainQuiet, isPaydayWindow, lastAdShownAt, pickAd, pickFrame,
+  trackAdClick, trackAdDismiss, trackAdImpression,
+  trackFrameClick, trackFrameShown, trackPageDwell, trackPageView, trackScrollPause,
+  type AdPick, type Coupon, type Frame,
 } from "@/lib/vibe-brain";
+import { mostVisibleCard } from "@/components/vibetales/card-probe";
 
 const SKIP = ["/markets", "/admin", "/write", "/api"];
 const FIRST_DELAY_MS = 9000;   // never jump at the visitor
-const BETWEEN_MS = 90000;      // ≥90s between teasers
+const BETWEEN_MS = 90000;      // ≥90s between teasers (60s in payday window)
 const AUTOHIDE_MS = 30000;     // let the teaser breathe — 30s on screen
 
 export function VibeAds() {
   const pathname = usePathname();
-  const [ad, setAd] = useState<(AdPick & { coupon: Coupon | null }) | null>(null);
+  const [ad, setAd] = useState<(AdPick & { coupon: Coupon | null; frame: Frame }) | null>(null);
   const [leaving, setLeaving] = useState(false);
   const shownAtRef = useRef(0);
   const excludeRef = useRef<string[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const lastPathRef = useRef("");
   const lastAtRef = useRef(0);
+  const lastActiveRef = useRef(0); // last scroll/move — timing layer waits for pauses
 
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 
@@ -59,20 +62,29 @@ export function VibeAds() {
       trackPageView(pathname, document.title, h);
     }, 1200);
 
-    // schedule a teaser — politely
-    const schedule = setTimeout(() => {
+    // schedule a teaser — politely, and only when the hand is still.
+    // LAYER 4 timing: if they scrolled in the last 4s, wait for a
+    // natural pause (up to two 7s deferrals) before speaking.
+    const tryShow = (attempt: number) => {
+      if (Date.now() - lastActiveRef.current < 4000 && attempt < 2) {
+        timers.current.push(setTimeout(() => tryShow(attempt + 1), 7000));
+        return;
+      }
       const quiet = brainQuiet();
+      const between = isPaydayWindow() ? 60000 : BETWEEN_MS;
       const sinceLast = Date.now() - lastAdShownAt();
-      if (sinceLast < BETWEEN_MS) return;
+      if (sinceLast < between) return;
       const coupon = availableCoupons()[0] || null;
       // quiet mode: only speak when there is coupon news
       if (quiet && !coupon) return;
       const pick = pickAd(excludeRef.current);
       if (!pick) return;
+      const frame = pickFrame();
       setLeaving(false);
-      setAd({ ...pick, coupon });
+      setAd({ ...pick, coupon, frame });
       shownAtRef.current = Date.now();
       trackAdImpression(pick.product.id);
+      trackFrameShown(frame);
       const hide = setTimeout(() => {
         setLeaving(true);
         const gone = setTimeout(() => setAd(null), 350);
@@ -80,11 +92,49 @@ export function VibeAds() {
         trackAdDismiss(pick.product.id, AUTOHIDE_MS);
       }, AUTOHIDE_MS);
       timers.current.push(hide);
-    }, FIRST_DELAY_MS);
-    timers.current.push(schedule);
+    };
+    timers.current.push(setTimeout(() => tryShow(0), FIRST_DELAY_MS));
 
     return () => { clearTimers(); clearTimeout(t1); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // ── LAYER 1 hardware: scroll velocity. Someone flying down the
+  // page who suddenly slows on a card — the eye caught something
+  // they didn't choose to want. Name it, report it, move on.
+  useEffect(() => {
+    lastActiveRef.current = Date.now();
+    const st = { fast: false, slowAt: 0, logged: false, y: window.scrollY, t: Date.now(), v: 0 };
+    let raf = 0;
+    const onScroll = () => {
+      lastActiveRef.current = Date.now();
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const now = Date.now();
+        const y = window.scrollY;
+        const dt = Math.max(16, now - st.t);
+        const inst = (Math.abs(y - st.y) / dt) * 1000; // px/s
+        st.v = st.v * 0.6 + inst * 0.4;
+        if (st.v > 700) { st.fast = true; st.slowAt = 0; }
+        else if (st.fast && st.v < 120) {
+          if (!st.slowAt) st.slowAt = now;
+          else if (!st.logged && now - st.slowAt > 900) {
+            const id = mostVisibleCard();
+            if (id) { trackScrollPause(id); st.logged = true; }
+            st.fast = false;
+            st.slowAt = 0;
+          }
+        }
+        st.y = y;
+        st.t = now;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [pathname]);
 
   const dismiss = () => {
@@ -97,6 +147,7 @@ export function VibeAds() {
   const openShop = () => {
     if (!ad) return;
     trackAdClick(ad.product.id);
+    trackFrameClick(ad.frame);
     dismissSilent();
   };
 
@@ -133,7 +184,9 @@ export function VibeAds() {
             <Image src={ad.product.img} alt={ad.product.name} fill sizes="80px" className="object-cover" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">{ad.reason}</p>
+            <p className={`text-[10px] font-bold uppercase tracking-wider ${ad.gap ? "italic text-violet-300" : "text-cyan-400"}`}>
+              {ad.gap ? "✨ " : ""}{ad.reason}
+            </p>
             {ad.styles && ad.styles.length > 0 && (
               <span className="mt-0.5 inline-block rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-300">
                 🧠 Your vibe: {ad.styles.slice(0, 2).join(" · ")}
@@ -147,12 +200,23 @@ export function VibeAds() {
             <p className="mt-0.5 text-[10px] text-muted-foreground">{ad.product.supplier} · order in one tap →</p>
           </div>
         </Link>
+        {/* LAYER 5 — the voice: identity-language or price-language,
+            whichever this particular person answers to */}
+        <p className="px-3 pb-2 text-[10px] font-semibold text-emerald-400">
+          {ad.frame === "identity"
+            ? (ad.styles && ad.styles.length > 0
+                ? `This ${ad.styles[0]} look says everything about you`
+                : "Made for someone with your taste")
+            : (ad.coupon
+                ? `Your ${ad.coupon.code} code — ${ad.coupon.pct}% off, this week only`
+                : `Going at ${ad.product.price.toLocaleString("en-US")} XAF — before it moves`)}
+        </p>
         <div className="flex gap-2 px-3 pb-3">
           <Link href={`/markets?p=${ad.product.id}`} onClick={openShop}
             className="flex-1 rounded-lg bg-violet-600 px-3 py-2 text-center text-xs font-bold text-white transition-transform hover:-translate-y-0.5">
             View in shop
           </Link>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => { trackAdClick(ad.product.id); dismissSilent(); }}
+          <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => { trackAdClick(ad.product.id); trackFrameClick(ad.frame); dismissSilent(); }}
             className="flex items-center rounded-lg bg-[#25D366]/15 px-3 py-2 text-xs font-bold text-[#25D366] transition-colors hover:bg-[#25D366]/25">
             WhatsApp
           </a>

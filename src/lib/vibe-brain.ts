@@ -33,6 +33,11 @@ type BrainState = {
   supplier: Record<string, number>;
   words: Record<string, number>;
   style: Record<string, number>;
+  dims: Record<string, number>;
+  themes: Record<string, number>;
+  catClicks: Record<string, number>;
+  productDwell: Record<string, { ms: number; days: string[]; total: number }>;
+  frames: { identity: { shown: number; clicked: number }; price: { shown: number; clicked: number } };
   reads: number;
   watchs: number;
   clickedPriceSum: number;
@@ -54,6 +59,8 @@ type BrainState = {
 function blank(): BrainState {
   return {
     v: 1, events: 0, cat: {}, supplier: {}, words: {}, style: {}, reads: 0, watchs: 0,
+    dims: {}, themes: {}, catClicks: {}, productDwell: {},
+    frames: { identity: { shown: 0, clicked: 0 }, price: { shown: 0, clicked: 0 } },
     clickedPriceSum: 0, clickedPriceN: 0,
     fastDismisses: 0, slowDismisses: 0,
     seen: {}, lastSeenAt: {}, lastRoute: "",
@@ -77,6 +84,8 @@ function load(): BrainState {
       for (const k of Object.keys(s.supplier)) s.supplier[k] *= f;
       for (const k of Object.keys(s.words)) s.words[k] *= f;
       for (const k of Object.keys(s.style)) s.style[k] *= f;
+      for (const k of Object.keys(s.dims)) s.dims[k] *= f;
+      for (const k of Object.keys(s.themes)) s.themes[k] *= f;
       s.lastDecayAt = now;
       save(s);
     }
@@ -150,6 +159,78 @@ const STYLE_VOCAB: Record<string, string[]> = {
   futuristic: ["futuristic", "tech", "led", "neon", "glow"],
 };
 
+/* ── LAYER 2 — life themes: the stories a person reads reveal the
+   life they dream of. boss-energy, campus-life, faith-occasion,
+   village-glam, royal-formal, night-romance, sweet-love, dark-power,
+   family-warm. A strong theme the reader never shops for is the
+   craving they don't know they have — the gap detector hunts it. */
+const THEME_MAP: Record<string, string> = {
+  billionaire: "boss-energy", ceo: "boss-energy", office: "boss-energy", money: "boss-energy",
+  hustle: "boss-energy", wealth: "boss-energy", contract: "boss-energy", business: "boss-energy",
+  campus: "campus-life", school: "campus-life", hostel: "campus-life", student: "campus-life", lecture: "campus-life",
+  church: "faith-occasion", faith: "faith-occasion", pastor: "faith-occasion", prayer: "faith-occasion",
+  village: "village-glam", tradition: "village-glam", traditional: "village-glam", chief: "village-glam",
+  palace: "royal-formal", royal: "royal-formal", prince: "royal-formal", king: "royal-formal", throne: "royal-formal",
+  night: "night-romance", desire: "night-romance", forbidden: "night-romance", seduction: "night-romance", midnight: "night-romance",
+  love: "sweet-love", romance: "sweet-love", heart: "sweet-love", kiss: "sweet-love",
+  mafia: "dark-power", gangster: "dark-power", revenge: "dark-power", betrayal: "dark-power",
+  family: "family-warm", mother: "family-warm", home: "family-warm", sister: "family-warm",
+};
+const THEME_TO_STYLES: Record<string, string[]> = {
+  "boss-energy": ["classy", "formal", "luxe"],
+  "campus-life": ["youthful", "casual", "streetwear"],
+  "faith-occasion": ["modest", "elegant", "classic"],
+  "village-glam": ["earthy", "modest", "colorful"],
+  "royal-formal": ["regal", "elegant", "luxe"],
+  "night-romance": ["dramatic", "romantic", "sleek"],
+  "sweet-love": ["romantic", "chic"],
+  "dark-power": ["dark", "edgy", "streetwear"],
+  "family-warm": ["classic", "casual", "modest"],
+};
+
+/* ── LAYER 3 — the style vector: a person and a garment meet in the
+   same six-dimensional space (bold, formal, warm, glam, modest,
+   street). The person's vector grows from stories, stares and
+   clicks; every garment carries its own vector. Only pairs that
+   truly overlap get introduced. */
+type Dim = "bold" | "formal" | "warm" | "glam" | "modest" | "street";
+const STYLE_TO_DIMS: Record<string, Partial<Record<Dim, number>>> = {
+  elegant: { formal: 1, glam: 0.6 }, classy: { formal: 1 }, formal: { formal: 1.2 },
+  romantic: { warm: 1 }, streetwear: { street: 1, bold: 0.5 }, athletic: { street: 0.8 },
+  classic: { formal: 0.4 }, boho: { warm: 0.8 }, dramatic: { bold: 1, glam: 0.5 },
+  dark: { bold: 0.8 }, modest: { modest: 1.2 }, luxe: { glam: 1, formal: 0.3 },
+  regal: { formal: 0.8, glam: 0.8 }, casual: {}, youthful: { warm: 0.5, street: 0.3 },
+  colorful: { warm: 0.8, bold: 0.3 }, edgy: { bold: 1.2 }, earthy: { modest: 0.6, warm: 0.6 },
+  sleek: { formal: 0.5 }, futuristic: { bold: 0.5 },
+};
+
+function addDims(s: BrainState, styles: string[], w: number) {
+  for (const st of styles) {
+    const vec = STYLE_TO_DIMS[st];
+    if (!vec) continue;
+    for (const [d, v] of Object.entries(vec)) bump(s.dims, d, (v || 0) * w);
+  }
+}
+
+function dimVectorOf(styles: string[]): Record<string, number> {
+  const v: Record<string, number> = {};
+  for (const st of styles) {
+    const vec = STYLE_TO_DIMS[st];
+    if (!vec) continue;
+    for (const [d, x] of Object.entries(vec)) v[d] = (v[d] || 0) + (x || 0);
+  }
+  return v;
+}
+
+/* cosine similarity in style space — 0 strangers, 1 twins */
+function vectorSim(a: Record<string, number>, b: Record<string, number>): number {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  let dot = 0, na = 0, nb = 0;
+  for (const k of keys) { const x = a[k] || 0, y = b[k] || 0; dot += x * y; na += x * x; nb += y * y; }
+  if (!na || !nb) return 0;
+  return dot / Math.sqrt(na * nb);
+}
+
 type StoryRead = { kind: string; title: string; genre?: string; tags?: string[]; dwellMs?: number };
 
 /* the reader finished (or left) a story — the strongest style signal there is */
@@ -165,7 +246,9 @@ export function trackStoryRead({ kind, title, genre, tags, dwellMs = 0 }: StoryR
   for (const t of tokens) {
     if (!t) continue;
     const styles = STYLE_MAP[t];
-    if (styles) for (const st of styles) bump(s.style, st, w);
+    if (styles) { for (const st of styles) bump(s.style, st, w); addDims(s, styles, w * 0.8); }
+    const theme = THEME_MAP[t];
+    if (theme) bump(s.themes, theme, w);
   }
   save(s);
 }
@@ -229,8 +312,10 @@ export function trackProductClick(p: Act4Product) {
   const s = load();
   s.events++;
   bump(s.cat, p.category, 2.5);
+  bump(s.catClicks, p.category, 1);
   bump(s.supplier, p.supplier, 1.5);
   learnWords(s, `${p.name} ${p.desc} ${p.colors}`, 1.2);
+  addDims(s, styleOfProduct(p.name, p.desc, p.colors), 1.2);
   s.clickedPriceSum += p.price;
   s.clickedPriceN += 1;
   save(s);
@@ -289,6 +374,100 @@ export function trackAdDismiss(productId: string, dwellMs: number) {
 export function brainQuiet() { return load().quiet; }
 export function lastAdShownAt() { return load().lastAdAt; }
 
+/* ── LAYER 1 — silent signals: what they do without clicking ──
+   Dwell: how long a card holds their eyes. Revisit: returning to
+   the same product across different days. Scroll pause: scrolling
+   fast, then suddenly slow — the eye caught on something. */
+
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+export function trackProductDwell(id: string, ms: number) {
+  if (ms < 1200) return;
+  const s = load();
+  s.events++;
+  const d = s.productDwell[id] || { ms: 0, days: [], total: 0 };
+  d.ms += ms;
+  d.total += ms;
+  const t = todayKey();
+  if (!d.days.includes(t)) d.days.push(t);
+  if (d.days.length > 30) d.days.shift();
+  s.productDwell[id] = d;
+  const p = ACT4_PRODUCTS.find((x) => x.id === id);
+  if (p && d.ms >= 2500) {
+    addDims(s, styleOfProduct(p.name, p.desc, p.colors), 0.5); // staring is wanting
+    s.seen[p.id] = (s.seen[p.id] || 0) + 1;
+    s.lastSeenAt[p.id] = Date.now();
+    if (d.ms >= 4000) bump(s.cat, p.category, 0.6);
+  }
+  save(s);
+}
+
+/* the eye caught on this card mid-scroll — a want they didn't choose */
+export function trackScrollPause(id: string) {
+  const s = load();
+  s.events++;
+  const p = ACT4_PRODUCTS.find((x) => x.id === id);
+  if (p) {
+    addDims(s, styleOfProduct(p.name, p.desc, p.colors), 0.4);
+    bump(s.cat, p.category, 0.4);
+    s.seen[p.id] = (s.seen[p.id] || 0) + 1;
+    s.lastSeenAt[p.id] = Date.now();
+  }
+  save(s);
+}
+
+/* ── LAYER 4 — timing: obsession + the wallet calendar ── */
+
+/* obsession = a product they keep returning to across days, or
+   stare at for a long time. Score ≥4 means the want is real. */
+export function obsessionId(): string | null {
+  const s = load();
+  let best: { id: string; score: number } | null = null;
+  for (const [id, d] of Object.entries(s.productDwell)) {
+    const score = d.days.length * 3 + Math.min(3, d.total / 20000);
+    if (score >= 4 && (!best || score > best.score)) best = { id, score };
+  }
+  return best ? best.id : null;
+}
+
+/* Cameroon salaries land at month-end — wallets open 28th–2nd */
+export function isPaydayWindow(): boolean {
+  const day = new Date().getDate();
+  return day >= 28 || day <= 2;
+}
+
+/* ── LAYER 5 — language: learn whether identity or price moves
+   THIS person. Both frames are tested, the click-through decides,
+   and 30% of teasers keep exploring so the learning never stops. */
+export type Frame = "identity" | "price";
+
+export function pickFrame(): Frame {
+  const s = load();
+  const sid = (s.frames.identity.clicked + 1) / (s.frames.identity.shown + 2);
+  const spr = (s.frames.price.clicked + 1) / (s.frames.price.shown + 2);
+  if (Math.random() < 0.3) return Math.random() < 0.5 ? "identity" : "price";
+  if (isPaydayWindow() && spr > 0.08) return "price";
+  return sid >= spr ? "identity" : "price";
+}
+
+export function trackFrameShown(f: Frame) {
+  const s = load();
+  s.frames[f].shown += 1;
+  save(s);
+}
+
+export function trackFrameClick(f: Frame) {
+  const s = load();
+  s.frames[f].clicked += 1;
+  save(s);
+}
+
+/* the styles of a product by id — for teaser copy */
+export function stylesOfProductById(id: string): string[] {
+  const p = ACT4_PRODUCTS.find((x) => x.id === id);
+  return p ? styleOfProduct(p.name, p.desc, p.colors) : [];
+}
+
 /* ── coupon engine — unlocked by purchases and browsing depth ── */
 type Tier = { need: "purchases" | "interactions"; n: number; code: string; pct: number; label: string };
 const TIERS: Tier[] = [
@@ -334,7 +513,13 @@ export function redeemCoupon(code: string): boolean {
 
 /* ── picking what the ad should whisper about ─────────────────── */
 
-export type AdPick = { product: Act4Product; reason: string; score: number; styles?: string[] };
+export type AdPick = {
+  product: Act4Product;
+  reason: string;
+  score: number;
+  styles?: string[];
+  gap?: boolean;
+};
 
 function customerCoords(): { lat: number | null; lng: number | null; zone: DeliveryZone | null } {
   if (typeof window === "undefined") return { lat: null, lng: null, zone: null };
@@ -378,6 +563,16 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
   );
 
   const prof = styleProfile();
+  // LAYER 3 — the person, as a vector in style space
+  const personVec = { ...s.dims };
+  // LAYER 2 — the gap detector: a life-theme they read hard but never
+  // shop. That quiet gap is the craving they don't know they have.
+  const topTheme = Object.entries(s.themes).sort((a, b) => b[1] - a[1])[0];
+  const gapStyles = topTheme && topTheme[1] >= 2.5 && prof.mature && (s.catClicks["Fashion"] || 0) < 3
+    ? THEME_TO_STYLES[topTheme[0]]
+    : null;
+  // LAYER 4 — the obsession, if one is burning
+  const obId = obsessionId();
   let best: AdPick | null = null;
   for (const p of ACT4_PRODUCTS) {
     if (excludeIds.includes(p.id)) continue;
@@ -403,7 +598,16 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
       } else {
         styleScore = -1.5;
       }
+      // LAYER 3 — vector similarity decides the final introduction
+      const sim = vectorSim(personVec, dimVectorOf(pStyles));
+      styleScore += sim >= 0.15 ? sim * 6 : -1;
     }
+    // LAYER 2 — the mirror moment: first fashion push into the
+    // theme they clearly love reading about but never shop
+    const gapHit = !!(gapStyles && p.category === "Fashion" && pStyles.some((x) => gapStyles.includes(x)));
+    // LAYER 4 — obsession override: the product they keep coming
+    // back to, day after day. Speak exactly there, with the push.
+    const isOb = p.id === obId;
     const score =
       (p.featured ? 3 : 0) +
       aff * 2 +
@@ -412,10 +616,20 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
       (priceFit ? 1.5 : 0) +
       noveltyPenalty +
       styleScore +
+      (gapHit ? 2.5 : 0) +
+      (isOb ? 14 : 0) +
       Math.random() * 1.2;
     if (!best || score > best.score) {
-      best = { product: p, score, reason: "", styles: p.category === "Fashion" ? pStyles.slice(0, 3) : undefined };
-      best.reason = styleReason || reasonFor(p, { trend: !!p.featured, aff, prox, wordsHit, priceFit });
+      best = {
+        product: p, score, reason: "",
+        styles: p.category === "Fashion" ? pStyles.slice(0, 3) : undefined,
+        gap: gapHit,
+      };
+      best.reason = isOb
+        ? "You keep coming back to this one — so here's a little push"
+        : gapHit
+          ? "We noticed what you love reading — we think this one is so you"
+          : styleReason || reasonFor(p, { trend: !!p.featured, aff, prox, wordsHit, priceFit });
     }
   }
   return best;

@@ -25,6 +25,7 @@ import {
   availableCoupons, couponByCode, redeemCoupon, trackProductClick,
   trackProductView, trackPurchase, trackSearch, type Coupon,
 } from "@/lib/vibe-brain";
+import { useCardDwell } from "@/components/vibetales/card-probe";
 import {
   CheckCircle2, ChevronLeft, ChevronRight, Mail, MapPin, Minus, Plus,
   Search, ShoppingBag, ShoppingCart, Tag, Trash2, X,
@@ -585,8 +586,9 @@ export function Act4Store() {
   const Card = ({ p, compact }: { p: Act4Product; compact?: boolean }) => {
     const km = kmTo(p.supplier);
     const isSpot = spotlight === p.id;
+    const probeRef = useCardDwell(p.id); // silent dwell + on-screen registry
     return (
-      <article className={`glass glass-top card-neon group flex w-full flex-col overflow-hidden rounded-2xl ${isSpot ? "ring-2 ring-violet-500 shadow-[0_0_35px_rgba(139,92,246,.5)]" : ""}`}>
+      <article ref={probeRef} className={`glass glass-top card-neon group flex w-full flex-col overflow-hidden rounded-2xl ${isSpot ? "ring-2 ring-violet-500 shadow-[0_0_35px_rgba(139,92,246,.5)]" : ""}`}>
         <div className="relative aspect-square overflow-hidden bg-white/[0.03]">
           <Image
             src={p.img}

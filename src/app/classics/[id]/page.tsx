@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { ClassicsPlayer } from "@/components/vibetales/classics-player";
 import { BottomNav } from "@/components/vibetales/shell";
 import { classicById, classics } from "@/lib/classics";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -50,6 +51,7 @@ export default async function ClassicPage({ params }: Params) {
   if (!movie) notFound();
   return (
     <main className="min-h-dvh bg-background">
+      <StorySignal kind="classic" title={movie.title} />
       <ClassicsPlayer movie={movie} />
       <BottomNav />
     </main>

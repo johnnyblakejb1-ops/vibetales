@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { ShortsPlayer } from "@/components/vibetales/shorts-player";
 import { BottomNav } from "@/components/vibetales/shell";
 import { shortsDetail } from "@/lib/shorts";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ export default async function ShortDramaPage({ params }: Params) {
   const { slug } = await params;
   return (
     <main className="h-[100dvh] overflow-hidden bg-black">
+      <StorySignal kind="short" title={slug.replace(/[-_]+/g, " ")} />
       <ShortsPlayer slug={slug} />
       <BottomNav />
     </main>

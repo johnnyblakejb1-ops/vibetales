@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { getTale, taleNeighbors, tales } from "@/lib/tales";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -37,6 +38,7 @@ export default async function TalePage({ params }: Params) {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <StorySignal kind="tale" title={tale.title} tags={tale.tags} />
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-8">
         <Link
           href="/tales"

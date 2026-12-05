@@ -19,14 +19,14 @@ import { usePathname } from "next/navigation";
 import { ACT4 } from "@/config/act4";
 import {
   availableCoupons, brainQuiet, lastAdShownAt, pickAd,
-  trackAdClick, trackAdDismiss, trackAdImpression, trackPageView,
+  trackAdClick, trackAdDismiss, trackAdImpression, trackPageDwell, trackPageView,
   type AdPick, type Coupon,
 } from "@/lib/vibe-brain";
 
 const SKIP = ["/markets", "/admin", "/write", "/api"];
 const FIRST_DELAY_MS = 9000;   // never jump at the visitor
 const BETWEEN_MS = 90000;      // ≥90s between teasers
-const AUTOHIDE_MS = 14000;
+const AUTOHIDE_MS = 30000;     // let the teaser breathe — 30s on screen
 
 export function VibeAds() {
   const pathname = usePathname();
@@ -35,11 +35,21 @@ export function VibeAds() {
   const shownAtRef = useRef(0);
   const excludeRef = useRef<string[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const lastPathRef = useRef("");
+  const lastAtRef = useRef(0);
 
   const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 
   useEffect(() => {
     if (!pathname || SKIP.some((s) => pathname.startsWith(s))) return;
+
+    // report how long the visitor stayed on the previous page —
+    // a long stay on a reading route means the story pulled them in
+    const now = Date.now();
+    const prev = lastPathRef.current;
+    if (prev && prev !== pathname) trackPageDwell(prev, now - lastAtRef.current);
+    lastPathRef.current = pathname;
+    lastAtRef.current = now;
 
     // feed the brain: what this page is, and whether it's about fashion,
     // electronics, medicine… the words become style signals.
@@ -124,6 +134,11 @@ export function VibeAds() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">{ad.reason}</p>
+            {ad.styles && ad.styles.length > 0 && (
+              <span className="mt-0.5 inline-block rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-300">
+                🧠 Your vibe: {ad.styles.slice(0, 2).join(" · ")}
+              </span>
+            )}
             <p className="mt-0.5 line-clamp-1 text-sm font-bold">{ad.product.name}</p>
             <p className="text-sm font-extrabold text-emerald-500">
               {ad.product.price.toLocaleString("en-US")} XAF

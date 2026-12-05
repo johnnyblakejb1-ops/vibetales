@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { SeriesPlayer } from "@/components/vibetales/series-player";
 import { BottomNav } from "@/components/vibetales/shell";
 import { series, seriesById } from "@/lib/yt-series";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -50,6 +51,7 @@ export default async function SeriesWatchPage({ params }: Params) {
   if (!show) notFound();
   return (
     <main className="min-h-dvh bg-background">
+      <StorySignal kind="series" title={show.title} tags={[show.studio]} />
       <SeriesPlayer show={show} />
       <BottomNav />
     </main>

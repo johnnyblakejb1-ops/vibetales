@@ -32,6 +32,9 @@ type BrainState = {
   cat: Record<string, number>;
   supplier: Record<string, number>;
   words: Record<string, number>;
+  style: Record<string, number>;
+  reads: number;
+  watchs: number;
   clickedPriceSum: number;
   clickedPriceN: number;
   fastDismisses: number;
@@ -50,7 +53,7 @@ type BrainState = {
 
 function blank(): BrainState {
   return {
-    v: 1, events: 0, cat: {}, supplier: {}, words: {},
+    v: 1, events: 0, cat: {}, supplier: {}, words: {}, style: {}, reads: 0, watchs: 0,
     clickedPriceSum: 0, clickedPriceN: 0,
     fastDismisses: 0, slowDismisses: 0,
     seen: {}, lastSeenAt: {}, lastRoute: "",
@@ -73,6 +76,7 @@ function load(): BrainState {
       for (const k of Object.keys(s.cat)) s.cat[k] *= f;
       for (const k of Object.keys(s.supplier)) s.supplier[k] *= f;
       for (const k of Object.keys(s.words)) s.words[k] *= f;
+      for (const k of Object.keys(s.style)) s.style[k] *= f;
       s.lastDecayAt = now;
       save(s);
     }
@@ -96,6 +100,108 @@ function learnWords(s: BrainState, text: string, amt = 1) {
   for (const w of text.toLowerCase().split(/[^a-zà-ÿ0-9]+/)) {
     if (w.length >= 3 && !stop.has(w)) bump(s.words, w, amt);
   }
+}
+
+/* ── the style dictionary: what a person reads tells us how they dress ──
+   Genres, trope tags and story titles are mapped to dressing styles.
+   The brain studies the stories first — fashion ads stay silent until
+   the reader's style profile has matured. */
+const STYLE_MAP: Record<string, string[]> = {
+  // genres (genres.ts + movie genres)
+  "romance": ["romantic", "chic"], "mystery": ["sleek", "classic"], "thriller": ["streetwear", "bold"],
+  "family": ["classic", "modest"], "campus": ["casual", "youthful"], "fantasy": ["boho", "dramatic"],
+  "horror": ["dark", "edgy"], "comedy": ["casual", "colorful"], "drama": ["chic", "classic"],
+  "action": ["athletic", "streetwear"], "adventure": ["athletic", "bold"], "crime": ["streetwear", "dark"],
+  "suspense": ["sleek", "dark"], "historical": ["regal", "classic"], "western": ["earthy", "bold"],
+  "sci-fi": ["futuristic", "sleek"], "documentary": ["classic", "casual"], "musical": ["colorful", "dramatic"],
+  // trope tags & title words (tales.ts tags, serials.ts, shorts)
+  "billionaire": ["luxe", "classy"], "ceo": ["classy", "formal"], "office": ["formal", "classy"],
+  "royal": ["regal", "elegant"], "palace": ["regal", "elegant"], "prince": ["regal", "elegant"],
+  "mafia": ["dark", "edgy"], "gangster": ["streetwear", "dark"], "revenge": ["bold", "dark"],
+  "village": ["modest", "earthy"], "tradition": ["modest", "earthy"], "traditional": ["modest", "earthy"],
+  "wedding": ["elegant", "romantic"], "love": ["romantic"], "forbidden": ["dramatic", "romantic"],
+  "school": ["youthful", "casual"], "campus": ["youthful", "casual"], "hostel": ["youthful", "casual"],
+  "money": ["luxe"], "wealth": ["luxe"], "secret": ["sleek"], "betrayal": ["dark", "chic"],
+  "second chance": ["romantic"], "arranged marriage": ["elegant", "regal"], "stepmother": ["classic"],
+  "spiritual": ["modest", "earthy"], "faith": ["modest"], "nollywood": ["earthy", "chic"],
+};
+
+/* how each dressing style shows up in a product's own words */
+const STYLE_VOCAB: Record<string, string[]> = {
+  elegant: ["elegant", "lace", "gown", "office", "chic", "satin", "midi"],
+  classy: ["classy", "blazer", "suit", "heels", "tuxedo", "polo"],
+  formal: ["formal", "suit", "tuxedo", "shirt"],
+  romantic: ["romantic", "rose", "pink", "floral", "ruffle", "heart"],
+  streetwear: ["street", "hoodie", "sneakers", "denim", "cargo", "jogger", "urban", "oversize"],
+  athletic: ["sport", "gym", "active", "running", "jersey", "training", "sneakers"],
+  classic: ["classic", "timeless", "plain", "minimal", "watch"],
+  boho: ["boho", "flowy", "maxi", "bohemian", "printed", "summer"],
+  dramatic: ["dramatic", "statement", "party", "bold"],
+  dark: ["dark", "black", "gothic", "leather", "midnight"],
+  modest: ["modest", "kaftan", "abaya", "long", "boubou"],
+  luxe: ["luxe", "silk", "gold", "velvet", "premium", "luxury", "designer"],
+  regal: ["royal", "regal", "crown", "empress", "throne"],
+  casual: ["casual", "tee", "t-shirt", "cotton", "everyday", "daily", "slides"],
+  youthful: ["trendy", "youth", "college", "teen", "kids", "school"],
+  colorful: ["colorful", "vibrant", "bright", "multi"],
+  edgy: ["edgy", "fierce", "punk", "studs"],
+  earthy: ["earthy", "ankara", "wax", "traditional", "wood"],
+  sleek: ["sleek", "slim", "fitted", "smart"],
+  futuristic: ["futuristic", "tech", "led", "neon", "glow"],
+};
+
+type StoryRead = { kind: string; title: string; genre?: string; tags?: string[]; dwellMs?: number };
+
+/* the reader finished (or left) a story — the strongest style signal there is */
+export function trackStoryRead({ kind, title, genre, tags, dwellMs = 0 }: StoryRead) {
+  const s = load();
+  s.events++;
+  s.reads++;
+  learnWords(s, `${title} ${(tags || []).join(" ")}`, 1);
+  // longer reads weigh more: a story they stayed with says more about them
+  const w = 0.8 + Math.min(2.2, dwellMs / 60000);
+  const tokens = [genre?.toLowerCase(), ...(tags || []).map((t) => t.toLowerCase()),
+    ...title.toLowerCase().split(/[^a-zà-ÿ0-9]+/)];
+  for (const t of tokens) {
+    if (!t) continue;
+    const styles = STYLE_MAP[t];
+    if (styles) for (const st of styles) bump(s.style, st, w);
+  }
+  save(s);
+}
+
+/* time spent on a reading/watching route — attention is a signal too */
+export function trackPageDwell(path: string, ms: number) {
+  if (ms < 30000) return;
+  const s = load();
+  if (/^\/(tales|series|episodes|classics|premium-stories|shorts|movies)/.test(path)) {
+    s.events++;
+    s.watchs++;
+  }
+  save(s);
+}
+
+/* is the style education complete? fashion stays quiet until it is */
+export function styleProfile() {
+  const s = load();
+  const ranked = Object.entries(s.style).sort((a, b) => b[1] - a[1]);
+  return {
+    mature: s.reads >= 3 && ranked.length > 0 && ranked[0][1] >= 2,
+    reads: s.reads,
+    watchs: s.watchs,
+    top: ranked.slice(0, 3).map(([k]) => k),
+  };
+}
+
+/* which dressing styles does this product speak? */
+function styleOfProduct(name: string, desc: string, colors: string): string[] {
+  const text = `${name} ${desc} ${colors}`.toLowerCase();
+  const hits: [string, number][] = [];
+  for (const [style, kws] of Object.entries(STYLE_VOCAB)) {
+    const n = kws.reduce((c, k) => c + (text.includes(k) ? 1 : 0), 0);
+    if (n > 0) hits.push([style, n]);
+  }
+  return hits.sort((a, b) => b[1] - a[1]).map(([k]) => k);
 }
 
 /* ── signals the site can feed the brain ─────────────────────── */
@@ -228,7 +334,7 @@ export function redeemCoupon(code: string): boolean {
 
 /* ── picking what the ad should whisper about ─────────────────── */
 
-export type AdPick = { product: Act4Product; reason: string; score: number };
+export type AdPick = { product: Act4Product; reason: string; score: number; styles?: string[] };
 
 function customerCoords(): { lat: number | null; lng: number | null; zone: DeliveryZone | null } {
   if (typeof window === "undefined") return { lat: null, lng: null, zone: null };
@@ -271,6 +377,7 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
     Object.entries(s.words).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([w]) => w)
   );
 
+  const prof = styleProfile();
   let best: AdPick | null = null;
   for (const p of ACT4_PRODUCTS) {
     if (excludeIds.includes(p.id)) continue;
@@ -280,6 +387,23 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
       .split(/[^a-zà-ÿ0-9]+/).filter((w) => topWords.has(w)).length;
     const priceFit = avgPrice !== null && Math.abs(p.price - avgPrice) / avgPrice < 0.4;
     const noveltyPenalty = (s.lastSeenAt[p.id] && Date.now() - s.lastSeenAt[p.id] < 6 * 3600000) ? -3 * Math.min(3, s.seen[p.id] || 1) : 0;
+    // style education — the brain studies the reader's stories first and
+    // only dares speak fashion once it knows their dressing style. Until
+    // then the dress waits; other shelves do the talking.
+    const pStyles = p.category === "Fashion" ? styleOfProduct(p.name, p.desc, p.colors) : [];
+    const styleFit = pStyles.filter((x) => prof.top.includes(x));
+    let styleScore = 0;
+    let styleReason = "";
+    if (p.category === "Fashion") {
+      if (!prof.mature) {
+        styleScore = -8;
+      } else if (styleFit.length > 0) {
+        styleScore = 2 + styleFit.length * 2.5;
+        styleReason = `Your ${styleFit[0]} style — learned from the stories you read`;
+      } else {
+        styleScore = -1.5;
+      }
+    }
     const score =
       (p.featured ? 3 : 0) +
       aff * 2 +
@@ -287,10 +411,11 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
       wordsHit * 1.5 +
       (priceFit ? 1.5 : 0) +
       noveltyPenalty +
+      styleScore +
       Math.random() * 1.2;
     if (!best || score > best.score) {
-      best = { product: p, score, reason: "" };
-      best.reason = reasonFor(p, { trend: !!p.featured, aff, prox, wordsHit, priceFit });
+      best = { product: p, score, reason: "", styles: p.category === "Fashion" ? pStyles.slice(0, 3) : undefined };
+      best.reason = styleReason || reasonFor(p, { trend: !!p.featured, aff, prox, wordsHit, priceFit });
     }
   }
   return best;

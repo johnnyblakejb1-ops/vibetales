@@ -12,6 +12,7 @@ import {
   Quote,
 } from "lucide-react";
 import { getSerial, serials, clock } from "@/lib/serials";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 type Params = { params: Promise<{ serial: string }> };
 
@@ -49,6 +50,7 @@ export default async function SerialPage({ params }: Params) {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <StorySignal kind="serial" title={s.title} genre={s.genre} tags={s.tags} />
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-8">
         <Link
           href="/tales"

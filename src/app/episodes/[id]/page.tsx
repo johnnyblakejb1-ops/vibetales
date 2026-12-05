@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { EpisodesPlayer } from "@/components/vibetales/episodes-player";
 import { BottomNav } from "@/components/vibetales/shell";
 import { episodeById, episodes } from "@/lib/studio-episodes";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -50,6 +51,7 @@ export default async function EpisodePage({ params }: Params) {
   if (!ep) notFound();
   return (
     <main className="min-h-dvh bg-background">
+      <StorySignal kind="episode" title={ep.title} />
       <EpisodesPlayer ep={ep} />
       <BottomNav />
     </main>

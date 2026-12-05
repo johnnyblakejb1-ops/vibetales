@@ -16,6 +16,7 @@ import {
   serials,
   clock,
 } from "@/lib/serials";
+import { StorySignal } from "@/components/vibetales/story-signal";
 
 type Params = { params: Promise<{ serial: string; ep: string }> };
 
@@ -49,6 +50,12 @@ export default async function EpisodePage({ params }: Params) {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <StorySignal
+        kind="serial-episode"
+        title={e ? `${s.title} — ${e.title}` : s.title}
+        genre={s.genre}
+        tags={s.tags}
+      />
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-8">
         <Link
           href={`/tales/serial/${s.slug}`}

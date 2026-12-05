@@ -16,6 +16,7 @@ export interface BookMeta {
   words: number;
   minutes: number;
   chapterCount: number;
+  mature?: boolean;
 }
 
 const data = raw as { updated: string; books: BookMeta[] };

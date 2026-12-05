@@ -411,7 +411,7 @@
    ],
    "blurb": "A student of natural philosophy stitches together a living man and instantly regrets it. The creature learns language, love and cruelty from the humans who flee him. Mary Shelley invented science fiction at nineteen — and it still asks the hardest question: who is the real monster?",
    "lang": "en",
-   "words": 74917,
+   "words": 74927,
    "minutes": 341,
    "chapterCount": 25
   },
@@ -447,7 +447,7 @@
    ],
    "blurb": "An orphan boy helps an escaped convict one foggy morning, and it follows him for life — a mysterious fortune, London society, and Estella, raised from birth to break hearts, his above all. Dickens' most personal novel about what money can and cannot fix.",
    "lang": "en",
-   "words": 184196,
+   "words": 184200,
    "minutes": 837,
    "chapterCount": 59
   },
@@ -465,7 +465,7 @@
    ],
    "blurb": "A workhouse boy asks for more — and is thrown out into London's underworld of pickpockets, fences and Fagin's gang. Dickens' most famous orphan fights his way from the streets to the truth about who he really is.",
    "lang": "en",
-   "words": 156891,
+   "words": 156920,
    "minutes": 713,
    "chapterCount": 53
   },
@@ -483,7 +483,7 @@
    ],
    "blurb": "A tavern boy finds a map in a dead sailor's chest and sails after Captain Flint's gold — with Long John Silver, one leg, one dream and every pirate trick ever invented, cooking for the crew. The book that built every pirate story since.",
    "lang": "en",
-   "words": 67692,
+   "words": 67695,
    "minutes": 308,
    "chapterCount": 34
   },
@@ -519,7 +519,7 @@
    ],
    "blurb": "A ship's surgeon washes ashore tied to the ground by a thousand six-inch people — and that is only his first voyage. Swift tours Lilliput, the giants of Brobdingnag and the flying island, sharper and funnier than any children's version.",
    "lang": "en",
-   "words": 102872,
+   "words": 102899,
    "minutes": 468,
    "chapterCount": 39
   },
@@ -573,7 +573,7 @@
    ],
    "blurb": "A sour, unloved orphan girl arrives at a house on the moor — a hundred locked rooms and a garden walled up for ten years. Mary finds the key, and the garden quietly fixes everyone it touches. The most healing book ever written.",
    "lang": "en",
-   "words": 80312,
+   "words": 80357,
    "minutes": 365,
    "chapterCount": 27
   },
@@ -609,7 +609,7 @@
    ],
    "blurb": "Gabriel Oak loses everything and becomes shepherd to the woman who refused him; Bathsheba inherits a farm and three men want her — the steady one, the soldier, and the charming one who ruins. Hardy's warmest story about loving well the second time.",
    "lang": "en",
-   "words": 136204,
+   "words": 136208,
    "minutes": 619,
    "chapterCount": 57
   },
@@ -627,7 +627,7 @@
    ],
    "blurb": "The d'Urberville name brings Tess nothing but ruin: a titled seducer, a 'pure woman' the world refuses to forgive, and Hardy fighting Victorian morality through her story. One of the great tragic heroines — read with your heart braced.",
    "lang": "en",
-   "words": 148342,
+   "words": 148372,
    "minutes": 674,
    "chapterCount": 59
   },
@@ -645,7 +645,7 @@
    ],
    "blurb": "A broken weaver hoards gold in a cottage by the quarry — until a lost toddler walks in through the open door and sleeps by his fire. Eliot's little masterpiece about what money is for, and what it cannot buy.",
    "lang": "en",
-   "words": 70844,
+   "words": 70854,
    "minutes": 322,
    "chapterCount": 21
   },
@@ -918,6 +918,101 @@
    "words": 37677,
    "minutes": 171,
    "chapterCount": 5
+  },
+  {
+   "slug": "the-sheik",
+   "title": "The Sheik",
+   "author": "E. M. Hull",
+   "year": 1919,
+   "genre": "Spicy",
+   "tags": [
+    "sensual",
+    "desert",
+    "forbidden love",
+    "scandalous"
+   ],
+   "blurb": "Diana Mayo walks into the desert alone because no man will ever tell her what to do — and the Sheik takes her captive anyway. The novel that scandalized 1919, invented every brooding desert lord since, and had readers fanning themselves for a century. Savage, steamy, impossible to put down.",
+   "lang": "en",
+   "words": 87796,
+   "minutes": 399,
+   "chapterCount": 10,
+   "mature": true
+  },
+  {
+   "slug": "lady-chatterleys-lover",
+   "title": "Lady Chatterley's Lover",
+   "author": "D. H. Lawrence",
+   "year": 1928,
+   "genre": "Spicy",
+   "tags": [
+    "sensual",
+    "forbidden love",
+    "scandalous",
+    "class"
+   ],
+   "blurb": "Constance, trapped in a cold marriage, finds warmth in the gamekeeper's cottage — and Lawrence writes that warmth without a single veil. Banned for sixty years, burned in public, fought all the way to the courts that finally freed it. The most famous love story you were never allowed to read.",
+   "lang": "en",
+   "words": 117633,
+   "minutes": 535,
+   "chapterCount": 19,
+   "mature": true
+  },
+  {
+   "slug": "three-weeks",
+   "title": "Three Weeks",
+   "author": "Elinor Glyn",
+   "year": 1907,
+   "genre": "Spicy",
+   "tags": [
+    "sensual",
+    "affair",
+    "scandalous",
+    "decadent"
+   ],
+   "blurb": "A mysterious young queen takes a man into her palace for three weeks of tiger-skin nights — then vanishes like a dream. The scandal-fest that shocked two continents and gave the world the phrase 'the It girl'. Pure velvet decadence from the woman who invented the romance as we know it.",
+   "lang": "en",
+   "words": 51461,
+   "minutes": 234,
+   "chapterCount": 31,
+   "mature": true
+  },
+  {
+   "slug": "aphrodite",
+   "title": "Aphrodite : moeurs antiques",
+   "author": "Pierre Louÿs",
+   "year": 1896,
+   "genre": "Spicy",
+   "tags": [
+    "sensual",
+    "antique",
+    "scandalous",
+    "alexandrie"
+   ],
+   "blurb": "Alexandrie, 57 avant J.-C. : le sculpteur Démétrios, promis à la reine Bérénice, tombe pour la courtisane Chrysis — et chaque désir a un prix en or. Le roman le plus brûlant et le plus vendu de son siècle, interdit, adoré, imité. En français, comme il est né.",
+   "lang": "fr",
+   "words": 49555,
+   "minutes": 225,
+   "chapterCount": 30,
+   "mature": true
+  },
+  {
+   "slug": "venus-in-furs",
+   "title": "Venus in Furs",
+   "author": "Leopold von Sacher-Masoch",
+   "year": 1870,
+   "genre": "Spicy",
+   "tags": [
+    "sensual",
+    "kink",
+    "power",
+    "scandalous"
+   ],
+   "blurb": "Severin signs himself over to Wanda as her servant and hands her the whip. The 1870 novel so defining that psychology named 'masochism' after its author — the founding book of desire, power and surrender, written while Victoria was queen.",
+   "lang": "en",
+   "words": 35495,
+   "minutes": 161,
+   "chapterCount": 60,
+   "mature": true
   }
  ]
 }

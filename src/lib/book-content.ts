@@ -21,6 +21,7 @@ export interface BookFull {
   tags: string[];
   blurb: string;
   lang?: "en" | "fr";
+  mature?: boolean;
   words: number;
   minutes: number;
   source: string;

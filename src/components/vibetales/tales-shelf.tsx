@@ -11,6 +11,7 @@ import {
   BookOpen,
   ChevronRight,
   Clock,
+  Flame,
   Ghost,
   Globe,
   Heart,
@@ -47,6 +48,12 @@ const GENRE_STYLE: Record<
     active: "border-rose-400 bg-rose-400 text-black",
     badge: "border-rose-400/30 bg-rose-500/10 text-rose-300",
     icon: Heart,
+  },
+  Spicy: {
+    chip: "border-rose-600/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 text-rose-200",
+    active: "border-rose-500 bg-gradient-to-r from-rose-600 to-orange-500 text-white",
+    badge: "border-rose-500/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 text-rose-200",
+    icon: Flame,
   },
   Scary: {
     chip: "border-red-500/30 bg-red-500/10 text-red-300",
@@ -99,11 +106,11 @@ const GENRE_STYLE: Record<
 };
 
 const CHIP_ORDER = [
-  "All", "Romance", "Scary", "Funny", "Thriller", "Fantasy", "Mystery",
+  "All", "Romance", "Spicy", "Scary", "Funny", "Thriller", "Fantasy", "Mystery",
   "Folklore", "Classics", "Library",
 ];
 
-const BOOK_GENRES = new Set(["Romance", "Fantasy", "Folklore", "Scary", "Mystery", "Adventure", "Classics"]);
+const BOOK_GENRES = new Set(["Romance", "Fantasy", "Folklore", "Scary", "Mystery", "Adventure", "Classics", "Spicy"]);
 
 type BookLang = "all" | "en" | "fr";
 const LANG_CHIPS: { key: BookLang; label: string }[] = [
@@ -171,44 +178,52 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
             <Link
               key={s.slug}
               href={`/tales/serial/${s.slug}`}
-              className="glass glass-top card-neon group relative overflow-hidden rounded-2xl p-5"
+              className="glass glass-top card-neon group relative flex gap-4 overflow-hidden rounded-2xl p-5"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.badge}`}
-                >
-                  <GIcon className="h-3 w-3" /> {s.genre}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300/90">
-                  <Hourglass className="h-3 w-3" /> {s.status}
-                </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.badge}`}
+                  >
+                    <GIcon className="h-3 w-3" /> {s.genre}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300/90">
+                    <Hourglass className="h-3 w-3" /> {s.status}
+                  </span>
+                </div>
+                <h2 className="mt-3 font-display text-xl font-extrabold tracking-tight transition-colors group-hover:text-amber-300">
+                  {s.title}
+                </h2>
+                <p className="mt-1.5 text-sm font-semibold text-foreground/80">{s.hook}</p>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                  {s.blurb}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Layers className="h-3.5 w-3.5" /> {s.episodes.length} episodes
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> {clock(s.minutes)} total
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MoonStar className="h-3.5 w-3.5" /> Cliffhanger endings
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    By {s.author}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
+                    Start Episode 1
+                    <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
               </div>
-              <h2 className="mt-3 font-display text-xl font-extrabold tracking-tight transition-colors group-hover:text-amber-300">
-                {s.title}
-              </h2>
-              <p className="mt-1.5 text-sm font-semibold text-foreground/80">{s.hook}</p>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                {s.blurb}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Layers className="h-3.5 w-3.5" /> {s.episodes.length} episodes
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5" /> {clock(s.minutes)} total
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MoonStar className="h-3.5 w-3.5" /> Cliffhanger endings
-                </span>
-              </div>
-              <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  By {s.author}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
-                  Start Episode 1
-                  <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                </span>
+              <div className="shrink-0 self-start">
+                <StoryCover
+                  book={{ slug: s.slug, title: s.title, author: s.author, genre: s.genre }}
+                  className="h-[126px] w-[84px] rounded-lg shadow-[0_8px_24px_rgba(0,0,0,.45)]"
+                />
               </div>
             </Link>
           );
@@ -284,11 +299,18 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
                     >
                       <GIcon className="h-3 w-3" /> {b.genre}
                     </span>
-                    {b.lang === "fr" && (
-                      <span className="inline-flex items-center rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
-                        FR
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1.5">
+                      {b.mature && (
+                        <span className="inline-flex items-center rounded-full border border-rose-500/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-200">
+                          18+
+                        </span>
+                      )}
+                      {b.lang === "fr" && (
+                        <span className="inline-flex items-center rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
+                          FR
+                        </span>
+                      )}
+                    </span>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {b.year}
                     </span>
@@ -348,20 +370,28 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
               <Link
                 key={t.slug}
                 href={`/tales/${t.slug}`}
-                className="glass group relative overflow-hidden rounded-xl p-4 transition-colors hover:border-amber-400/30"
+                className="glass group relative flex gap-3 overflow-hidden rounded-xl p-4 transition-colors hover:border-amber-400/30"
               >
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold tracking-tight transition-colors group-hover:text-amber-300">
-                    {t.title}
-                  </h3>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
-                    <Clock className="h-3 w-3" /> {t.minutes} min
-                  </span>
+                <div className="shrink-0 self-start">
+                  <StoryCover
+                    book={{ slug: t.slug, title: t.title, author: t.author, genre: "Classics" }}
+                    className="h-[72px] w-[48px] rounded-md shadow-[0_6px_18px_rgba(0,0,0,.4)]"
+                  />
                 </div>
-                <p className="mt-0.5 text-[11px] font-semibold text-amber-400/80">{t.author}</p>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                  {t.blurb}
-                </p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-sm font-bold tracking-tight transition-colors group-hover:text-amber-300">
+                      {t.title}
+                    </h3>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
+                      <Clock className="h-3 w-3" /> {t.minutes} min
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] font-semibold text-amber-400/80">{t.author}</p>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    {t.blurb}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>

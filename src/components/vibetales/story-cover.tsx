@@ -5,13 +5,14 @@
 // server, in cards, in the reader, at any size.
 import type { BookMeta } from "@/lib/books";
 
-/* minimal shape — BookMeta and BookFull (lang optional) both fit */
+/* minimal shape — BookMeta, BookFull (lang optional) and serial/tale
+   adapters all fit; year is optional for serials and classics tales */
 type CoverBook = {
   slug: string;
   title: string;
   author: string;
   genre: string;
-  year: number;
+  year?: number;
   lang?: "en" | "fr";
 };
 
@@ -30,6 +31,9 @@ const GENRE_HUES: Record<string, [number, number]> = {
   Mystery: [255, 185],
   Adventure: [25, 200],
   Classics: [42, 155],
+  Spicy: [352, 12],
+  Thriller: [14, 268],
+  Funny: [52, 88],
 };
 
 /* wrap a title into ≤3 balanced lines for the cover */
@@ -124,9 +128,11 @@ export function StoryCover({
       <text x="26" y="46" fontSize="12.5" fontWeight="700" letterSpacing="2.4" fill={`hsl(${a} 85% 74%)`}>
         {book.genre.toUpperCase()}
       </text>
-      <text x="274" y="46" fontSize="12.5" fontWeight="600" textAnchor="end" fill={`hsl(${a} 60% 72%)`} fillOpacity="0.9">
-        {book.year}
-      </text>
+      {book.year !== undefined && (
+        <text x="274" y="46" fontSize="12.5" fontWeight="600" textAnchor="end" fill={`hsl(${a} 60% 72%)`} fillOpacity="0.9">
+          {book.year}
+        </text>
+      )}
       {book.lang === "fr" && (
         <text x="26" y="64" fontSize="10.5" fontWeight="600" letterSpacing="1.6" fill={`hsl(${a} 70% 78%)`} fillOpacity="0.85">
           EN FRANÇAIS

@@ -53,6 +53,7 @@ PAT = {
     "roman_only": re.compile(r"^(?P<num>[IVXLCDM]{1,7})\.?\s*$"),
     "roman_space": re.compile(r"^(?P<num>[IVXLCDM]{1,7})\s+(?P<rest>\S.*)$"),
     "acte": re.compile(rf"^ACTE\s+(?P<num>{FW})\b\.?\s*(?P<rest>.*)$", re.I),
+    "stars": re.compile(r"^\*(\s+\*){4,}$"),  # diary-style novels (Venus in Furs)
 }
 LIVRE = re.compile(rf"^LIVRE\s+(?P<num>{FW})\b\.?\s*$", re.I)
 
@@ -178,11 +179,11 @@ def chapters_by(lines: list[str], key: str, lang: str, nested: bool) -> list[dic
                 # ("M. Morrel, …") and end mid-sentence with punctuation
                 if len(r) < 10 or ".." in r or len(r.split()) > 14 or r[-1:] in ".,;:!?":
                     continue
-                if key in ("roman_dot", "roman_space") and m["num"] in ("M", "D"):
+                if key != "stars" and m["num"] and key in ("roman_dot", "roman_space") and m["num"] in ("M", "D"):
                     continue  # M./D. are honorifics, not chapter 1000/500
                 if key == "roman_space" and (not r[0].isupper() or len(r.split()) > 8):
                     continue
-            marks.append((i, parse_num(m["num"], lang), rest))
+            marks.append((i, parse_num(m["num"], lang) if "num" in pat.groupindex else 0, rest))
     if len(marks) < 5:
         return []
     chapters = []
@@ -194,7 +195,12 @@ def chapters_by(lines: list[str], key: str, lang: str, nested: bool) -> list[dic
                 nxt = lines[k].strip()
                 if not nxt:
                     continue
-                if len(nxt) <= 80 and len(nxt.split()) <= 10 and nxt[-1:] not in ".,;:!?":
+                if len(nxt) <= 80 and len(nxt.split()) <= 10 and nxt[-1:] not in ".,;:!?" \
+                        and nxt[0] not in '"\u201c\u201d\u2018\u2019' \
+                        and nxt.split()[-1].lower() not in {
+                            "the", "of", "and", "to", "a", "an", "in", "on", "with", "for",
+                            "at", "by", "his", "her", "its", "from", "who", "that", "was",
+                            "is", "had", "has", "into", "but", "or", "as", "their", "no"}:  # no mid-sentence fragments
                     if not any(p.match(nxt) for p in PAT.values() if p is not pat):
                         rest = nxt
                         seg_start = k + 1
@@ -203,6 +209,8 @@ def chapters_by(lines: list[str], key: str, lang: str, nested: bool) -> list[dic
         title = clean_title(rest, lang, j + 1)
         if key == "acte":
             title = ("Acte " if lang == "fr" else "Act ") + str(j + 1) + (f" — {clean_title(rest, lang, j+1)}" if len(rest.strip(' .:—-–\t')) >= 3 else "")
+        if key == "stars":
+            title = ("Entrée " if lang == "fr" else "Entry ") + str(j + 1)
         if nested:
             lv = [n for li, n in livre_idx if li < i]
             if lv:
@@ -226,12 +234,14 @@ def chapters_by(lines: list[str], key: str, lang: str, nested: bool) -> list[dic
         ch["title"] = clean_title(ch["rest"], lang, k + 1)  # renumber default titles
         if key == "acte":
             ch["title"] = ("Acte " if lang == "fr" else "Act ") + str(k + 1)
+        if key == "stars":
+            ch["title"] = ("Entrée " if lang == "fr" else "Entry ") + str(k + 1)
         del ch["rest"]
     return cleaned
 
 
 def chapterize(lines: list[str], lang: str, nested: bool) -> list[dict]:
-    order = (["chapitre", "acte"] if lang == "fr" else ["chapter", "adventure"]) + ["numbered", "roman_dot", "roman_space", "roman_only"]
+    order = (["chapitre", "acte"] if lang == "fr" else ["chapter", "adventure"]) + ["numbered", "roman_dot", "roman_space", "roman_only", "stars"]
     best = []
     for key in order:
         nested_opts = [False, True] if key in ("chapitre", "acte") else ([nested] if key == "roman_only" else [False])
@@ -322,13 +332,16 @@ def main() -> None:
             if good:
                 raw = json.loads((BOOKS_DIR / f"{slug}.json").read_text(encoding="utf-8"))
                 entry = next(e for e in catalog if e["slug"] == slug)
-                existing[slug] = {
+                meta = {
                     "slug": slug, "title": entry["title"], "author": entry["author"],
                     "year": entry["year"], "genre": entry["genre"], "tags": entry["tags"],
                     "blurb": entry["blurb"], "lang": entry["lang"],
                     "words": raw["words"], "minutes": raw["minutes"],
                     "chapterCount": len(raw["chapters"]),
                 }
+                if entry.get("mature"):
+                    meta["mature"] = True
+                existing[slug] = meta
                 print(f"  {slug:42s} OK   {msg}", flush=True)
             else:
                 print(f"  {slug:42s} SKIP {msg}", flush=True)

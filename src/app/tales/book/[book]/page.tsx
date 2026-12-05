@@ -95,6 +95,11 @@ export default async function BookPage({ params }: Params) {
                     En français
                   </span>
                 )}
+                {full.mature && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 px-3 py-1 text-xs font-bold text-rose-200">
+                    18+ · mature
+                  </span>
+                )}
               </div>
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {full.tags.map((t) => (

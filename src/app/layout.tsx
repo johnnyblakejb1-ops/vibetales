@@ -6,6 +6,7 @@ import { PwaRegister } from "@/components/vibetales/pwa";
 import { PushNotifications } from "@/components/vibetales/push-invite";
 import { AuthDialog } from "@/components/vibetales/auth";
 import { Aurora } from "@/components/vibetales/fx";
+import { VibeAds } from "@/components/vibetales/vibe-ads";
 
 // ------------------------------------------------------------------
 // All four families are SELF-HOSTED (src/fonts) — the build never
@@ -104,6 +105,7 @@ export default function RootLayout({
         <PwaRegister />
         <PushNotifications />
         <AuthDialog />
+        <VibeAds />
       </body>
     </html>
   );

@@ -1,0 +1,345 @@
+{
+ "updated": "2026-12-05",
+ "books": [
+  {
+   "slug": "pride-and-prejudice",
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "year": 1813,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "enemies to lovers",
+    "witty",
+    "regency"
+   ],
+   "blurb": "Five sisters, one entailed house, and a proud stranger with ten thousand a year. Elizabeth Bennet spars with Mr. Darcy across every ballroom in Hertfordshire — and every reader since 1813 has wanted to watch. The love story that started the enemies-to-lovers trope.",
+   "words": 122290,
+   "minutes": 556,
+   "chapterCount": 61
+  },
+  {
+   "slug": "jane-eyre",
+   "title": "Jane Eyre",
+   "author": "Charlotte Brontë",
+   "year": 1847,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "gothic",
+    "independent heroine",
+    "secret"
+   ],
+   "blurb": "A plain, poor governess walks into Thornfield Hall and refuses to be small. Jane Eyre demands love on equal terms — even when the house starts whispering from the attic. The original gothic romance, still burning.",
+   "words": 184376,
+   "minutes": 838,
+   "chapterCount": 38
+  },
+  {
+   "slug": "wuthering-heights",
+   "title": "Wuthering Heights",
+   "author": "Emily Brontë",
+   "year": 1847,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "dark",
+    "obsession",
+    "moors"
+   ],
+   "blurb": "Catherine and Heathcliff love each other the way storms love moorland — violently, for life, past the grave. The darkest love story ever written, on the wild Yorkshire flats. Not a comfort read; a possession.",
+   "words": 115872,
+   "minutes": 527,
+   "chapterCount": 34
+  },
+  {
+   "slug": "persuasion",
+   "title": "Persuasion",
+   "author": "Jane Austen",
+   "year": 1817,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "second chance",
+    "regret",
+    "mature love"
+   ],
+   "blurb": "Eight years after Anne Elliot was talked out of marrying him, Captain Wentworth returns rich, cold, and unreadable. Austen's autumn masterpiece — a second-chance romance where every glance carries a history. The letter at the end wrecks people.",
+   "words": 83233,
+   "minutes": 378,
+   "chapterCount": 24
+  },
+  {
+   "slug": "sense-and-sensibility",
+   "title": "Sense and Sensibility",
+   "author": "Jane Austen",
+   "year": 1811,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "sisters",
+    "heartbreak",
+    "regency"
+   ],
+   "blurb": "Two sisters, two heartbreaks: Elinor hides hers, Marianne performs hers. With their fortune gone, the Dashwoods learn that in love, what you show and what you feel are different skills. Austen's first published novel.",
+   "words": 118651,
+   "minutes": 539,
+   "chapterCount": 50
+  },
+  {
+   "slug": "emma",
+   "title": "Emma",
+   "author": "Jane Austen",
+   "year": 1815,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "matchmaker",
+    "comedy",
+    "small town"
+   ],
+   "blurb": "Rich, clever, bored Emma Woodhouse appoints herself the village matchmaker — and blinds herself to the one heart that matters. A comedy of errors with the sharpest heroine Austen ever drew.",
+   "words": 157313,
+   "minutes": 715,
+   "chapterCount": 55
+  },
+  {
+   "slug": "northanger-abbey",
+   "title": "Northanger Abbey",
+   "author": "Jane Austen",
+   "year": 1817,
+   "genre": "Romance",
+   "tags": [
+    "romance",
+    "gothic parody",
+    "funny",
+    "coming of age"
+   ],
+   "blurb": "Bookworm Catherine Morland gets invited to an actual abbey and expects skeletons in every closet. Austen's funniest novel — half gothic spoof, half love story — and her first ever written.",
+   "words": 76934,
+   "minutes": 350,
+   "chapterCount": 31
+  },
+  {
+   "slug": "little-women",
+   "title": "Little Women",
+   "author": "Louisa May Alcott",
+   "year": 1868,
+   "genre": "Romance",
+   "tags": [
+    "family",
+    "sisters",
+    "coming of age",
+    "first love"
+   ],
+   "blurb": "Four sisters, one thin purse, and a war outside the window: Meg, Jo, Beth and Amy March grow up in Concord while their father is away. Jo's story has made generations of readers furious at one particular plot choice — read it to pick your side.",
+   "words": 185681,
+   "minutes": 844,
+   "chapterCount": 47
+  },
+  {
+   "slug": "anne-of-green-gables",
+   "title": "Anne of Green Gables",
+   "author": "L. M. Montgomery",
+   "year": 1908,
+   "genre": "Romance",
+   "tags": [
+    "coming of age",
+    "orphan",
+    "found family",
+    "warm"
+   ],
+   "blurb": "An orphan girl with red hair and a mouth that never stops arrives at Green Gables — where a boy was expected. Anne Shirley renames lakes, breaks slates, and wins every heart on Prince Edward Island. The coziest book ever written about belonging.",
+   "words": 101964,
+   "minutes": 463,
+   "chapterCount": 38
+  },
+  {
+   "slug": "alice-in-wonderland",
+   "title": "Alice's Adventures in Wonderland",
+   "author": "Lewis Carroll",
+   "year": 1865,
+   "genre": "Fantasy",
+   "tags": [
+    "whimsy",
+    "talking animals",
+    "adventure",
+    "classic"
+   ],
+   "blurb": "A white rabbit with a watch, a tea party gone wrong, a queen who orders beheadings: Lewis Carroll's dream-logic masterpiece, exactly as strange as you remember. The book every mad idea since has borrowed from.",
+   "words": 26375,
+   "minutes": 120,
+   "chapterCount": 12
+  },
+  {
+   "slug": "peter-pan",
+   "title": "Peter Pan",
+   "author": "J. M. Barrie",
+   "year": 1911,
+   "genre": "Fantasy",
+   "tags": [
+    "neverland",
+    "flying",
+    "fairies",
+    "adventure"
+   ],
+   "blurb": "The boy who wouldn't grow up flies through a nursery window and takes three children to Neverland. Peter Pan with the Lost Boys, Tinker Bell's jealousy, and Captain Hook — darker and more wistful than any film version.",
+   "words": 47051,
+   "minutes": 214,
+   "chapterCount": 17
+  },
+  {
+   "slug": "the-jungle-book",
+   "title": "The Jungle Book",
+   "author": "Rudyard Kipling",
+   "year": 1894,
+   "genre": "Fantasy",
+   "tags": [
+    "mowgli",
+    "talking animals",
+    "adventure",
+    "law"
+   ],
+   "blurb": "A wolf-pack raises a man-cub, a panther teaches him the Law, and a tiger holds a grudge for life. Kipling's Mowgli stories — Shere Khan, Baloo, Kaa — are leaner, wilder and older than the cartoon you grew up with.",
+   "words": 50774,
+   "minutes": 231,
+   "chapterCount": 7
+  },
+  {
+   "slug": "pinocchio",
+   "title": "The Adventures of Pinocchio",
+   "author": "Carlo Collodi",
+   "year": 1883,
+   "genre": "Fantasy",
+   "tags": [
+    "wooden boy",
+    "conscience",
+    "adventure",
+    "italy"
+   ],
+   "blurb": "Geppetto carves a puppet who walks, lies, and grows a nose the whole world knows. Collodi's original Pinocchio is rowdier, funnier and far more perilous than the films — a story about earning your right to be real.",
+   "words": 39581,
+   "minutes": 180,
+   "chapterCount": 36
+  },
+  {
+   "slug": "the-snow-queen",
+   "title": "The Snow Queen",
+   "author": "Hans Christian Andersen",
+   "year": 1844,
+   "genre": "Fantasy",
+   "tags": [
+    "fairy tale",
+    "winter",
+    "true love",
+    "quest"
+   ],
+   "blurb": "A mirror shard in the eye turns a boy's heart to ice, and a fierce little girl walks barefoot to the end of the world to get him back. Andersen's seven-part winter epic — the tale Frozen was built on, with all its original frost.",
+   "words": 11863,
+   "minutes": 54,
+   "chapterCount": 7
+  },
+  {
+   "slug": "grimms-fairy-tales",
+   "title": "Grimms' Fairy Tales",
+   "author": "The Brothers Grimm",
+   "year": 1812,
+   "genre": "Fantasy",
+   "tags": [
+    "fairy tales",
+    "cinderella",
+    "snow white",
+    "original tales"
+   ],
+   "blurb": "The original storybook behind the fairy-tale films: Cinderella, Snow White, Rapunzel, Rumpelstiltskin, Hansel and Gretel — collected by the Brothers Grimm with the darkness still in. Every 'Once upon a time' you know grew from this book.",
+   "words": 100592,
+   "minutes": 457,
+   "chapterCount": 65
+  },
+  {
+   "slug": "the-blue-fairy-book",
+   "title": "The Blue Fairy Book",
+   "author": "Andrew Lang",
+   "year": 1889,
+   "genre": "Fantasy",
+   "tags": [
+    "fairy tales",
+    "beauty and the beast",
+    "aladdin",
+    "anthology"
+   ],
+   "blurb": "Andrew Lang's famous first fairy anthology: Beauty and the Beast, Aladdin and the Wonderful Lamp, Sleeping Beauty, Puss in Boots, East of the Sun and West of the Moon. The actual print edition the great tale-films were borrowed from — the whole treasury, free.",
+   "words": 138104,
+   "minutes": 628,
+   "chapterCount": 35
+  },
+  {
+   "slug": "andersens-fairy-tales",
+   "title": "Hans Andersen's Fairy Tales",
+   "author": "Hans Christian Andersen",
+   "year": 1872,
+   "genre": "Fantasy",
+   "tags": [
+    "fairy tales",
+    "the little mermaid",
+    "bittersweet",
+    "anthology"
+   ],
+   "blurb": "The collected tales of Andersen: the Little Mermaid who pays for legs with her voice, the Ugly Duckling, the Steadfast Tin Soldier, Thumbelina. His endings ache — that's why they stay. The true source of the gentlest classics.",
+   "words": 63996,
+   "minutes": 291,
+   "chapterCount": 33
+  },
+  {
+   "slug": "west-african-folk-tales",
+   "title": "West African Folk Tales",
+   "author": "W. H. Barker & Cecilia Sinclair",
+   "year": 1917,
+   "genre": "Folklore",
+   "tags": [
+    "folklore",
+    "anansi",
+    "trickster",
+    "africa"
+   ],
+   "blurb": "Why the spider's legs are thin, why the moon floats in the sky, how cunning beats strength: the West African tales of Anansi and friends, told as they were told under the evening tree. Trickster wisdom, straight from the source.",
+   "words": 23440,
+   "minutes": 107,
+   "chapterCount": 33
+  },
+  {
+   "slug": "cunnie-rabbit-and-mr-spider",
+   "title": "Cunnie Rabbit and Mr. Spider",
+   "author": "Florence M. Cronise & Henry W. Ward",
+   "year": 1902,
+   "genre": "Folklore",
+   "tags": [
+    "folklore",
+    "trickster",
+    "africa",
+    "spider tales"
+   ],
+   "blurb": "Cunnie Rabbit, Mr. Spider and a whole forest of schemers trade tricks across dozens of West African stories collected at the turn of the century. Smart animals, sharper morals, and the oldest hustle tales on record.",
+   "words": 55742,
+   "minutes": 253,
+   "chapterCount": 51
+  },
+  {
+   "slug": "south-african-folk-tales",
+   "title": "South African Folk Tales",
+   "author": "James A. Honeÿ",
+   "year": 1910,
+   "genre": "Folklore",
+   "tags": [
+    "folklore",
+    "africa",
+    "animals",
+    "origin tales"
+   ],
+   "blurb": "Jackal outwits Lion, Tortoise outwaits everyone: tales from the Kalahari and the veld about how the world got its ways. A companion shelf of African story-craft — animal cunning with human hearts.",
+   "words": 19775,
+   "minutes": 90,
+   "chapterCount": 39
+  }
+ ]
+}

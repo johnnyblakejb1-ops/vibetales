@@ -3,18 +3,20 @@ import type { Metadata } from "next";
 import {
   ArrowLeft,
   BookHeart,
+  BookOpen,
   Clock,
   MoonStar,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { serials, clock } from "@/lib/serials";
+import { books, fmtMinutes } from "@/lib/books";
 import TalesShelf from "@/components/vibetales/tales-shelf";
 
 export const metadata: Metadata = {
   title: "Tales — VibeTales",
   description:
-    "Original binge serials written for VibeTales — sweet romance, small-hours horror, laugh-out-loud comedy, thrillers and wonder-first fantasy. Every episode ends on a cliffhanger. Plus the classics vault: gentle public-domain tales, free forever.",
+    "Original binge serials written for VibeTales — sweet romance, small-hours horror, comedy, thrillers and wonder-first fantasy, every episode on a cliffhanger. Plus the Library: 20 full-length public-domain books, from Austen and the Brontës to the original Grimm, Andersen and Lang fairy tales — and the classics vault. All free.",
 };
 
 export default function TalesPage() {
@@ -60,6 +62,10 @@ export default function TalesPage() {
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-red-400/25 bg-red-500/10 px-3 py-1">
               <MoonStar className="h-3.5 w-3.5 text-red-400" /> Cliffhanger endings, every episode
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/25 bg-sky-500/10 px-3 py-1">
+              <BookOpen className="h-3.5 w-3.5 text-sky-400" /> {books.length} whole books ·{" "}
+              {fmtMinutes(books.reduce((a, b) => a + b.minutes, 0))} of reading
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Classics vault stays

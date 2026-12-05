@@ -612,8 +612,8 @@ export function HomeView() {
             href="/tales"
             icon={<BookHeart className="h-5 w-5" />}
             iconCls="bg-gradient-to-br from-amber-500 to-rose-600 shadow-[0_0_22px_-6px_oklch(0.78_0.16_60/0.9)]"
-            title="Tales — binge serials"
-            body="Six original serials with cliffhanger endings — sweet romance, small-hours horror, laugh-out-loud comedy, thriller, fantasy. Plus the classics vault."
+            title="Tales — serials & books"
+            body="Original serials with cliffhanger endings, plus 20 whole books free — Austen, the Brontës, the original Grimm and Andersen fairy tales, African folklore. And the classics vault."
             cta="Start binging"
             ctaCls="text-amber-300"
           />

@@ -195,12 +195,17 @@ def chapters_by(lines: list[str], key: str, lang: str, nested: bool) -> list[dic
                 nxt = lines[k].strip()
                 if not nxt:
                     continue
+                # only accept real subtitle lines — ALL-CAPS (Gutenberg
+                # convention) or Title Case; prose wrapped mid-line from a
+                # sentence never passes (lowercase words, dangling
+                # prepositions, lines that open quoted dialogue)
                 if len(nxt) <= 80 and len(nxt.split()) <= 10 and nxt[-1:] not in ".,;:!?" \
+                        and (nxt.isupper() or nxt.istitle()) \
                         and nxt[0] not in '"\u201c\u201d\u2018\u2019' \
                         and nxt.split()[-1].lower() not in {
                             "the", "of", "and", "to", "a", "an", "in", "on", "with", "for",
                             "at", "by", "his", "her", "its", "from", "who", "that", "was",
-                            "is", "had", "has", "into", "but", "or", "as", "their", "no"}:  # no mid-sentence fragments
+                            "is", "had", "has", "into", "but", "or", "as", "their", "no"}:
                     if not any(p.match(nxt) for p in PAT.values() if p is not pat):
                         rest = nxt
                         seg_start = k + 1
@@ -262,11 +267,33 @@ def chapterize(lines: list[str], lang: str, nested: bool) -> list[dict]:
         total = sum(c["words"] for c in chs)
         if len(chs) >= 5 and total / len(chs) >= 250 and total >= 15000:
             best = (1.0, chs)
+    # no reliable chapter marks at all: split into equal word-chunks so the
+    # book still lands (Fanny Hill, Venus in Furs and some verse/poetry works
+    # have no standard headings in their Gutenberg editions)
+    if not best:
+        paras = [p.strip() for p in re.split(r"\n\s*\n", "\n".join(lines)) if p.strip()]
+        if len(paras) >= 20:
+            chunks, cur, words_cur = [], [], 0
+            for p in paras:
+                cur.append(p)
+                words_cur += len(p.split())
+                if words_cur >= 1600:
+                    chunks.append(cur)
+                    cur, words_cur = [], 0
+            if cur:
+                chunks.append(cur)
+            total = sum(sum(len(p.split()) for p in c) for c in chunks)
+            if len(chunks) >= 8 and total >= 15000:
+                prefix = "Chapitre " if lang == "fr" else "Chapter "
+                best = (0.5, [{"n": i + 1, "title": prefix + str(i + 1),
+                               "words": sum(len(p.split()) for p in c),
+                               "paragraphs": c} for i, c in enumerate(chunks)])
     return best[1] if best else []
 
 
 def run_entry(entry: dict) -> tuple[bool, str]:
     slug, lang = entry["slug"], entry["lang"]
+    first_pull = not (BOOKS_DIR / f"{slug}.json").exists()
     tomes = entry.get("tomes")
     gid = None
     if tomes:
@@ -302,16 +329,40 @@ def run_entry(entry: dict) -> tuple[bool, str]:
         "chapters": [{"n": c["n"], "title": c["title"], "minutes": max(1, round(c["words"] / 220)),
                       "paragraphs": c["paragraphs"]} for c in chs],
     }
+    if first_pull:
+        book["releasedOn"] = date.today().isoformat()  # "New this week" badge
     (BOOKS_DIR / f"{slug}.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
     size_mb = (BOOKS_DIR / f"{slug}.json").stat().st_size / 1e6
     return True, f"{len(chs):3d} ch · {words//1000:4d}k words · {size_mb:4.1f} MB"
 
 
 def main() -> None:
+    import argparse
     import socket
     from concurrent.futures import ThreadPoolExecutor
+    ap = argparse.ArgumentParser(description="VibeTales book pipeline")
+    ap.add_argument("--promote", type=int, default=0, metavar="N",
+                    help="move N entries from scripts/backlog.json into the catalog, then pull them")
+    ap.add_argument("--all", action="store_true",
+                    help="re-pull the whole catalog (default: only the newly promoted entries)")
+    args = ap.parse_args()
     socket.setdefaulttimeout(30)
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    batch = None
+    if args.promote > 0:
+        backlog_path = Path(__file__).resolve().parent / "backlog.json"
+        backlog = json.loads(backlog_path.read_text(encoding="utf-8"))
+        promoted, rest = backlog[:args.promote], backlog[args.promote:]
+        catalog = catalog + promoted
+        backlog_path.write_text(json.dumps(rest, ensure_ascii=False, indent=1), encoding="utf-8")
+        CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")
+        batch = promoted
+        print(f"PROMOTED {len(promoted)} from backlog — {len(rest)} still queued\n", flush=True)
+    if args.all or batch is None:
+        batch = catalog
+    if not batch:
+        print("nothing to pull: use --promote N or --all", flush=True)
+        return
     index_path = BOOKS_DIR / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))
     for b in index["books"]:  # backfill language on older entries
@@ -328,10 +379,11 @@ def main() -> None:
         return slug, good, msg
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for slug, good, msg in pool.map(worker, catalog):
+        for slug, good, msg in pool.map(worker, batch):
             if good:
                 raw = json.loads((BOOKS_DIR / f"{slug}.json").read_text(encoding="utf-8"))
                 entry = next(e for e in catalog if e["slug"] == slug)
+                old = existing.get(slug)
                 meta = {
                     "slug": slug, "title": entry["title"], "author": entry["author"],
                     "year": entry["year"], "genre": entry["genre"], "tags": entry["tags"],
@@ -341,6 +393,10 @@ def main() -> None:
                 }
                 if entry.get("mature"):
                     meta["mature"] = True
+                if old and old.get("releasedOn"):
+                    meta["releasedOn"] = old["releasedOn"]
+                elif raw.get("releasedOn"):
+                    meta["releasedOn"] = raw["releasedOn"]
                 existing[slug] = meta
                 print(f"  {slug:42s} OK   {msg}", flush=True)
             else:

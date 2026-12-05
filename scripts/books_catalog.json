@@ -524,7 +524,7 @@
   "title": "The Sheik",
   "author": "E. M. Hull",
   "year": 1919,
-  "genre": "Spicy",
+  "genre": "After Dark",
   "mature": true,
   "tags": [
    "sensual",
@@ -541,7 +541,7 @@
   "title": "Lady Chatterley's Lover",
   "author": "D. H. Lawrence",
   "year": 1928,
-  "genre": "Spicy",
+  "genre": "After Dark",
   "mature": true,
   "tags": [
    "sensual",
@@ -558,7 +558,7 @@
   "title": "Three Weeks",
   "author": "Elinor Glyn",
   "year": 1907,
-  "genre": "Spicy",
+  "genre": "After Dark",
   "mature": true,
   "tags": [
    "sensual",
@@ -575,7 +575,7 @@
   "title": "Venus in Furs",
   "author": "Leopold von Sacher-Masoch",
   "year": 1870,
-  "genre": "Spicy",
+  "genre": "After Dark",
   "mature": true,
   "tags": [
    "sensual",
@@ -592,7 +592,7 @@
   "title": "Aphrodite : moeurs antiques",
   "author": "Pierre Louÿs",
   "year": 1896,
-  "genre": "Spicy",
+  "genre": "After Dark",
   "mature": true,
   "tags": [
    "sensual",
@@ -601,5 +601,69 @@
    "alexandrie"
   ],
   "blurb": "Alexandrie, 57 avant J.-C. : le sculpteur Démétrios, promis à la reine Bérénice, tombe pour la courtisane Chrysis — et chaque désir a un prix en or. Le roman le plus brûlant et le plus vendu de son siècle, interdit, adoré, imité. En français, comme il est né."
+ },
+ {
+  "slug": "fanny-hill",
+  "query": "fanny hill",
+  "lang": "en",
+  "title": "Fanny Hill: Memoirs of a Woman of Pleasure",
+  "author": "John Cleland",
+  "year": 1748,
+  "genre": "After Dark",
+  "tags": [
+   "sensual",
+   "london",
+   "scandal",
+   "classic"
+  ],
+  "blurb": "The most notorious novel of the 18th century: a country girl arrives in London with nothing, learns the oldest trade in the world, and tells her whole story with wit, warmth and zero shame. Banned for two centuries — a free woman's tale of appetite and survival."
+ },
+ {
+  "slug": "the-kreutzer-sonata",
+  "query": "kreutzer sonata",
+  "lang": "en",
+  "title": "The Kreutzer Sonata",
+  "author": "Leo Tolstoy",
+  "year": 1889,
+  "genre": "After Dark",
+  "tags": [
+   "jealousy",
+   "marriage",
+   "music",
+   "confession"
+  ],
+  "blurb": "On a night train, Pozdnyshev tells strangers how music, jealousy and desire destroyed his marriage — in one of the most raw confessions ever written. Banned, debated, and impossible to put down."
+ },
+ {
+  "slug": "the-memoirs-of-jacques-casanova",
+  "query": "memoirs casanova",
+  "lang": "en",
+  "title": "The Memoirs of Jacques Casanova",
+  "author": "Giacomo Casanova",
+  "year": 1788,
+  "genre": "After Dark",
+  "tags": [
+   "memoir",
+   "seduction",
+   "europe",
+   "adventure"
+  ],
+  "blurb": "The legendary lover tells it all himself: escapes from the Leads, counts and cardinals, duels and disguises, and the women of half of Europe. Not just the world's most famous seducer — one of its most charming storytellers."
+ },
+ {
+  "slug": "le-journal-d-une-femme-de-chambre",
+  "query": "journal d'une femme de chambre",
+  "lang": "fr",
+  "title": "Le Journal d'une femme de chambre",
+  "author": "Octave Mirbeau",
+  "year": 1900,
+  "genre": "After Dark",
+  "tags": [
+   "servantes",
+   "désirs",
+   "hypocrisie",
+   "scandale"
+  ],
+  "blurb": "Célestine, femme de chambre, note tout : les désirs des maîtres, les humiliations, les hypocrisies — et ses propres appétits. Mirbeau déshabille toute la société dans le journal le plus impertinent de son temps."
  }
 ]

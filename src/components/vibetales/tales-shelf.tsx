@@ -49,7 +49,7 @@ const GENRE_STYLE: Record<
     badge: "border-rose-400/30 bg-rose-500/10 text-rose-300",
     icon: Heart,
   },
-  Spicy: {
+  "After Dark": {
     chip: "border-rose-600/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 text-rose-200",
     active: "border-rose-500 bg-gradient-to-r from-rose-600 to-orange-500 text-white",
     badge: "border-rose-500/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 text-rose-200",
@@ -106,11 +106,18 @@ const GENRE_STYLE: Record<
 };
 
 const CHIP_ORDER = [
-  "All", "Romance", "Spicy", "Scary", "Funny", "Thriller", "Fantasy", "Mystery",
+  "All", "Romance", "After Dark", "Scary", "Funny", "Thriller", "Fantasy", "Mystery",
   "Folklore", "Classics", "Library",
 ];
 
-const BOOK_GENRES = new Set(["Romance", "Fantasy", "Folklore", "Scary", "Mystery", "Adventure", "Classics", "Spicy"]);
+const BOOK_GENRES = new Set(["Romance", "Fantasy", "Folklore", "Scary", "Mystery", "Adventure", "Classics", "After Dark"]);
+
+/* books the pipeline dropped within the last 7 days */
+function isNewBook(b: BookMeta): boolean {
+  if (!b.releasedOn) return false;
+  const t = new Date(b.releasedOn).getTime();
+  return Number.isFinite(t) && Date.now() - t < 7 * 864e5;
+}
 
 type BookLang = "all" | "en" | "fr";
 const LANG_CHIPS: { key: BookLang; label: string }[] = [
@@ -252,6 +259,12 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
                 African folklore shelves, and a growing shelf en français. Chapter by chapter,
                 no cliffhangers, no paywall.
               </p>
+              {books.some(isNewBook) && (
+                <p className="mt-1 text-sm font-semibold text-emerald-300">
+                  {books.filter(isNewBook).length} new this week — fresh drops every Monday,
+                  marked on the cards.
+                </p>
+              )}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {LANG_CHIPS.map((l) => {
                   const n = l.key === "all" ? books.length : books.filter((b) => b.lang === l.key).length;
@@ -300,6 +313,11 @@ export default function TalesShelf({ serialList }: { serialList: Serial[] }) {
                       <GIcon className="h-3 w-3" /> {b.genre}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
+                      {isNewBook(b) && (
+                        <span className="inline-flex items-center rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                          New
+                        </span>
+                      )}
                       {b.mature && (
                         <span className="inline-flex items-center rounded-full border border-rose-500/40 bg-gradient-to-r from-rose-600/20 to-orange-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-200">
                           18+

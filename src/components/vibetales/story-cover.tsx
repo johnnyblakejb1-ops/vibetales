@@ -32,6 +32,7 @@ const GENRE_HUES: Record<string, [number, number]> = {
   Adventure: [25, 200],
   Classics: [42, 155],
   Spicy: [352, 12],
+  "After Dark": [335, 268],
   Thriller: [14, 268],
   Funny: [52, 88],
 };

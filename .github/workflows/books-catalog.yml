@@ -5,8 +5,10 @@
 # src/data/books/<slug>.json and merges index.json. New arrivals flow in;
 # anything that fails validation never reaches the shelf; a flaky Gutenberg
 # download leaves the previous book untouched (self-healing).
-# To add future titles: append entries to scripts/books_catalog.json — the
-# next weekly run hunts them automatically. Nobody hunts books by hand.
+# To add future titles: append entries to scripts/backlog.json — the
+# weekly run promotes 3 of them into the catalog, hunts them down and
+# commits them (releasedOn stamps them "New" on the shelf for a week).
+# Nobody hunts books by hand.
 name: books-catalog
 on:
   workflow_dispatch:
@@ -26,11 +28,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Weekly self-pull (fetch, chapterize, validate, merge)
-        run: python scripts/book_pipeline.py
+      - name: Weekly self-pull (promote 3 from backlog, fetch, chapterize, validate, merge)
+        run: python scripts/book_pipeline.py --promote 3
       - name: Commit new arrivals
         run: |
           git config user.name "johnnyblakejb1-ops"
           git config user.email "317119491+johnnyblakejb1-ops@users.noreply.github.com"
-          git add src/data/books scripts/books_catalog.json scripts/book_pipeline.py
+          git add src/data/books scripts/
           git diff --cached --quiet || (git commit -m "weekly self-pull: Library refresh — validated new arrivals on the shelf" && git push)

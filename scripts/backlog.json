@@ -1,0 +1,146 @@
+[
+ {
+  "slug": "les-liaisons-dangereuses",
+  "query": "liaisons dangereuses laclos",
+  "lang": "fr",
+  "title": "Les Liaisons dangereuses",
+  "author": "Choderlos de Laclos",
+  "year": 1782,
+  "genre": "After Dark",
+  "tags": [
+   "lettres",
+   "séduction",
+   "Vicomte",
+   "vengeance"
+  ],
+  "blurb": "La Marquise de Merteuil et le Vicomte de Valmont jouent aux échecs avec des cœurs vivants — et perdent. Le plus diabolique des romans par lettres : séduction, trahison et luxe glacé."
+ },
+ {
+  "slug": "gargantua",
+  "query": "gargantua rabelais",
+  "lang": "fr",
+  "title": "Gargantua",
+  "author": "François Rabelais",
+  "year": 1534,
+  "genre": "After Dark",
+  "tags": [
+   "géant",
+   "comédie",
+   "paillardise",
+   "Rabelais"
+  ],
+  "blurb": "Un géant qui mange six pèlerins en salade, une guerre idiote, et l'abbaye de Thélème dont la seule devise est « Fay ce que vouldras ». Rabelais, le plus paillard et le plus savant des géants de la littérature."
+ },
+ {
+  "slug": "pantagruel",
+  "query": "pantagruel rabelais",
+  "lang": "fr",
+  "title": "Pantagruel",
+  "author": "François Rabelais",
+  "year": 1532,
+  "genre": "After Dark",
+  "tags": [
+   "géant",
+   "Panurge",
+   "comédie",
+   "paillardise"
+  ],
+  "blurb": "Le fils de Gargantua rencontre Panurge, le poltron le plus drôle de la planète, et ensemble ils noient le monde sous vin, sottises et sagesse. La comédie la plus démesurée de la Renaissance."
+ },
+ {
+  "slug": "la-religieuse",
+  "query": "religieuse diderot",
+  "lang": "fr",
+  "title": "La Religieuse",
+  "author": "Denis Diderot",
+  "year": 1796,
+  "genre": "After Dark",
+  "tags": [
+   "couvent",
+   "Suzanne",
+   "scandale",
+   "liberté"
+  ],
+  "blurb": "Suzanne refuse le voile qu'on lui a imposé — et le couvent se déchire contre elle. Diderot écrit le scandale du siècle des Lumières : le désir, la foi forcée, la fuite."
+ },
+ {
+  "slug": "sappho",
+  "query": "sappho daudet",
+  "lang": "fr",
+  "title": "Sappho",
+  "author": "Alphonse Daudet",
+  "year": 1884,
+  "genre": "After Dark",
+  "tags": [
+   "Paris",
+   "passion",
+   "passé",
+   "drame"
+  ],
+  "blurb": "Un jeune homme naïf aime une femme de Paris au passé lourd — Daudet serre la passion et la jalousie jusqu'au drame. Le Paris nocturne et brûlant de la fin du siècle."
+ },
+ {
+  "slug": "les-chansons-de-bilitis",
+  "query": "bilitis louys",
+  "lang": "fr",
+  "title": "Les Chansons de Bilitis",
+  "author": "Pierre Louÿs",
+  "year": 1894,
+  "genre": "After Dark",
+  "tags": [
+   "poésie",
+   "Mytilène",
+   "sensualité",
+   "antiquité"
+  ],
+  "blurb": "Des chants de Mytilène, où Bilitis apprend l'amour sur la colline aux bruyères — Louÿs mystifia tout Paris avec ces « traductions » qu'il avait écrites lui-même. Le recueil le plus sensuel de la poésie française."
+ },
+ {
+  "slug": "mademoiselle-de-maupin",
+  "query": "mademoiselle de maupin",
+  "lang": "fr",
+  "title": "Mademoiselle de Maupin",
+  "author": "Théophile Gautier",
+  "year": 1835,
+  "genre": "After Dark",
+  "tags": [
+   "déguisement",
+   "D'Albert",
+   "scandale",
+   "beauté"
+  ],
+  "blurb": "Théodore, belle comme un songe, s'habille en homme et trouble deux cœurs à la fois. Gautier fit scandale en 1835 avec ce roman de beauté trouble et d'appétits fous — la préface vaut une révolution."
+ },
+ {
+  "slug": "the-decameron",
+  "query": "decameron boccaccio",
+  "lang": "en",
+  "title": "The Decameron",
+  "author": "Giovanni Boccaccio",
+  "year": 1353,
+  "genre": "After Dark",
+  "tags": [
+   "bawdy",
+   "plague",
+   "tales",
+   "florence"
+  ],
+  "blurb": "Ten young Florentines flee the plague and tell a hundred tales for ten days — many of them shamelessly bawdy, all of them alive. The funniest, most sinful book of the Middle Ages, and the one that taught Europe to laugh."
+ },
+ {
+  "slug": "the-art-of-love",
+  "query": "art of love ovid",
+  "lang": "en",
+  "title": "The Art of Love",
+  "author": "Ovid",
+  "year": 2,
+  "genre": "After Dark",
+  "tags": [
+   "rome",
+   "seduction",
+   "verse",
+   "playbook"
+  ],
+  "blurb": "Rome's most notorious poet hands out a full playbook: where to find a lover, how to win her, how to keep her — and how to lose her fast. Ovid wrote the art of seduction in verse two millennia ago; the game hasn't changed."
+ }
+]

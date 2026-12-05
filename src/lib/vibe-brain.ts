@@ -8,6 +8,9 @@
 // what the person is into NOW, not what they clicked last month.
 // It also runs the coupon engine: coupons unlock from purchase
 // counts and browsing depth, and are redeemable at checkout.
+// It reads who the person is (gender sense, baby heart) and speaks
+// like a personal stylist — "this will look stunning on you" —
+// never like a tracker explaining what it noticed.
 // All state stays in the visitor's localStorage — no tracking
 // leaves the browser.
 // ============================================================
@@ -38,6 +41,8 @@ type BrainState = {
   catClicks: Record<string, number>;
   productDwell: Record<string, { ms: number; days: string[]; total: number }>;
   frames: { identity: { shown: number; clicked: number }; price: { shown: number; clicked: number } };
+  gender: { m: number; f: number };
+  baby: number;
   reads: number;
   watchs: number;
   clickedPriceSum: number;
@@ -61,6 +66,7 @@ function blank(): BrainState {
     v: 1, events: 0, cat: {}, supplier: {}, words: {}, style: {}, reads: 0, watchs: 0,
     dims: {}, themes: {}, catClicks: {}, productDwell: {},
     frames: { identity: { shown: 0, clicked: 0 }, price: { shown: 0, clicked: 0 } },
+    gender: { m: 0, f: 0 }, baby: 0,
     clickedPriceSum: 0, clickedPriceN: 0,
     fastDismisses: 0, slowDismisses: 0,
     seen: {}, lastSeenAt: {}, lastRoute: "",
@@ -86,6 +92,9 @@ function load(): BrainState {
       for (const k of Object.keys(s.style)) s.style[k] *= f;
       for (const k of Object.keys(s.dims)) s.dims[k] *= f;
       for (const k of Object.keys(s.themes)) s.themes[k] *= f;
+      s.gender.m *= f;
+      s.gender.f *= f;
+      s.baby *= f;
       s.lastDecayAt = now;
       save(s);
     }
@@ -129,7 +138,7 @@ const STYLE_MAP: Record<string, string[]> = {
   "mafia": ["dark", "edgy"], "gangster": ["streetwear", "dark"], "revenge": ["bold", "dark"],
   "village": ["modest", "earthy"], "tradition": ["modest", "earthy"], "traditional": ["modest", "earthy"],
   "wedding": ["elegant", "romantic"], "love": ["romantic"], "forbidden": ["dramatic", "romantic"],
-  "school": ["youthful", "casual"], "campus": ["youthful", "casual"], "hostel": ["youthful", "casual"],
+  "school": ["youthful", "casual"], "hostel": ["youthful", "casual"],
   "money": ["luxe"], "wealth": ["luxe"], "secret": ["sleek"], "betrayal": ["dark", "chic"],
   "second chance": ["romantic"], "arranged marriage": ["elegant", "regal"], "stepmother": ["classic"],
   "spiritual": ["modest", "earthy"], "faith": ["modest"], "nollywood": ["earthy", "chic"],
@@ -158,6 +167,90 @@ const STYLE_VOCAB: Record<string, string[]> = {
   sleek: ["sleek", "slim", "fitted", "smart"],
   futuristic: ["futuristic", "tech", "led", "neon", "glow"],
 };
+
+/* ── LAYER 6 — who is this person? gender sense + baby heart ──
+   Built from revealed preference only: which shelf pulls them,
+   what they search, what they swat away. Men's things stay away
+   from her, women's from him — and baby things from anyone
+   without a soft spot for babies. Until the evidence speaks
+   clearly, everything shows. */
+const MEN_RE = /\bmen'?s?\b|\bman'?s\b|\bboxers\b|\bneckties?\b/i;
+const WOMEN_RE = /\bwomen'?s?\b|\bladies'??\b|\bwoman'?s?\b|\bbodycon\b|\bspaghetti strap\b|\bmaxi dress\b|\bbrooch\b|\blocket\b|\bhair scarf\b|\bcrop hoodie\b/i;
+const BABY_RE = /\bbab(?:y|ies)\b|\bteddy\b|\binfant\b|\btoddler\b|\bmy first\b|\bnursery\b/i;
+
+function audienceOf(p: Act4Product): "m" | "f" | null {
+  if (MEN_RE.test(p.name)) return "m";
+  if (WOMEN_RE.test(p.name)) return "f";
+  return null;
+}
+
+function isBabyProduct(p: Act4Product): boolean {
+  return p.category === "Kids" || BABY_RE.test(p.name);
+}
+
+function noteGender(s: BrainState, p: Act4Product, w: number) {
+  const a = audienceOf(p);
+  if (a === "m") s.gender.m += w;
+  else if (a === "f") s.gender.f += w;
+}
+
+function noteBaby(s: BrainState, p: Act4Product, w: number) {
+  if (isBabyProduct(p)) s.baby += w;
+}
+
+/* decided only when the evidence speaks clearly */
+export function genderSense(): "m" | "f" | null {
+  const s = load();
+  if (Math.max(s.gender.m, s.gender.f) < 2.5) return null;
+  return s.gender.m >= s.gender.f ? "m" : "f";
+}
+
+/* how warm this person's heart is toward babies — negative means
+   keep the baby shelf away from them entirely */
+export function babyHeart(): number {
+  return load().baby;
+}
+
+/* ── the pairing voice — a stylist speaks outfits, not data ──
+   "Perfect with your black Sunday bag for this Sunday." The brain
+   remembers the pieces that held someone's attention and speaks
+   as if they already belong to them. It never explains how it
+   knows — the listener fills the gap and wonders. */
+function shortName(name: string): string {
+  return name.replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).slice(0, 4)
+    .join(" ").toLowerCase().replace(/[',]/g, "");
+}
+
+function pairingLine(productId: string): string | null {
+  const s = load();
+  const me = ACT4_PRODUCTS.find((x) => x.id === productId);
+  if (!me || (me.category !== "Fashion" && me.category !== "Beauty")) return null;
+  // baby-lovers hear the babies' wear in the answer
+  if (me.category === "Fashion" && s.baby >= 1.5) {
+    const babyItem = rememberedExcept(s, productId, isBabyProduct);
+    if (babyItem) return "Matches the babies' colorful wear perfectly";
+  }
+  // the piece they kept coming back to becomes "yours"
+  const other = rememberedExcept(s, productId, (p) =>
+    p.category === me.category || (me.category === "Fashion" && p.category === "Beauty"));
+  if (!other) return null;
+  const day = new Date().getDay();
+  const occasion = day === 0 ? "this Sunday" : day === 6 ? "this Saturday" : day === 5 ? "the weekend" : "";
+  return `Perfect with your ${shortName(other.name)}${occasion ? ` for ${occasion}` : ""}`;
+}
+
+/* the best-remembered product matching a filter, excluding one id */
+function rememberedExcept(s: BrainState, exceptId: string, match: (p: Act4Product) => boolean): Act4Product | null {
+  let best: { p: Act4Product; score: number } | null = null;
+  for (const [id, d] of Object.entries(s.productDwell)) {
+    if (id === exceptId || d.days.length < 1 || d.total < 3000) continue;
+    const p = ACT4_PRODUCTS.find((x) => x.id === id);
+    if (!p || !match(p)) continue;
+    const score = d.days.length * 2 + d.total / 20000;
+    if (!best || score > best.score) best = { p, score };
+  }
+  return best ? best.p : null;
+}
 
 /* ── LAYER 2 — life themes: the stories a person reads reveal the
    life they dream of. boss-energy, campus-life, faith-occasion,
@@ -249,6 +342,8 @@ export function trackStoryRead({ kind, title, genre, tags, dwellMs = 0 }: StoryR
     if (styles) { for (const st of styles) bump(s.style, st, w); addDims(s, styles, w * 0.8); }
     const theme = THEME_MAP[t];
     if (theme) bump(s.themes, theme, w);
+    // stories about babies warm (or cool) the baby heart
+    if (BABY_RE.test(t) || /^(pregnan|motherhood|christening|godmother)/.test(t)) s.baby += 0.25 * w;
   }
   save(s);
 }
@@ -303,6 +398,8 @@ export function trackProductView(p: Act4Product, weight = 1) {
   bump(s.cat, p.category, weight);
   bump(s.supplier, p.supplier, weight * 0.7);
   learnWords(s, `${p.name} ${p.desc}`, weight * 0.8);
+  noteGender(s, p, weight * 0.3);
+  noteBaby(s, p, weight * 0.3);
   s.seen[p.id] = (s.seen[p.id] || 0) + 1;
   s.lastSeenAt[p.id] = Date.now();
   save(s);
@@ -316,6 +413,8 @@ export function trackProductClick(p: Act4Product) {
   bump(s.supplier, p.supplier, 1.5);
   learnWords(s, `${p.name} ${p.desc} ${p.colors}`, 1.2);
   addDims(s, styleOfProduct(p.name, p.desc, p.colors), 1.2);
+  noteGender(s, p, 1.2);
+  noteBaby(s, p, 1.5);
   s.clickedPriceSum += p.price;
   s.clickedPriceN += 1;
   save(s);
@@ -326,6 +425,9 @@ export function trackSearch(needle: string) {
   const s = load();
   s.events++;
   learnWords(s, needle, 1.5);
+  if (/\bmen'?s?\b|\bfor men\b|\bman'?s\b/i.test(needle)) s.gender.m += 1;
+  if (/\bwomen'?s?\b|\bfor women\b|\bladies\b|\bwoman'?s\b/i.test(needle)) s.gender.f += 1;
+  if (BABY_RE.test(needle) || /\bfor baby\b/i.test(needle)) s.baby += 1;
   save(s);
 }
 
@@ -350,7 +452,7 @@ export function trackAdClick(productId: string) {
   const s = load();
   s.adFatigue = 0;
   const p = ACT4_PRODUCTS.find((x) => x.id === productId);
-  if (p) { bump(s.cat, p.category, 3); bump(s.supplier, p.supplier, 2); }
+  if (p) { bump(s.cat, p.category, 3); bump(s.supplier, p.supplier, 2); noteGender(s, p, 1.2); noteBaby(s, p, 1.5); }
   save(s);
 }
 
@@ -361,7 +463,11 @@ export function trackAdDismiss(productId: string, dwellMs: number) {
     s.adFatigue += 1;
     // pushed away twice fast → quiet mode: only coupon news, rarely
     if (s.adFatigue >= 2) s.quiet = true;
-    if (p) bump(s.cat, p.category, -2);
+    const p = ACT4_PRODUCTS.find((x) => x.id === productId);
+    if (p) {
+      bump(s.cat, p.category, -2);
+      if (isBabyProduct(p)) s.baby -= 0.8; // swatted away: no soft spot here
+    }
   } else {
     s.fastDismisses = Math.max(0, s.fastDismisses - 1);
     s.slowDismisses += 1;
@@ -395,6 +501,8 @@ export function trackProductDwell(id: string, ms: number) {
   const p = ACT4_PRODUCTS.find((x) => x.id === id);
   if (p && d.ms >= 2500) {
     addDims(s, styleOfProduct(p.name, p.desc, p.colors), 0.5); // staring is wanting
+    noteGender(s, p, 0.6);
+    noteBaby(s, p, 0.6);
     s.seen[p.id] = (s.seen[p.id] || 0) + 1;
     s.lastSeenAt[p.id] = Date.now();
     if (d.ms >= 4000) bump(s.cat, p.category, 0.6);
@@ -409,6 +517,8 @@ export function trackScrollPause(id: string) {
   const p = ACT4_PRODUCTS.find((x) => x.id === id);
   if (p) {
     addDims(s, styleOfProduct(p.name, p.desc, p.colors), 0.4);
+    noteGender(s, p, 0.4);
+    noteBaby(s, p, 0.4);
     bump(s.cat, p.category, 0.4);
     s.seen[p.id] = (s.seen[p.id] || 0) + 1;
     s.lastSeenAt[p.id] = Date.now();
@@ -546,11 +656,12 @@ function proximityScore(p: Act4Product, lat: number | null, lng: number | null, 
 }
 
 function reasonFor(p: Act4Product, parts: { trend: boolean; aff: number; prox: { score: number; km: number | null }; wordsHit: number; priceFit: boolean }): string {
-  if (parts.prox.km !== null && parts.prox.km < 30) return `Close to you — ≈${parts.prox.km < 10 ? parts.prox.km.toFixed(1) : Math.round(parts.prox.km)} km away`;
-  if (parts.aff >= 3) return `Because you keep coming back to ${p.category}`;
-  if (parts.wordsHit >= 2) return "It matches what you've been reading about";
+  // the stylist voice: assertive, warm, and silent about how it knows
+  if (parts.prox.km !== null && parts.prox.km < 30) return "Just around the corner — quick delivery to your side";
+  if (parts.aff >= 3) return "Hand-picked for you — this is your kind of shelf";
+  if (parts.wordsHit >= 2) return "This one is you, through and through";
   if (parts.trend) return "Trending in the shop right now";
-  if (parts.priceFit) return "Priced in the range you like";
+  if (parts.priceFit) return "At your kind of price";
   return "Someone else will grab it first";
 }
 
@@ -573,7 +684,11 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
     : null;
   // LAYER 4 — the obsession, if one is burning
   const obId = obsessionId();
+  // LAYER 6 — who is this person? never show him her shelf, or her
+  // his — and the baby shelf waits for a soft spot
+  const gender = genderSense();
   let best: AdPick | null = null;
+  let bestIsOb = false;
   for (const p of ACT4_PRODUCTS) {
     if (excludeIds.includes(p.id)) continue;
     const prox = proximityScore(p, lat, lng, zone);
@@ -594,13 +709,22 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
         styleScore = -8;
       } else if (styleFit.length > 0) {
         styleScore = 2 + styleFit.length * 2.5;
-        styleReason = `Your ${styleFit[0]} style — learned from the stories you read`;
+        styleReason = `This ${styleFit[0]} piece will look stunning on you`;
       } else {
         styleScore = -1.5;
       }
       // LAYER 3 — vector similarity decides the final introduction
       const sim = vectorSim(personVec, dimVectorOf(pStyles));
       styleScore += sim >= 0.15 ? sim * 6 : -1;
+    }
+    // LAYER 6 — the gender and baby gates
+    const aud = audienceOf(p);
+    let gate = 0;
+    if (gender && aud && aud !== gender) gate -= 7;
+    if (isBabyProduct(p)) {
+      if (s.baby <= -0.5) gate -= 9; // no soft spot — the baby shelf sleeps
+      else if (s.baby < 1.2) gate -= 1.2; // undecided — don't lead with it
+      else gate += 1.2;
     }
     // LAYER 2 — the mirror moment: first fashion push into the
     // theme they clearly love reading about but never shop
@@ -616,6 +740,7 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
       (priceFit ? 1.5 : 0) +
       noveltyPenalty +
       styleScore +
+      gate +
       (gapHit ? 2.5 : 0) +
       (isOb ? 14 : 0) +
       Math.random() * 1.2;
@@ -625,12 +750,19 @@ export function pickAd(excludeIds: string[] = []): AdPick | null {
         styles: p.category === "Fashion" ? pStyles.slice(0, 3) : undefined,
         gap: gapHit,
       };
+      bestIsOb = isOb;
       best.reason = isOb
-        ? "You keep coming back to this one — so here's a little push"
+        ? "Still thinking about this one? A little push, just for you"
         : gapHit
-          ? "We noticed what you love reading — we think this one is so you"
+          ? "This will look stunning on you"
           : styleReason || reasonFor(p, { trend: !!p.featured, aff, prox, wordsHit, priceFit });
     }
+  }
+  // the pairing voice: when the brain remembers a piece this person
+  // kept coming back to, the teaser speaks outfits — never data
+  if (best && !bestIsOb) {
+    const pair = pairingLine(best.product.id);
+    if (pair) best.reason = pair;
   }
   return best;
 }

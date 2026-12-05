@@ -16,7 +16,7 @@ import TalesShelf from "@/components/vibetales/tales-shelf";
 export const metadata: Metadata = {
   title: "Tales — VibeTales",
   description:
-    "Original binge serials written for VibeTales — sweet romance, small-hours horror, comedy, thrillers and wonder-first fantasy, every episode on a cliffhanger. Plus the Library: 20 full-length public-domain books, from Austen and the Brontës to the original Grimm, Andersen and Lang fairy tales — and the classics vault. All free.",
+    "Original binge serials written for VibeTales — sweet romance, small-hours horror, comedy, thrillers and wonder-first fantasy, every episode on a cliffhanger. Plus the Library: 60+ full-length public-domain books that grow every week, from Austen and the Brontës to the original Grimm, Andersen and Lang fairy tales, a shelf en français, an After Dark shelf, and the classics vault. All free.",
 };
 
 export default function TalesPage() {

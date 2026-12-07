@@ -8,7 +8,7 @@
 // ============================================================
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clapperboard, Youtube } from "lucide-react";
+import { Clapperboard, Heart, Languages, Youtube } from "lucide-react";
 import { MoviesBrowse } from "@/components/vibetales/movies-browse";
 import { ActionBrowse } from "@/components/vibetales/action-browse";
 import { NollywoodBrowse } from "@/components/vibetales/nollywood-browse";
@@ -73,6 +73,48 @@ export default function MoviesPage() {
             Open Classics
           </span>
         </Link>
+
+        {/* -------- French vault + Cameroon vault cards -------- */}
+        <div className="mb-10 grid gap-3 sm:grid-cols-2">
+          <Link
+            href="/movies/french"
+            className="group flex items-center gap-4 rounded-2xl border border-blue-500/30 bg-blue-500/[0.07] p-4 transition-all hover:border-blue-400/60 hover:bg-blue-500/[0.12]"
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-600/20 text-blue-300">
+              <Languages className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-extrabold text-foreground">
+                Nollywood en français — film complet
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Dubbed in French by the studios&apos; own French channels — plus an FR button on every player.
+              </span>
+            </span>
+            <span className="ml-auto shrink-0 rounded-full border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 text-[11px] font-bold text-blue-200">
+              En français
+            </span>
+          </Link>
+          <Link
+            href="/movies/cameroon"
+            className="group flex items-center gap-4 rounded-2xl border border-rose-500/30 bg-rose-500/[0.07] p-4 transition-all hover:border-rose-400/60 hover:bg-rose-500/[0.12]"
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-600/20 text-rose-300">
+              <Heart className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-extrabold text-foreground">
+                Cameroon — Top Romance, the 237 scene
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Full films from the 237 studios&apos; own channels — love stories up top, full wall below.
+              </span>
+            </span>
+            <span className="ml-auto shrink-0 rounded-full border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-[11px] font-bold text-rose-200">
+              Open Cameroon
+            </span>
+          </Link>
+        </div>
 
         {/* -------- complete shows — moved in from Drama Series -------- */}
         <section id="shows" className="mb-12 scroll-mt-24">

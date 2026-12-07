@@ -8,8 +8,9 @@
 // ============================================================
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, SearchX, Youtube } from "lucide-react";
+import { SearchX, Youtube } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { YtSearchBox } from "./yt-search-box";
 import type { NollyMovie } from "@/lib/nollywood";
 
 function NollyCard({ href, title, studio, thumb }: { href: string; title: string; studio: string; thumb: string }) {
@@ -83,29 +84,10 @@ export function NollywoodBrowse({
   return (
     <div>
       <div className="mb-8">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search movies — Nollywood, Hollywood action…"
-            className="w-full rounded-full border border-white/[0.1] bg-white/[0.04] py-3 pl-11 pr-10 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-violet-400/50 focus:bg-white/[0.06]"
-            aria-label="Search movies"
-          />
-          {q && (
-            <button
-              onClick={() => setQ("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground"
-              aria-label="Clear search"
-            >
-              Clear
-            </button>
-          )}
-        </div>
+        <YtSearchBox value={q} onChange={setQ} placeholder="Search — e.g. My Therapist" />
         {query && (
           <p className="mt-2 px-2 text-[11px] text-muted-foreground/70">
-            {results.length} match{results.length === 1 ? "" : "es"} for “{q}”
-            {results.length === 0 ? " — the nightly hunt may grab it soon." : ""}
+            {results.length} found
           </p>
         )}
       </div>
@@ -121,9 +103,9 @@ export function NollywoodBrowse({
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <SearchX className="h-8 w-8 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">
-              No movie matches “{q}” right now. Searching an old title? The witchcraft vault has it —{" "}
+              No match for &ldquo;{q}&rdquo; yet. Old-school title?{" "}
               <Link href="/classics" className="text-fuchsia-300 underline underline-offset-2">
-                open Classics
+                Open Classics
               </Link>
             </p>
           </div>

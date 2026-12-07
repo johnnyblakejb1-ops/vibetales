@@ -285,6 +285,8 @@ def build_catalog(channels, min_seconds, max_per_channel):
 def main():
     ok = True
     ok = build_nollywood() and ok
+    ok = build_french() and ok
+    ok = build_cameroon() and ok
     for out_name, channels, min_seconds, floor in CATALOGS:
         out_path = os.path.join(REPO, "src", "data", out_name)
         old_n = 0
@@ -1093,7 +1095,225 @@ def build_nollywood(phase=None, merge=False):
     return True
 
 
+# -----------------------------------------------------------
+# FRENCH VAULT — Nollywood dubbed in French. The studios and
+# established release channels run their own French channels
+# (Omoni Oboli's official French TV, FRANCONOLLY, FRENCHTV247,
+# NOLLYCINÉ FRENCH, 24H NOLLYFLIXFRANÇAIS). Same discipline:
+# probe-verified channels, oEmbed check on every video.
+# -----------------------------------------------------------
+FRENCH_CHANNELS = [
+    ("Omoni Oboli French Tv", "https://www.youtube.com/channel/UCp5nhe2ZG718qVXeZ75KGGQ/videos", "omoni oboli french", 18),
+    ("FRANCONOLLY TV",        "https://www.youtube.com/channel/UCyBfAIjPVvQRTxgXq2KxyCw/videos", "franconolly",        18),
+    ("FRENCHTV247",           "https://www.youtube.com/channel/UC8ZMPHMK1zweLRBO6O7b3bA/videos", "frenchtv247",        18),
+    ("NOLLYCINÉ FRENCH",      "https://www.youtube.com/channel/UCr62XeSl2_neX4QBKUde-Eg/videos", "nollycin",           18),
+    ("NollyFlixFrançais TV",  "https://www.youtube.com/channel/UCIyibUMJBJ-Ngg1jXLBhCHA/videos", "nollyflix",          18),
+]
+
+FRENCH_AUTHOR_KEYWORDS = [c[2] for c in FRENCH_CHANNELS]
+
+FRENCH_QUERIES = [
+    ("Fresh FR", "film nigérian complet en français"),
+    ("Fresh FR", "nollywood français film complet 2026"),
+    ("Fresh FR", "film africain complet en français"),
+    ("Fresh FR", "nouveau film nigérian en français 2026"),
+    ("Fresh FR", "film nigérian romance complet français"),
+    ("Fresh FR", "Omoni Oboli film complet français"),
+    ("Fresh FR", "Frederick Leonard film complet en français"),
+    ("Fresh FR", "Ruth Kadiri film complet français"),
+    ("Fresh FR", "Maurice Sam film complet en français"),
+    ("Fresh FR", "film complet français Afrique 2026"),
+]
+
+FRENCH_MIN_SECONDS = 40 * 60
+FRENCH_KEEP_PER_QUERY = 6
+FRENCH_FLOOR = 12
+
+# -----------------------------------------------------------
+# CAMEROON VAULT — the 237 scene: official Cameroonian studio
+# and producer channels (CameroonCINEMA, ML PRODUCTION237,
+# G-Classconnect, WOURI TV, MC PRODUCTION, CINAF, ESECK ONE
+# WORLD, Johanssen Studios, B&D PRODUCTION). Romance is the
+# headline genre — hunts below lean on it.
+# -----------------------------------------------------------
+CAMEROON_CHANNELS = [
+    ("CameroonCINEMA",     "https://www.youtube.com/channel/UCypjtGYPrTLYwdj1x_NCPOQ/videos", "cameroon cinema", 18),
+    ("ESECK ONE WORLD",    "https://www.youtube.com/channel/UCrhtVm4UVow6nm5MstAccow/videos", "eseck",           18),
+    ("ML PRODUCTION237",   "https://www.youtube.com/channel/UC4QLLUB-guLINktobGOx8vw/videos", "ml production",   18),
+    ("Johanssen Studios",  "https://www.youtube.com/channel/UC2YUGxCcGlz34YrcopvibKQ/videos", "johanssen",       18),
+    ("B&D PRODUCTION 237", "https://www.youtube.com/channel/UCXQRmwTFMgbzZZ4sKVunOnA/videos", "production 237",  18),
+    ("G-Classconnect TV",  "https://www.youtube.com/channel/UC5wfJElPYOEWfVx3D7Lr_bg/videos", "g-classconnect",  18),
+    ("WOURI TV",           "https://www.youtube.com/channel/UCXgH8b-OtytfZ3vLQom6OXQ/videos", "wouri",           18),
+    ("MC PRODUCTION",      "https://www.youtube.com/channel/UCshncHwxuSccAaCm_T-NvBQ/videos", "mc production",   18),
+    ("CINAF",              "https://www.youtube.com/channel/UCYrsKRFbjCwYOSUNKQxhJjA/videos", "cinaf",           18),
+]
+
+CAMEROON_AUTHOR_KEYWORDS = [c[2] for c in CAMEROON_CHANNELS]
+
+CAMEROON_QUERIES = [
+    ("Cameroon Romance", "Cameroon romance movie full"),
+    ("Cameroon Romance", "Cameroonian romance full movie"),
+    ("Cameroon Romance", "film camerounais romance complet"),
+    ("Cameroon Movies",  "Cameroonian movie full English"),
+    ("Cameroon Movies",  "latest Cameroon movie 2026 full"),
+    ("Cameroon Movies",  "film camerounais complet"),
+    ("Cameroon Movies",  "Cameroon film 2026 full"),
+    ("Cameroon Movies",  "Cameroon cinema film complet"),
+    ("Cameroon Movies",  "Douala movie full"),
+    ("Cameroon Movies",  "Bamenda movie full"),
+]
+
+CAM_MIN_SECONDS = 35 * 60
+CAM_KEEP_PER_QUERY = 6
+CAM_FLOOR = 10
+
+
+def build_yt_vault(out_name, channels, queries, min_seconds, floor,
+                   keep_per_query, phase=None, merge=False):
+    """Generic channel+search vault builder (French, Cameroon, …).
+    phase: None (full), "channels" or "queries". merge: fold into the
+    existing catalog instead of replacing it (dedupe by videoId)."""
+    out_path = os.path.join(REPO, "src", "data", out_name)
+    old_n = 0
+    old_items = []
+    if os.path.exists(out_path):
+        try:
+            old_items = json.load(open(out_path, encoding="utf-8"))
+            old_n = len(old_items)
+        except Exception:
+            old_items, old_n = [], 0
+    print(f"== {out_name} (old catalog: {old_n}) "
+          f"phase={phase or 'full'} merge={merge}", flush=True)
+    if merge:
+        items, seen = list(old_items), {m.get("videoId") for m in old_items}
+    else:
+        items, seen = [], set()
+
+    keywords = [c[2] for c in channels]
+
+    def ok_author(oe):
+        if not oe:
+            return None
+        author = (oe.get("author_name") or "").lower()
+        for kw in keywords:
+            if kw in author:
+                return oe.get("author_name", "")
+        return None
+
+    def add(vid, title, studio, author):
+        if not vid or vid in seen:
+            return
+        seen.add(vid)
+        items.append({
+            "videoId": vid,
+            "title": title,
+            "studio": studio,
+            "author": author,
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        })
+
+    if phase in (None, "channels"):
+        for label, url, author_kw, keep in channels:
+            raw = channel_videos(url, 2)
+            cands, ids = [], set()
+            for it in raw:
+                if it["id"] in ids:
+                    continue
+                ids.add(it["id"])
+                if dur_seconds(it["len"]) < min_seconds:
+                    continue
+                cands.append(it)
+            kept, i = 0, 0
+            while kept < keep and i < len(cands):
+                chunk = cands[i:i + 20]
+                i += 20
+                checked = oembed_authors([c["id"] for c in chunk])
+                for it in chunk:
+                    if kept >= keep:
+                        break
+                    author = ok_author(checked.get(it["id"]))
+                    if not author or author_kw.lower() not in author.lower():
+                        continue
+                    add(it["id"], it["title"], label, author)
+                    kept += 1
+            print(f"  [{label}] raw={len(raw)} cands={len(cands)} kept={kept}", flush=True)
+
+    if phase in (None, "queries"):
+        import urllib.parse
+        for group, q in queries:
+            url = ("https://www.youtube.com/results?search_query="
+                   + urllib.parse.quote(q) + "&sp=EgIYAg%253D%253D&hl=en")
+            data = parse_ytinitial(fetch_yt(url))
+            if not data:
+                print(f"  [{out_name}:{q}] FAILED parse", file=sys.stderr)
+                continue
+            raw = []
+            walk(data, raw)
+            cands, ids = [], set()
+            for it in raw:
+                if it["id"] in ids:
+                    continue
+                ids.add(it["id"])
+                if it["id"] in seen:
+                    continue
+                if dur_seconds(it["len"]) < min_seconds:
+                    continue
+                ch_name = (it.get("ch") or "").lower()
+                if ch_name and not any(kw in ch_name for kw in keywords):
+                    continue
+                cands.append(it)
+            if not cands:
+                print(f"  [{out_name}:{q}] 0 candidates", flush=True)
+                continue
+            kept, i = 0, 0
+            while kept < keep_per_query and i < len(cands):
+                chunk = cands[i:i + 16]
+                i += 16
+                checked = oembed_authors([c["id"] for c in chunk])
+                for it in chunk:
+                    if kept >= keep_per_query:
+                        break
+                    author = ok_author(checked.get(it["id"]))
+                    if not author:
+                        continue
+                    add(it["id"], it["title"], author, author)
+                    kept += 1
+            print(f"  [{out_name}:{q}] kept={kept}", flush=True)
+
+    if len(items) < floor:
+        print(f"  !! {out_name} harvest too small ({len(items)} < floor "
+              f"{floor}) — KEEPING old catalog untouched", file=sys.stderr)
+        return False
+    _save_action(out_path, items)
+    print(f"  wrote {len(items)} -> {out_path}")
+    return True
+
+
+def build_french(phase=None, merge=False):
+    return build_yt_vault("french.json", FRENCH_CHANNELS, FRENCH_QUERIES,
+                          FRENCH_MIN_SECONDS, FRENCH_FLOOR, FRENCH_KEEP_PER_QUERY,
+                          phase=phase, merge=merge)
+
+
+def build_cameroon(phase=None, merge=False):
+    return build_yt_vault("cameroon.json", CAMEROON_CHANNELS, CAMEROON_QUERIES,
+                          CAM_MIN_SECONDS, CAM_FLOOR, CAM_KEEP_PER_QUERY,
+                          phase=phase, merge=merge)
+
+
 if __name__ == "__main__":
+    if "--french-queries" in sys.argv:
+        sys.exit(0 if build_french("queries", merge="--merge" in sys.argv) else 1)
+    if "--french-channels" in sys.argv:
+        sys.exit(0 if build_french("channels", merge="--merge" in sys.argv) else 1)
+    if "--french" in sys.argv:
+        sys.exit(0 if build_french() else 1)
+    if "--cameroon-queries" in sys.argv:
+        sys.exit(0 if build_cameroon("queries", merge="--merge" in sys.argv) else 1)
+    if "--cameroon-channels" in sys.argv:
+        sys.exit(0 if build_cameroon("channels", merge="--merge" in sys.argv) else 1)
+    if "--cameroon" in sys.argv:
+        sys.exit(0 if build_cameroon() else 1)
     if "--nolly-queries" in sys.argv:
         sys.exit(0 if build_nollywood("queries", merge="--merge" in sys.argv) else 1)
     if "--nolly-channels" in sys.argv:

@@ -303,84 +303,6 @@
   ]
  },
  {
-  "playlistId": "PLthNFsAuBNdIsOLC56DCdklaj-0O60AM7",
-  "title": "Movies Showing This Week On ApataTV+",
-  "studio": "APATATV+",
-  "thumb": "https://i.ytimg.com/vi/r8MrzQdLA4s/hqdefault.jpg",
-  "episodes": [
-   {
-    "videoId": "r8MrzQdLA4s",
-    "title": "Ajitoni Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/r8MrzQdLA4s/hqdefault.jpg"
-   },
-   {
-    "videoId": "Cx1AJIIfIaM",
-    "title": "Unconscious Yoruba Movie 2026 Official Trailer Showing next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/Cx1AJIIfIaM/hqdefault.jpg"
-   },
-   {
-    "videoId": "Z7gOz8VcLlo",
-    "title": "Diwura Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/Z7gOz8VcLlo/hqdefault.jpg"
-   },
-   {
-    "videoId": "LY4CkkWrzRI",
-    "title": "Bisire Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/LY4CkkWrzRI/hqdefault.jpg"
-   },
-   {
-    "videoId": "79xFcsQYyGE",
-    "title": "The Unexpected  Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/79xFcsQYyGE/hqdefault.jpg"
-   },
-   {
-    "videoId": "zv2C2KuwUZ0",
-    "title": "Father Bernard  Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/zv2C2KuwUZ0/hqdefault.jpg"
-   },
-   {
-    "videoId": "RAbgEmTRp-Y",
-    "title": "Ajitoni Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/RAbgEmTRp-Y/hqdefault.jpg"
-   },
-   {
-    "videoId": "ug1C9pd7eis",
-    "title": "Oja Aaro  Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/ug1C9pd7eis/hqdefault.jpg"
-   },
-   {
-    "videoId": "QLjPCrKFSlQ",
-    "title": "Bisire Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/QLjPCrKFSlQ/hqdefault.jpg"
-   },
-   {
-    "videoId": "OEaota5uwV8",
-    "title": "Arasokun 2  Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/OEaota5uwV8/hqdefault.jpg"
-   },
-   {
-    "videoId": "Hv8SaFdJGag",
-    "title": "Father Bernard Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/Hv8SaFdJGag/hqdefault.jpg"
-   },
-   {
-    "videoId": "vhrD4qTRsyc",
-    "title": "Oja Aro Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/vhrD4qTRsyc/hqdefault.jpg"
-   },
-   {
-    "videoId": "CmgSWTKCxtI",
-    "title": "Isura Yoruba Movie 2026 Official Trailer Showing Today on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/CmgSWTKCxtI/hqdefault.jpg"
-   },
-   {
-    "videoId": "hrmLSWVzhXI",
-    "title": "Eku Ida Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/hrmLSWVzhXI/hqdefault.jpg"
-   }
-  ]
- },
- {
   "playlistId": "PLthNFsAuBNdKpVtc2hXaAUGjy_BozM310",
   "title": "Star Of The Week (Sotayo Sobola)",
   "studio": "APATATV+",
@@ -561,8 +483,13 @@
   "playlistId": "PLthNFsAuBNdJZs0PQ54dKdDw8JvO21yx4",
   "title": "Showing This Week On ApataTV+",
   "studio": "APATATV+",
-  "thumb": "https://i.ytimg.com/vi/Cx1AJIIfIaM/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/8G1F9teeo9Y/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "8G1F9teeo9Y",
+    "title": "Sutana Yoruba Movie 2026 Official Trailer Showing next on ApataTV+",
+    "thumb": "https://i.ytimg.com/vi/8G1F9teeo9Y/hqdefault.jpg"
+   },
    {
     "videoId": "Cx1AJIIfIaM",
     "title": "Unconscious Yoruba Movie 2026 Official Trailer Showing next on ApataTV+",
@@ -627,11 +554,79 @@
     "videoId": "CmgSWTKCxtI",
     "title": "Isura Yoruba Movie 2026 Official Trailer Showing Today on ApataTV+",
     "thumb": "https://i.ytimg.com/vi/CmgSWTKCxtI/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLthNFsAuBNdIZY3cSAVhyIn6fGdcCIdzk",
+  "title": "Music Video",
+  "studio": "APATATV+",
+  "thumb": "https://i.ytimg.com/vi/N8EaKUK-OOk/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "N8EaKUK-OOk",
+    "title": "Oba Nla Latest Yoruba Islamic 2018 Music Video Starring Rukayat Gawat Oyefeso | Alao Malaika",
+    "thumb": "https://i.ytimg.com/vi/N8EaKUK-OOk/hqdefault.jpg"
    },
    {
-    "videoId": "hrmLSWVzhXI",
-    "title": "Eku Ida Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/hrmLSWVzhXI/hqdefault.jpg"
+    "videoId": "T_XcogcwFlY",
+    "title": "Oko Alalubarika Latest Yoruba 2018 Islamic Music Video",
+    "thumb": "https://i.ytimg.com/vi/T_XcogcwFlY/hqdefault.jpg"
+   },
+   {
+    "videoId": "QTt-d2skUQM",
+    "title": "Kafayat Omo Oko Part 2 - Latest Yoruba Music Video 2017 Drama Featuring Alao Malaika",
+    "thumb": "https://i.ytimg.com/vi/QTt-d2skUQM/hqdefault.jpg"
+   },
+   {
+    "videoId": "rd0LGwGBizw",
+    "title": "Morire Latest 2021 Islamic Music Video Starring Alh Ruqoyaah Gawat Oyefeso",
+    "thumb": "https://i.ytimg.com/vi/rd0LGwGBizw/hqdefault.jpg"
+   },
+   {
+    "videoId": "4wAPWgfQOzw",
+    "title": "Stand Out Yoruba Music By Abass Akande Obesere",
+    "thumb": "https://i.ytimg.com/vi/4wAPWgfQOzw/hqdefault.jpg"
+   },
+   {
+    "videoId": "TamMWRExQl4",
+    "title": "Ope Latest Yoruba Ramadan Islamic Lecture 2021 By Alh Ajani Muyideen Bello",
+    "thumb": "https://i.ytimg.com/vi/TamMWRExQl4/hqdefault.jpg"
+   },
+   {
+    "videoId": "jJLO3x0SNDg",
+    "title": "Igbakeji Olodumare - Latest Yoruba 2017 Islamic Lecture",
+    "thumb": "https://i.ytimg.com/vi/jJLO3x0SNDg/hqdefault.jpg"
+   },
+   {
+    "videoId": "5Yd15icqdcg",
+    "title": "Odaju Latest Yoruba Islamic Music 2020 Starring Alh Kabir Bukola Alayande | Hajia Monsurat Mojisola",
+    "thumb": "https://i.ytimg.com/vi/5Yd15icqdcg/hqdefault.jpg"
+   },
+   {
+    "videoId": "XVLUIpGfbYI",
+    "title": "Aye Latest Yoruba 2022 Islamic Music Video Starring Saoty Arewa | Aminat Adunni Olodo",
+    "thumb": "https://i.ytimg.com/vi/XVLUIpGfbYI/hqdefault.jpg"
+   },
+   {
+    "videoId": "m39XoNhrZHs",
+    "title": "Igba Ti Wa Latest 2020 Islamic Music Video Starring Rukayat Gawat Oyefeso",
+    "thumb": "https://i.ytimg.com/vi/m39XoNhrZHs/hqdefault.jpg"
+   },
+   {
+    "videoId": "LM77yaZh0jY",
+    "title": "Ebami Sope Music [Trailer]",
+    "thumb": "https://i.ytimg.com/vi/LM77yaZh0jY/hqdefault.jpg"
+   },
+   {
+    "videoId": "w3AT0C5Ooag",
+    "title": "Oba Mewa - Yoruba Music Video 2016",
+    "thumb": "https://i.ytimg.com/vi/w3AT0C5Ooag/hqdefault.jpg"
+   },
+   {
+    "videoId": "wBQAA7DdF5I",
+    "title": "Prophet Latest Islamic Music Video 2023 Showing On Monday 27TH On ApataTV+",
+    "thumb": "https://i.ytimg.com/vi/wBQAA7DdF5I/hqdefault.jpg"
    }
   ]
  },
@@ -717,8 +712,13 @@
   "playlistId": "PL8V_OEkN79XZo4PQhQcEVpxvXIeujePhh",
   "title": "Recommended 2026 Latest Yoruba Movies For You",
   "studio": "Yorubaplus",
-  "thumb": "https://i.ytimg.com/vi/gr_P-4PXvCM/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/SPx8c666mhs/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "SPx8c666mhs",
+    "title": "Balogun Dodo N Dawa Yoruba Movie 2026 Official Trailer Showing Tomorrow On Yorubaplus",
+    "thumb": "https://i.ytimg.com/vi/SPx8c666mhs/hqdefault.jpg"
+   },
    {
     "videoId": "gr_P-4PXvCM",
     "title": "Otedola Yoruba Movie 2026 Official Trailer Showing Tomorrow On Yorubaplus",
@@ -758,11 +758,6 @@
     "videoId": "3N1K9MN89mY",
     "title": "Ose Mefa Yoruba Movie 2026 Official Trailer Showing Tomorrow On Yorubaplus",
     "thumb": "https://i.ytimg.com/vi/3N1K9MN89mY/hqdefault.jpg"
-   },
-   {
-    "videoId": "f--A-qJPXgs",
-    "title": "Otedola Yoruba Movie 2026 Official Trailer Showing Tomorrow On Yorubaplus",
-    "thumb": "https://i.ytimg.com/vi/f--A-qJPXgs/hqdefault.jpg"
    }
   ]
  },
@@ -1265,8 +1260,13 @@
   "playlistId": "PLam7SSLQyeIgOzfs_K1gK7qN4KZlY-tnf",
   "title": "No Matter What You Do, Please Watch This Emotional New Movie(True Life Story)2025 Nigerian Nollywood",
   "studio": "Nolly Express TV",
-  "thumb": "https://i.ytimg.com/vi/c0NOZG_Zjb4/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/dpaSHf2c_fw/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "dpaSHf2c_fw",
+    "title": "The Village Dancer Who Won the Royal Crown Amazing New Movie - 2026 Latest Nigerian Nollywood  Movie",
+    "thumb": "https://i.ytimg.com/vi/dpaSHf2c_fw/hqdefault.jpg"
+   },
    {
     "videoId": "c0NOZG_Zjb4",
     "title": "THE PRINCE'S SILENT CHOICE Amazing New Movie - 2026 Latest Nigerian Nollywood Movie",
@@ -1331,11 +1331,6 @@
     "videoId": "D-vAx8jqOJo",
     "title": "THE ROYAL PROMISE Pt 5&6 - Mike Godson/Ella idu/Chimamanda Augustine |2026 Latest Nigerian New Movie",
     "thumb": "https://i.ytimg.com/vi/D-vAx8jqOJo/hqdefault.jpg"
-   },
-   {
-    "videoId": "DCGZRkb4Uw0",
-    "title": "She Thought Her Beauty Could Win The King's Heart, Until A Shocking Secret Was Revealed - NIG. Movie",
-    "thumb": "https://i.ytimg.com/vi/DCGZRkb4Uw0/hqdefault.jpg"
    }
   ]
  },
@@ -1343,8 +1338,13 @@
   "playlistId": "PLam7SSLQyeIgZYQkmQctfPxHxwN8B_RtA",
   "title": "The New Emotional Movie TOO LATE TO MARRY (A True Life Story)- 2025 Latest Nigerian Nollywood",
   "studio": "Nolly Express TV",
-  "thumb": "https://i.ytimg.com/vi/c0NOZG_Zjb4/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/dpaSHf2c_fw/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "dpaSHf2c_fw",
+    "title": "The Village Dancer Who Won the Royal Crown Amazing New Movie - 2026 Latest Nigerian Nollywood  Movie",
+    "thumb": "https://i.ytimg.com/vi/dpaSHf2c_fw/hqdefault.jpg"
+   },
    {
     "videoId": "c0NOZG_Zjb4",
     "title": "THE PRINCE'S SILENT CHOICE Amazing New Movie - 2026 Latest Nigerian Nollywood Movie",
@@ -1409,11 +1409,6 @@
     "videoId": "aiR_wGrIdjQ",
     "title": "She Was Treated Like A Nobody Until Her Hidden Truth Silenced Everyone - 2026 Latest Nigerian Movie",
     "thumb": "https://i.ytimg.com/vi/aiR_wGrIdjQ/hqdefault.jpg"
-   },
-   {
-    "videoId": "D-vAx8jqOJo",
-    "title": "THE ROYAL PROMISE Pt 5&6 - Mike Godson/Ella idu/Chimamanda Augustine |2026 Latest Nigerian New Movie",
-    "thumb": "https://i.ytimg.com/vi/D-vAx8jqOJo/hqdefault.jpg"
    }
   ]
  },
@@ -1728,8 +1723,23 @@
   "playlistId": "PLB49aSz-AfX9-IqD7G9HQFiDKUCbNBPLl",
   "title": "LIZZY GOLD MOVISE 2",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/UA0jNNXSTkA/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "Eov5YAaU7C0",
+    "title": "In Love And Pain 3&4 - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg"
+   },
+   {
+    "videoId": "D0iRiQXWXY8",
+    "title": "The Secret I Carry - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/D0iRiQXWXY8/hqdefault.jpg"
+   },
+   {
+    "videoId": "39evhoaOG9g",
+    "title": "The Hidden Truth - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/39evhoaOG9g/hqdefault.jpg"
+   },
    {
     "videoId": "UA0jNNXSTkA",
     "title": "A Bride For Sale- New Nigerian Latest Nollywood Movies 2026",
@@ -1784,21 +1794,6 @@
     "videoId": "bf5LUFZDxu0",
     "title": "MyCrazy Daughter Inlaw- New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/bf5LUFZDxu0/hqdefault.jpg"
-   },
-   {
-    "videoId": "W6Ek0q5iZsw",
-    "title": "Mama Elo 5&6 - New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/W6Ek0q5iZsw/hqdefault.jpg"
-   },
-   {
-    "videoId": "iYaMAFfgJug",
-    "title": "The Single Mothers 1&2 - New Nigerian African Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/iYaMAFfgJug/hqdefault.jpg"
-   },
-   {
-    "videoId": "i_ucMBdcSrI",
-    "title": "Mr Right- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/i_ucMBdcSrI/hqdefault.jpg"
    }
   ]
  },
@@ -1884,8 +1879,23 @@
   "playlistId": "PLB49aSz-AfX8Qt8tYokBHZGAGRSdRFecR",
   "title": "FAMILY MOVIE",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/UA0jNNXSTkA/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "Eov5YAaU7C0",
+    "title": "In Love And Pain 3&4 - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg"
+   },
+   {
+    "videoId": "D0iRiQXWXY8",
+    "title": "The Secret I Carry - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/D0iRiQXWXY8/hqdefault.jpg"
+   },
+   {
+    "videoId": "39evhoaOG9g",
+    "title": "The Hidden Truth - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/39evhoaOG9g/hqdefault.jpg"
+   },
    {
     "videoId": "UA0jNNXSTkA",
     "title": "A Bride For Sale- New Nigerian Latest Nollywood Movies 2026",
@@ -1940,21 +1950,6 @@
     "videoId": "3JkDVRvXX18",
     "title": "Magret 3&4- New Nigerian Layest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/3JkDVRvXX18/hqdefault.jpg"
-   },
-   {
-    "videoId": "2dTj7IFEJJ8",
-    "title": "Dangerous Obsession- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/2dTj7IFEJJ8/hqdefault.jpg"
-   },
-   {
-    "videoId": "8GZgOEg6kbo",
-    "title": "Just Released 1st December Do Not Miss This Exclusive Heart Breaking Movie 2026 Nigerian Movies",
-    "thumb": "https://i.ytimg.com/vi/8GZgOEg6kbo/hqdefault.jpg"
-   },
-   {
-    "videoId": "oQFnZ5yZidI",
-    "title": "Behind Closed Doors- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/oQFnZ5yZidI/hqdefault.jpg"
    }
   ]
  },
@@ -1962,8 +1957,23 @@
   "playlistId": "PLB49aSz-AfX_-0fY7QM3MIKd18LUZW8oH",
   "title": "COMEDY",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/UA0jNNXSTkA/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "Eov5YAaU7C0",
+    "title": "In Love And Pain 3&4 - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg"
+   },
+   {
+    "videoId": "D0iRiQXWXY8",
+    "title": "The Secret I Carry - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/D0iRiQXWXY8/hqdefault.jpg"
+   },
+   {
+    "videoId": "39evhoaOG9g",
+    "title": "The Hidden Truth - New Nigerian Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/39evhoaOG9g/hqdefault.jpg"
+   },
    {
     "videoId": "UA0jNNXSTkA",
     "title": "A Bride For Sale- New Nigerian Latest Nollywood Movies 2026",
@@ -2018,21 +2028,6 @@
     "videoId": "2dTj7IFEJJ8",
     "title": "Dangerous Obsession- New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/2dTj7IFEJJ8/hqdefault.jpg"
-   },
-   {
-    "videoId": "8GZgOEg6kbo",
-    "title": "Just Released 1st December Do Not Miss This Exclusive Heart Breaking Movie 2026 Nigerian Movies",
-    "thumb": "https://i.ytimg.com/vi/8GZgOEg6kbo/hqdefault.jpg"
-   },
-   {
-    "videoId": "oQFnZ5yZidI",
-    "title": "Behind Closed Doors- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/oQFnZ5yZidI/hqdefault.jpg"
-   },
-   {
-    "videoId": "5_M8ihPAx2c",
-    "title": "Evil Wife- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/5_M8ihPAx2c/hqdefault.jpg"
    }
   ]
  },
@@ -2456,6 +2451,1729 @@
     "videoId": "8BfFmvOWs78",
     "title": "CHEATING MAN (ALCOHOL WAHALA) : NOSA REX FAMILY TV",
     "thumb": "https://i.ytimg.com/vi/8BfFmvOWs78/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLY-0QeOG0LutcHuMOP7aQW7tb_8xlvvSS",
+  "title": "SERIES BY NOSA REX",
+  "studio": "BabarexTV",
+  "thumb": "https://i.ytimg.com/vi/JxojzzDuCQ8/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "JxojzzDuCQ8",
+    "title": "Nosa Rex - My Last House Help (COMPLETE SEASON 1)",
+    "thumb": "https://i.ytimg.com/vi/JxojzzDuCQ8/hqdefault.jpg"
+   },
+   {
+    "videoId": "KDt1_p7enIQ",
+    "title": "FAMILY PALAVA (EPISODE 1): NOSA REX",
+    "thumb": "https://i.ytimg.com/vi/KDt1_p7enIQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "LdIgIiExdTc",
+    "title": "FAMILY PALAVA (EPISODE 2): NOSA REX",
+    "thumb": "https://i.ytimg.com/vi/LdIgIiExdTc/hqdefault.jpg"
+   },
+   {
+    "videoId": "ur2iNxH11zY",
+    "title": "OGA OSAS SEASON 2 (COMPLETE MOVIE): NOSA REX, AYO MAKUN, FATHIA BALOGUN, BOLANLE NINALOWO, ETINOSA",
+    "thumb": "https://i.ytimg.com/vi/ur2iNxH11zY/hqdefault.jpg"
+   },
+   {
+    "videoId": "kJ-QFiJEbWY",
+    "title": "OGA OSAS  (COMPLETE SEASON 1)",
+    "thumb": "https://i.ytimg.com/vi/kJ-QFiJEbWY/hqdefault.jpg"
+   },
+   {
+    "videoId": "ZiK0yezWKCk",
+    "title": "My angel and I (Episode 1) / Nosa Rex / Mike Godson",
+    "thumb": "https://i.ytimg.com/vi/ZiK0yezWKCk/hqdefault.jpg"
+   },
+   {
+    "videoId": "n2Gr6mK1K8c",
+    "title": "MAD NEIGHBOURS (THE MOVIE): NOSA REX, ETINOSA IDEMUDIA, NOSA OBASEKI, SARIAN MARTIN",
+    "thumb": "https://i.ytimg.com/vi/n2Gr6mK1K8c/hqdefault.jpg"
+   },
+   {
+    "videoId": "KIFjhekawGE",
+    "title": "THE CURSED BODYGUARD (FULL MOVIE): NOSA REX, LILIAN AFEGBAI, ONYII ALEX, MC MBAKARA...",
+    "thumb": "https://i.ytimg.com/vi/KIFjhekawGE/hqdefault.jpg"
+   },
+   {
+    "videoId": "DGWvJCihUuQ",
+    "title": "My Angel and I (Episode 2) / 2021",
+    "thumb": "https://i.ytimg.com/vi/DGWvJCihUuQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "gSQ-1F2Y6co",
+    "title": "My angel and I (Episode 8) / Nosa Rex / Mike Godson",
+    "thumb": "https://i.ytimg.com/vi/gSQ-1F2Y6co/hqdefault.jpg"
+   },
+   {
+    "videoId": "qf1W0bx6e8A",
+    "title": "My Angel and I (Gbas Gbos Version) / Nosa Rex / Mike Godson",
+    "thumb": "https://i.ytimg.com/vi/qf1W0bx6e8A/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLY-0QeOG0Lus3GUSHcBJX00ylsJd0wcsO",
+  "title": "Nosa Rex Movies",
+  "studio": "BabarexTV",
+  "thumb": "https://i.ytimg.com/vi/uT96i_dthFQ/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "uT96i_dthFQ",
+    "title": "MAD NEIGHBOURS 2 : NOSA REX, ETINOSA IDEMUDIA, EKWITOUS, EVANNY,  #trending #viral  #ruthkadiri247",
+    "thumb": "https://i.ytimg.com/vi/uT96i_dthFQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "Kx6_3_Hw7s0",
+    "title": "PERFECT KARMA (FULL MOVIE): NOSA REX, PHYNA (JOSEPHINA OTABOR)",
+    "thumb": "https://i.ytimg.com/vi/Kx6_3_Hw7s0/hqdefault.jpg"
+   },
+   {
+    "videoId": "JO07gHjUuPQ",
+    "title": "SENIOR MAN  - NOSA REX, UJU OKOLI, WALTER ANGA, LANCELOT ODOWA IMASUEN",
+    "thumb": "https://i.ytimg.com/vi/JO07gHjUuPQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "OUi5mhDlG3k",
+    "title": "Nosa Rex - STUCK IN THE MIDDLE (The movie) || Nosa Rex || Onyi Alex || Yvonne Jegede  (New Movie)",
+    "thumb": "https://i.ytimg.com/vi/OUi5mhDlG3k/hqdefault.jpg"
+   },
+   {
+    "videoId": "ur2iNxH11zY",
+    "title": "OGA OSAS SEASON 2 (COMPLETE MOVIE): NOSA REX, AYO MAKUN, FATHIA BALOGUN, BOLANLE NINALOWO, ETINOSA",
+    "thumb": "https://i.ytimg.com/vi/ur2iNxH11zY/hqdefault.jpg"
+   },
+   {
+    "videoId": "XhhI633l0rQ",
+    "title": "Nosa Rex - (BTS) Senior Man",
+    "thumb": "https://i.ytimg.com/vi/XhhI633l0rQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "_fujfjC3dZM",
+    "title": "Nosa Rex - (Trailer) Senior Man",
+    "thumb": "https://i.ytimg.com/vi/_fujfjC3dZM/hqdefault.jpg"
+   },
+   {
+    "videoId": "67BSbU5L2XQ",
+    "title": "Double surprise birthday from MRS NOSA REX and celebrities | Nosa Rex | Funke Akindele / Mike godson",
+    "thumb": "https://i.ytimg.com/vi/67BSbU5L2XQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "uHT0W5-cYOE",
+    "title": "WRONG CHOICE / Nosa Rex / Destiny Etiko / Ngozi Ezeonu / Harry B / Shaggy Bes / Omalicha Ossai",
+    "thumb": "https://i.ytimg.com/vi/uHT0W5-cYOE/hqdefault.jpg"
+   },
+   {
+    "videoId": "UdOmDsGm22g",
+    "title": "PEPPER BODY WIFE (FULL MOVIE)| NOSA REX || MARY LAZARUS |ROSY MEURER | MELVIN 2023 NOLLYWOOD MOVIE",
+    "thumb": "https://i.ytimg.com/vi/UdOmDsGm22g/hqdefault.jpg"
+   },
+   {
+    "videoId": "hdHeUvtR2pg",
+    "title": "ANGRY IN-LAW: NOSA REX, MAURICE SAM, LILIAN AFEGBAI - Latest Nollywood Movie #trending #nosarex",
+    "thumb": "https://i.ytimg.com/vi/hdHeUvtR2pg/hqdefault.jpg"
+   },
+   {
+    "videoId": "GG02Eh5Gfik",
+    "title": "KING AZALAAR - Part 1 (The Doking King): NOSA REX, DEZA, DORIS - Latest Nigerian Epic Movies #epic",
+    "thumb": "https://i.ytimg.com/vi/GG02Eh5Gfik/hqdefault.jpg"
+   },
+   {
+    "videoId": "rUHY2--0DjQ",
+    "title": "REFLECTION OF LOVE (The Movie): NOSA REX, QUEEN MERCY, FUNMI AWELEWA#nosarex #movie #trending #viral",
+    "thumb": "https://i.ytimg.com/vi/rUHY2--0DjQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "zdp3QxCcAl8",
+    "title": "KING AZALAAR - Part 2 (The Doking King) NOSA REX, DEZA, DORIS - Latest Nigerian Epic Movies #epic",
+    "thumb": "https://i.ytimg.com/vi/zdp3QxCcAl8/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLY-0QeOG0LuubMywTOr6oRhQjicX8rJ_X",
+  "title": "NOSA REX LATEST Movies",
+  "studio": "BabarexTV",
+  "thumb": "https://i.ytimg.com/vi/Wcbclef3iDc/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "Wcbclef3iDc",
+    "title": "Nosa Rex - ONOME THE ROCKSTAR (FULL MOVIE) - Ruth Kadiri || Nosa Rex || Bryan || Etinosa Idemudia",
+    "thumb": "https://i.ytimg.com/vi/Wcbclef3iDc/hqdefault.jpg"
+   },
+   {
+    "videoId": "OJSPgNxRo-A",
+    "title": "DO ME I DO YOU (The Movie): NOSA REX, UCHE JOMBO, TONY AKPOSHERI ZACKY, OBY  TITUS",
+    "thumb": "https://i.ytimg.com/vi/OJSPgNxRo-A/hqdefault.jpg"
+   },
+   {
+    "videoId": "Kx6_3_Hw7s0",
+    "title": "PERFECT KARMA (FULL MOVIE): NOSA REX, PHYNA (JOSEPHINA OTABOR)",
+    "thumb": "https://i.ytimg.com/vi/Kx6_3_Hw7s0/hqdefault.jpg"
+   },
+   {
+    "videoId": "n2Gr6mK1K8c",
+    "title": "MAD NEIGHBOURS (THE MOVIE): NOSA REX, ETINOSA IDEMUDIA, NOSA OBASEKI, SARIAN MARTIN",
+    "thumb": "https://i.ytimg.com/vi/n2Gr6mK1K8c/hqdefault.jpg"
+   },
+   {
+    "videoId": "grgBxUzUIBc",
+    "title": "Nosa Rex - 1 Man, 3 Ladies - GAME ON (The Full Movie) :ft Rosy Meurer || Angela || Dera",
+    "thumb": "https://i.ytimg.com/vi/grgBxUzUIBc/hqdefault.jpg"
+   },
+   {
+    "videoId": "VwIDf7fAyt8",
+    "title": "PEPPER BODY WIFE (Trailer) || NOSA REX || MARY LAZARUS || ROSY MEURER || MELVIN ODUAH ...",
+    "thumb": "https://i.ytimg.com/vi/VwIDf7fAyt8/hqdefault.jpg"
+   },
+   {
+    "videoId": "67BSbU5L2XQ",
+    "title": "Double surprise birthday from MRS NOSA REX and celebrities | Nosa Rex | Funke Akindele / Mike godson",
+    "thumb": "https://i.ytimg.com/vi/67BSbU5L2XQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "J9HCoDCBw-4",
+    "title": "BTS.  For ONOME THE ROCKSTAR || Ruth Kadiri || Nosa Rex || Bryan || Etinosa Idemudia",
+    "thumb": "https://i.ytimg.com/vi/J9HCoDCBw-4/hqdefault.jpg"
+   },
+   {
+    "videoId": "iuP3RDCwLAc",
+    "title": "(TRAILER) ONOME THE ROCKSTAR - Ruth Kadiri || Nosa Rex || Bryan || Etinosa Idemudia",
+    "thumb": "https://i.ytimg.com/vi/iuP3RDCwLAc/hqdefault.jpg"
+   },
+   {
+    "videoId": "6LVJ4ZnDPTM",
+    "title": "Oga and House Keeper || Nosa Rex || Etinosa Idemudia",
+    "thumb": "https://i.ytimg.com/vi/6LVJ4ZnDPTM/hqdefault.jpg"
+   },
+   {
+    "videoId": "QTkqSqtH01E",
+    "title": "Nosa Rex - (TRAILER) - GAME ON : featuring Rosy Meurer || Angela Egwavon || Dera Azuma",
+    "thumb": "https://i.ytimg.com/vi/QTkqSqtH01E/hqdefault.jpg"
+   },
+   {
+    "videoId": "OB1umJmqcVc",
+    "title": "Nosa Rex - (BTS) - GAME ON : featuring Rosy Meurer || Angela Egwavon || Dera Azuma...",
+    "thumb": "https://i.ytimg.com/vi/OB1umJmqcVc/hqdefault.jpg"
+   },
+   {
+    "videoId": "BpX72A3ftSw",
+    "title": "Nosa Rex - Wike the bad Son",
+    "thumb": "https://i.ytimg.com/vi/BpX72A3ftSw/hqdefault.jpg"
+   },
+   {
+    "videoId": "_fujfjC3dZM",
+    "title": "Nosa Rex - (Trailer) Senior Man",
+    "thumb": "https://i.ytimg.com/vi/_fujfjC3dZM/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLY-0QeOG0LuvW3CpeHbZlVy_1DGW3Iw6V",
+  "title": "Edo boy Vs Edo girl",
+  "studio": "BabarexTV",
+  "thumb": "https://i.ytimg.com/vi/HFfibn-aTzg/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "HFfibn-aTzg",
+    "title": "Edo boy Vs Edo girl (The Chase) / Nosa Rex / Etinosa Idemudia",
+    "thumb": "https://i.ytimg.com/vi/HFfibn-aTzg/hqdefault.jpg"
+   },
+   {
+    "videoId": "w_PD2zmCJbU",
+    "title": "Edo boy Vs edo girl in London / NOSA REX / ETINOSA IDEMUDIA",
+    "thumb": "https://i.ytimg.com/vi/w_PD2zmCJbU/hqdefault.jpg"
+   },
+   {
+    "videoId": "7jZJRhGHAxg",
+    "title": "Clash of edo boy Vs edo girl / Nosa Rex / Etinosa Idemudia",
+    "thumb": "https://i.ytimg.com/vi/7jZJRhGHAxg/hqdefault.jpg"
+   },
+   {
+    "videoId": "8LJQhJA1G1w",
+    "title": "Edo boys Vs Edo girl part 3/ Etinosa Idemudia / Edo pikin",
+    "thumb": "https://i.ytimg.com/vi/8LJQhJA1G1w/hqdefault.jpg"
+   },
+   {
+    "videoId": "LHJj0Sa9uq4",
+    "title": "Edo Girls vs Edo Boys (3) / Linda Osifo / Etinosa Idemudia / for the culture",
+    "thumb": "https://i.ytimg.com/vi/LHJj0Sa9uq4/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLY-0QeOG0LutcJQEOgb2jqs4t1j8_UfQ3",
+  "title": "OGA OSAS (Season 2)",
+  "studio": "BabarexTV",
+  "thumb": "https://i.ytimg.com/vi/ur2iNxH11zY/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "ur2iNxH11zY",
+    "title": "OGA OSAS SEASON 2 (COMPLETE MOVIE): NOSA REX, AYO MAKUN, FATHIA BALOGUN, BOLANLE NINALOWO, ETINOSA",
+    "thumb": "https://i.ytimg.com/vi/ur2iNxH11zY/hqdefault.jpg"
+   },
+   {
+    "videoId": "tJLpmVrTobc",
+    "title": "OGA OSAS Season 2 (THE MAKING) / Nosa Rex / 2022",
+    "thumb": "https://i.ytimg.com/vi/tJLpmVrTobc/hqdefault.jpg"
+   },
+   {
+    "videoId": "BvnNPyZuvCU",
+    "title": "OGA OSAS Season 2 (TRAILER ) 2022 ft Nosa Rex, Ayo Makun, Ninolowo, Fathia Williams, Mimi orjiekwe..",
+    "thumb": "https://i.ytimg.com/vi/BvnNPyZuvCU/hqdefault.jpg"
+   },
+   {
+    "videoId": "QcPwe8OV8Eo",
+    "title": "OGA OSAS 2 (Episode 1) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/QcPwe8OV8Eo/hqdefault.jpg"
+   },
+   {
+    "videoId": "6pKJduyLlW0",
+    "title": "OGA OSAS 2 (Episode 2) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/6pKJduyLlW0/hqdefault.jpg"
+   },
+   {
+    "videoId": "6HEvsWTlKOw",
+    "title": "OGA OSAS 2 (Episode 3) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/6HEvsWTlKOw/hqdefault.jpg"
+   },
+   {
+    "videoId": "-VqqsLbtet4",
+    "title": "OGA OSAS 2 (Episode 4) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/-VqqsLbtet4/hqdefault.jpg"
+   },
+   {
+    "videoId": "A_zG8oVGPPM",
+    "title": "OGA OSAS 2 (Episode 5) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/A_zG8oVGPPM/hqdefault.jpg"
+   },
+   {
+    "videoId": "JlJ5sFstiPg",
+    "title": "OGA OSAS 2 (Episode 6) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/JlJ5sFstiPg/hqdefault.jpg"
+   },
+   {
+    "videoId": "2nB9obWDwNA",
+    "title": "OGA OSAS 2 (Episode 7) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/2nB9obWDwNA/hqdefault.jpg"
+   },
+   {
+    "videoId": "_Ny0bdfXSLE",
+    "title": "OGA OSAS 2 (Episode 8) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/_Ny0bdfXSLE/hqdefault.jpg"
+   },
+   {
+    "videoId": "n5l1_I_Ulqk",
+    "title": "OGA OSAS 2 (Episode 9) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orjiekwe",
+    "thumb": "https://i.ytimg.com/vi/n5l1_I_Ulqk/hqdefault.jpg"
+   },
+   {
+    "videoId": "DszvKq2v54w",
+    "title": "OGA OSAS 2 (Episode 10) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Mimi orji...",
+    "thumb": "https://i.ytimg.com/vi/DszvKq2v54w/hqdefault.jpg"
+   },
+   {
+    "videoId": "wcMXoVS0TDY",
+    "title": "OGA OSAS 2 (Episode 11) / Nosa Rex ft. Ayo Makun, Ninolowo Omobolanle, Fathia Williams, Shaggy...",
+    "thumb": "https://i.ytimg.com/vi/wcMXoVS0TDY/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLY-0QeOG0LuuvUhz8u-n9M8bdk4jkj1LU",
+  "title": "My last House Help",
+  "studio": "BabarexTV",
+  "thumb": "https://i.ytimg.com/vi/FnxjA84udrQ/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "FnxjA84udrQ",
+    "title": "My last House help (Episode 1) / Nosa Rex / 2022",
+    "thumb": "https://i.ytimg.com/vi/FnxjA84udrQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "a_ZjflbfUVU",
+    "title": "My Last House help (Episode 2) / Nosa Rex / 2022",
+    "thumb": "https://i.ytimg.com/vi/a_ZjflbfUVU/hqdefault.jpg"
+   },
+   {
+    "videoId": "h9xrVNSwfIk",
+    "title": "My last House Help (Episode 3) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/h9xrVNSwfIk/hqdefault.jpg"
+   },
+   {
+    "videoId": "Rz7fn7WxZ-A",
+    "title": "My last House Help (Episode 4) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/Rz7fn7WxZ-A/hqdefault.jpg"
+   },
+   {
+    "videoId": "bSlh1y3pp9Q",
+    "title": "My last House Help (Episode 5) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/bSlh1y3pp9Q/hqdefault.jpg"
+   },
+   {
+    "videoId": "UITrIfQGAiM",
+    "title": "My last House Help (Episode 6) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/UITrIfQGAiM/hqdefault.jpg"
+   },
+   {
+    "videoId": "fTM-K_PXFv0",
+    "title": "My last House Help (Episode 7) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/fTM-K_PXFv0/hqdefault.jpg"
+   },
+   {
+    "videoId": "RzE6mlGbRQc",
+    "title": "My last House Help (Episode 8) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/RzE6mlGbRQc/hqdefault.jpg"
+   },
+   {
+    "videoId": "K3aCWxa40CU",
+    "title": "My last House Help (Episode 9) / Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/K3aCWxa40CU/hqdefault.jpg"
+   },
+   {
+    "videoId": "tB3wzXTXuiA",
+    "title": "My last House Help (Episode 10) / Nosa Rex (I almost lost my mind)",
+    "thumb": "https://i.ytimg.com/vi/tB3wzXTXuiA/hqdefault.jpg"
+   },
+   {
+    "videoId": "zT9IMfIpsoY",
+    "title": "My last House Help (Episode 11)/ Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/zT9IMfIpsoY/hqdefault.jpg"
+   },
+   {
+    "videoId": "QXuktobmA-U",
+    "title": "My last House Help (Episode 12)/ Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/QXuktobmA-U/hqdefault.jpg"
+   },
+   {
+    "videoId": "DtFbqpkI1d0",
+    "title": "My last House Help (Episode 13)/ Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/DtFbqpkI1d0/hqdefault.jpg"
+   },
+   {
+    "videoId": "iTPxyUKMNj4",
+    "title": "My last House Help (Episode 14)/ Nosa Rex",
+    "thumb": "https://i.ytimg.com/vi/iTPxyUKMNj4/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLEQFZ3CaleGE",
+  "title": "YUSUF MOHAMMED AWWAL FILMS",
+  "studio": "RuthKadiri247",
+  "thumb": "https://i.ytimg.com/vi/jc3-X3OCQRo/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "jc3-X3OCQRo",
+    "title": "DEMAND AND SUPPLY - RUTH KADIRI, PRISMA JAMES, YUSUF AWWAL MUHAMMED",
+    "thumb": "https://i.ytimg.com/vi/jc3-X3OCQRo/hqdefault.jpg"
+   },
+   {
+    "videoId": "a_S4T1NjXUs",
+    "title": "MARRIED TO THE CROWN- GENEVIEVE UKATU TOO SWEET ANNAN  YUSUF AWWAL MUHAMMAD  #yusufawwalmuhammad",
+    "thumb": "https://i.ytimg.com/vi/a_S4T1NjXUs/hqdefault.jpg"
+   },
+   {
+    "videoId": "S4PuY_9T62M",
+    "title": "BANK AND BOND - YUSUF MUHAMMAD AWWAL EJIRO  OGHENE  METITIRI  STEPHANIA BASSEY #yusufmuhammed",
+    "thumb": "https://i.ytimg.com/vi/S4PuY_9T62M/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBboMbpwyHhjqz_EcVnZOpMDuBty0LHgt",
+  "title": "GET BUTTERFLIES",
+  "studio": "RuthKadiri247",
+  "thumb": "https://i.ytimg.com/vi/X3HaWmJoSRU/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "X3HaWmJoSRU",
+    "title": "ONCE  UPON A VILLAGE 3 - DEZA THE GREAT, PRISMA JAMES, FESSA AJOKU, ANNABEL APARA",
+    "thumb": "https://i.ytimg.com/vi/X3HaWmJoSRU/hqdefault.jpg"
+   },
+   {
+    "videoId": "Hi4uh6bQ5PA",
+    "title": "ONCE UPON A VILLAGE 2 - HOMELAND HOME IS WHERE THE HEART LIES #homeland #onceuponavillage",
+    "thumb": "https://i.ytimg.com/vi/Hi4uh6bQ5PA/hqdefault.jpg"
+   },
+   {
+    "videoId": "Yu-QxqPDmXM",
+    "title": "ONCE UPON A VILLAGE - DEZA THE GREAT, PRISMA JAMES,  FESSA AJOKU ANNABEL APARA, ERONINI OSINACHI",
+    "thumb": "https://i.ytimg.com/vi/Yu-QxqPDmXM/hqdefault.jpg"
+   },
+   {
+    "videoId": "vidTQmGaNGI",
+    "title": "HEAT ABOVE HEART - TOOSWEET ANNAN GENEVIEVE UKATU EBUBE  E AKUEGBU",
+    "thumb": "https://i.ytimg.com/vi/vidTQmGaNGI/hqdefault.jpg"
+   },
+   {
+    "videoId": "QsnZ2Xb48bE",
+    "title": "THE BOSS AND THE MANAGER - LATEST NOLLYWOOD MOVIE RUTH KADIRI  QWASI BLAY IFEANYINWA OKOROCHA",
+    "thumb": "https://i.ytimg.com/vi/QsnZ2Xb48bE/hqdefault.jpg"
+   },
+   {
+    "videoId": "vajWy6cUQ4s",
+    "title": "LOVE BANK - RUTH KADIRI, VAN VICKER, IFEYINWA OKOCHA",
+    "thumb": "https://i.ytimg.com/vi/vajWy6cUQ4s/hqdefault.jpg"
+   },
+   {
+    "videoId": "w1FFL3J_Pbw",
+    "title": "VAULTED HEART- OSAS IGHODARO QWASI BLAY  OBY TITUS",
+    "thumb": "https://i.ytimg.com/vi/w1FFL3J_Pbw/hqdefault.jpg"
+   },
+   {
+    "videoId": "4PnwEH2gee4",
+    "title": "FEDERAL RESERVE - ENERGY FOR ENERGY #federalreserve  EDDIE WATSON QWASI BLAY",
+    "thumb": "https://i.ytimg.com/vi/4PnwEH2gee4/hqdefault.jpg"
+   },
+   {
+    "videoId": "mqZ8CkGfWSI",
+    "title": "HEART BUDGET -  OSAS IGHODARO JOHN EKANEM PRISMA JAMES",
+    "thumb": "https://i.ytimg.com/vi/mqZ8CkGfWSI/hqdefault.jpg"
+   },
+   {
+    "videoId": "cL0HKFRYr1w",
+    "title": "BACK IN TIME - RUTH KADIRI DEZA THE GREAT GENEVIEVE UKATU OBY TITUS",
+    "thumb": "https://i.ytimg.com/vi/cL0HKFRYr1w/hqdefault.jpg"
+   },
+   {
+    "videoId": "f-MRoctxANY",
+    "title": "BEST-TEA - RUTH KADIRI DEZA THE GREAT CHINONSO ARUBAYI",
+    "thumb": "https://i.ytimg.com/vi/f-MRoctxANY/hqdefault.jpg"
+   },
+   {
+    "videoId": "Iokl50BYRLw",
+    "title": "BESTBET- RUTH KADIRI DANIEL ETIM EFFIONG LILIAN AFEGBAI",
+    "thumb": "https://i.ytimg.com/vi/Iokl50BYRLw/hqdefault.jpg"
+   },
+   {
+    "videoId": "GdQ3Dz6DdTE",
+    "title": "RUN FAST - RUTH KADIRI, STEPHEN ODINGBE, FRANCES BEN",
+    "thumb": "https://i.ytimg.com/vi/GdQ3Dz6DdTE/hqdefault.jpg"
+   },
+   {
+    "videoId": "W12SyCI1WZM",
+    "title": "I MET A GIRL - MAURICE SAM, CHINONSO ARUBAYI, SIR CHRIS AKWARANDU, OBY TITUS",
+    "thumb": "https://i.ytimg.com/vi/W12SyCI1WZM/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBboMbpwyHhhNllsYq33RcJlsrEztnRwn",
+  "title": "ERONINMOVIES",
+  "studio": "RuthKadiri247",
+  "thumb": "https://i.ytimg.com/vi/9PyvTGW15xA/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "9PyvTGW15xA",
+    "title": "MANNERLESS -CHIDI DIKE  STEPHANIA BASSEY ERONINI OSINACHI",
+    "thumb": "https://i.ytimg.com/vi/9PyvTGW15xA/hqdefault.jpg"
+   },
+   {
+    "videoId": "vadub48AcZA",
+    "title": "PERFECT FOUR - CHIDI DIKE ERONINI OSINACHI STEFFANIA BASSEY FRANCESS NWABUNIKE",
+    "thumb": "https://i.ytimg.com/vi/vadub48AcZA/hqdefault.jpg"
+   },
+   {
+    "videoId": "vk0S_zme4oE",
+    "title": "WIFE FOR SALE - RUTH KADIRI STEPHEN ODIMGBE  OBY TITUS  ANYALOGWU",
+    "thumb": "https://i.ytimg.com/vi/vk0S_zme4oE/hqdefault.jpg"
+   },
+   {
+    "videoId": "RAtn9sSDTKA",
+    "title": "IN THE MORNING- CHIDI DIKE GENEVIEVE UKATU FRANCES NWABUNIKE",
+    "thumb": "https://i.ytimg.com/vi/RAtn9sSDTKA/hqdefault.jpg"
+   },
+   {
+    "videoId": "SoKyX7V58tE",
+    "title": "BOLD HEART | LOVE AFTER PAIN 💔 #nollywood  #movie",
+    "thumb": "https://i.ytimg.com/vi/SoKyX7V58tE/hqdefault.jpg"
+   },
+   {
+    "videoId": "_0gacz2-RXc",
+    "title": "LUCKY STAR -  RUTH KADIRI, EDDIE WATSON, CHIDI DIKE, OBY TITUS",
+    "thumb": "https://i.ytimg.com/vi/_0gacz2-RXc/hqdefault.jpg"
+   },
+   {
+    "videoId": "J6WGFodyD_4",
+    "title": "3RD MARRIAGE - RUTH KADIRI, DEZA THE GREAT, BLESSING FABIAN",
+    "thumb": "https://i.ytimg.com/vi/J6WGFodyD_4/hqdefault.jpg"
+   },
+   {
+    "videoId": "Fh5j0ZaRofQ",
+    "title": "MARRIED TO MYSELF - CHIDI DIKE, FRANCESS NWABUNIKE, STEFANIA BASSEY",
+    "thumb": "https://i.ytimg.com/vi/Fh5j0ZaRofQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "Zeand3lKxIc",
+    "title": "TRENCHES KID - RUTH KADIRI MAURICE SAM  ERONINI OSINACHIM",
+    "thumb": "https://i.ytimg.com/vi/Zeand3lKxIc/hqdefault.jpg"
+   },
+   {
+    "videoId": "qCCvz_JHJGM",
+    "title": "BREATH ON ME - EDDIE WATSON  OKAWA SHAZNAY GENEVIEVE EDWIN UKATU",
+    "thumb": "https://i.ytimg.com/vi/qCCvz_JHJGM/hqdefault.jpg"
+   },
+   {
+    "videoId": "03lJ2mNcrwA",
+    "title": "MUSIC IS  MY  CRIME - STEPHEN ODIMGBE  MERCY ISOYIP  ATEWE RAPHEAL",
+    "thumb": "https://i.ytimg.com/vi/03lJ2mNcrwA/hqdefault.jpg"
+   },
+   {
+    "videoId": "-rC0yTc-DxE",
+    "title": "MR LINUS - RUTH KADIRI, EDDIE WATSON, VICTORY OPARAUGO CJAY NWOKS",
+    "thumb": "https://i.ytimg.com/vi/-rC0yTc-DxE/hqdefault.jpg"
+   },
+   {
+    "videoId": "5C_z_WK7fAE",
+    "title": "MY MONEY IS MY MONEY - RUTH KADIRI, DEZA THE GREAT, SARIAN MARTIN, FRANCESS NWABUNIKE",
+    "thumb": "https://i.ytimg.com/vi/5C_z_WK7fAE/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBboMbpwyHhgOuqgrB_hEXUlO3Fah1l9F",
+  "title": "CHIDIDIKEMOVIES",
+  "studio": "RuthKadiri247",
+  "thumb": "https://i.ytimg.com/vi/9PyvTGW15xA/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "9PyvTGW15xA",
+    "title": "MANNERLESS -CHIDI DIKE  STEPHANIA BASSEY ERONINI OSINACHI",
+    "thumb": "https://i.ytimg.com/vi/9PyvTGW15xA/hqdefault.jpg"
+   },
+   {
+    "videoId": "gfe6L4Jy7WU",
+    "title": "BOYS TO MEN - ERONIN OSINACHIM CHIDI DIKE      SHANKCOMICS GENEVIEVE UKATU  FORTUNE KINGSLEY",
+    "thumb": "https://i.ytimg.com/vi/gfe6L4Jy7WU/hqdefault.jpg"
+   },
+   {
+    "videoId": "RAtn9sSDTKA",
+    "title": "IN THE MORNING- CHIDI DIKE GENEVIEVE UKATU FRANCES NWABUNIKE",
+    "thumb": "https://i.ytimg.com/vi/RAtn9sSDTKA/hqdefault.jpg"
+   },
+   {
+    "videoId": "-rC0yTc-DxE",
+    "title": "MR LINUS - RUTH KADIRI, EDDIE WATSON, VICTORY OPARAUGO CJAY NWOKS",
+    "thumb": "https://i.ytimg.com/vi/-rC0yTc-DxE/hqdefault.jpg"
+   },
+   {
+    "videoId": "5C_z_WK7fAE",
+    "title": "MY MONEY IS MY MONEY - RUTH KADIRI, DEZA THE GREAT, SARIAN MARTIN, FRANCESS NWABUNIKE",
+    "thumb": "https://i.ytimg.com/vi/5C_z_WK7fAE/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBboMbpwyHhh1emudLnyYrlEKJj-jfE-Z",
+  "title": "LATEST NOLLYWOOD MOVIE",
+  "studio": "RuthKadiri247",
+  "thumb": "https://i.ytimg.com/vi/rsCKn4d2u0g/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "rsCKn4d2u0g",
+    "title": "WORD ON THE STREET - MAURICE SAM, RUTH KADIRI, AUDREY HARRISON, ATEWE RAPHAEL CHUX",
+    "thumb": "https://i.ytimg.com/vi/rsCKn4d2u0g/hqdefault.jpg"
+   },
+   {
+    "videoId": "2m_pV00ZytM",
+    "title": "THE RICH AND THE POOR",
+    "thumb": "https://i.ytimg.com/vi/2m_pV00ZytM/hqdefault.jpg"
+   },
+   {
+    "videoId": "d2efYKq8lPE",
+    "title": "STRANGERS,  RUTH KADIRI FILMS",
+    "thumb": "https://i.ytimg.com/vi/d2efYKq8lPE/hqdefault.jpg"
+   },
+   {
+    "videoId": "t-nTG1YYv2w",
+    "title": "10 REASONS WHY      - Ruth Kadiri , Deza the Great, Chidi Dike, Ukatu Genevieve.",
+    "thumb": "https://i.ytimg.com/vi/t-nTG1YYv2w/hqdefault.jpg"
+   },
+   {
+    "videoId": "cwLHxaf-Haw",
+    "title": "ROOM FOR TWO - RUTH KADIRI, EDDIE WATSON, AYO ADESANYA, CHRIS AKWARANDY",
+    "thumb": "https://i.ytimg.com/vi/cwLHxaf-Haw/hqdefault.jpg"
+   },
+   {
+    "videoId": "dDyv1DbD2P0",
+    "title": "CLOUD 9 SHINE ROSEMAN, DEZA THE GREAT, ESE ERIATA, ONYEKA MERCY",
+    "thumb": "https://i.ytimg.com/vi/dDyv1DbD2P0/hqdefault.jpg"
+   },
+   {
+    "videoId": "IMB9EERsm88",
+    "title": "LOVE IN LAGOS Sandra Okonzuwa Deza the Great  Onyeka Mercy. Atewe Rapheal  Bianca Ugowanne.",
+    "thumb": "https://i.ytimg.com/vi/IMB9EERsm88/hqdefault.jpg"
+   },
+   {
+    "videoId": "YWW1A3nk29U",
+    "title": "SEPERATE WAYS - RUTH KADIRI DEZA THE GREAT RECHEAL EDWARD",
+    "thumb": "https://i.ytimg.com/vi/YWW1A3nk29U/hqdefault.jpg"
+   },
+   {
+    "videoId": "tqz-nJG4dk4",
+    "title": "LET ME BE YOUR MAN - TOO SWEET ANNAN  FRANCESS BEN  EBERE OKAFOR",
+    "thumb": "https://i.ytimg.com/vi/tqz-nJG4dk4/hqdefault.jpg"
+   },
+   {
+    "videoId": "_Dz_6uUP39k",
+    "title": "BETTER HALF - UCHE MONTANA CHIDI DIKE DETOLA JONES CHRIS AKWARANDU",
+    "thumb": "https://i.ytimg.com/vi/_Dz_6uUP39k/hqdefault.jpg"
+   },
+   {
+    "videoId": "wfuF9HwZP6k",
+    "title": "SAPA MEET JAPA - RUTH KADIRI, KENNETH KENNETH NWADIKE, OBY TITUS, MARYROSE EMEKA",
+    "thumb": "https://i.ytimg.com/vi/wfuF9HwZP6k/hqdefault.jpg"
+   },
+   {
+    "videoId": "s-b7YJtEMX4",
+    "title": "WITHIN ME - CHIDI DIKE, STEFANIA BASSEY, EJIKE IBEDILO, OBY TITUS",
+    "thumb": "https://i.ytimg.com/vi/s-b7YJtEMX4/hqdefault.jpg"
+   },
+   {
+    "videoId": "H39HuRzC2V0",
+    "title": "SAVING SARAH UCHE JOMBO EDDIE WATSON EBERE OKAFOR",
+    "thumb": "https://i.ytimg.com/vi/H39HuRzC2V0/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBboMbpwyHhhgwdHW-XFqcFA2OwxkAazZ",
+  "title": "BESTOFRUTHKADIRI",
+  "studio": "RuthKadiri247",
+  "thumb": "https://i.ytimg.com/vi/vWeTkW1o_6k/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "vWeTkW1o_6k",
+    "title": "CRAZY MATILDA - RUTH KADIRI, EDDIE WATSON,  EBY OKAFOR, OBY TITUS",
+    "thumb": "https://i.ytimg.com/vi/vWeTkW1o_6k/hqdefault.jpg"
+   },
+   {
+    "videoId": "wIW_XZddzTI",
+    "title": "IN MY BED  EDDIE WATSON. AND UCHE MONTANA",
+    "thumb": "https://i.ytimg.com/vi/wIW_XZddzTI/hqdefault.jpg"
+   },
+   {
+    "videoId": "O7WLsmha1h8",
+    "title": "BETRAYED SISTER | A TALE OF LOVE, LIES & FAMILY BETRAYAL #movie",
+    "thumb": "https://i.ytimg.com/vi/O7WLsmha1h8/hqdefault.jpg"
+   },
+   {
+    "videoId": "rsCKn4d2u0g",
+    "title": "WORD ON THE STREET - MAURICE SAM, RUTH KADIRI, AUDREY HARRISON, ATEWE RAPHAEL CHUX",
+    "thumb": "https://i.ytimg.com/vi/rsCKn4d2u0g/hqdefault.jpg"
+   },
+   {
+    "videoId": "2m_pV00ZytM",
+    "title": "THE RICH AND THE POOR",
+    "thumb": "https://i.ytimg.com/vi/2m_pV00ZytM/hqdefault.jpg"
+   },
+   {
+    "videoId": "d2efYKq8lPE",
+    "title": "STRANGERS,  RUTH KADIRI FILMS",
+    "thumb": "https://i.ytimg.com/vi/d2efYKq8lPE/hqdefault.jpg"
+   },
+   {
+    "videoId": "t-nTG1YYv2w",
+    "title": "10 REASONS WHY      - Ruth Kadiri , Deza the Great, Chidi Dike, Ukatu Genevieve.",
+    "thumb": "https://i.ytimg.com/vi/t-nTG1YYv2w/hqdefault.jpg"
+   },
+   {
+    "videoId": "cwLHxaf-Haw",
+    "title": "ROOM FOR TWO - RUTH KADIRI, EDDIE WATSON, AYO ADESANYA, CHRIS AKWARANDY",
+    "thumb": "https://i.ytimg.com/vi/cwLHxaf-Haw/hqdefault.jpg"
+   },
+   {
+    "videoId": "dDyv1DbD2P0",
+    "title": "CLOUD 9 SHINE ROSEMAN, DEZA THE GREAT, ESE ERIATA, ONYEKA MERCY",
+    "thumb": "https://i.ytimg.com/vi/dDyv1DbD2P0/hqdefault.jpg"
+   },
+   {
+    "videoId": "IMB9EERsm88",
+    "title": "LOVE IN LAGOS Sandra Okonzuwa Deza the Great  Onyeka Mercy. Atewe Rapheal  Bianca Ugowanne.",
+    "thumb": "https://i.ytimg.com/vi/IMB9EERsm88/hqdefault.jpg"
+   },
+   {
+    "videoId": "YWW1A3nk29U",
+    "title": "SEPERATE WAYS - RUTH KADIRI DEZA THE GREAT RECHEAL EDWARD",
+    "thumb": "https://i.ytimg.com/vi/YWW1A3nk29U/hqdefault.jpg"
+   },
+   {
+    "videoId": "5RK6JVk460E",
+    "title": "MARRIAGE INTERVIEW - EDDIE WTASON, UCHE MONTANA, VIVIAN GABRIEL",
+    "thumb": "https://i.ytimg.com/vi/5RK6JVk460E/hqdefault.jpg"
+   },
+   {
+    "videoId": "tqz-nJG4dk4",
+    "title": "LET ME BE YOUR MAN - TOO SWEET ANNAN  FRANCESS BEN  EBERE OKAFOR",
+    "thumb": "https://i.ytimg.com/vi/tqz-nJG4dk4/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBuJpDStxaw6ElR4dQNwuljNx7uWuPvbt",
+  "title": "short",
+  "studio": "Chikas World TV",
+  "thumb": "https://i.ytimg.com/vi/_tCoM6Nf-6I/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "_tCoM6Nf-6I",
+    "title": "MOUNTAIN OF DEATH - (FULL MOVIE) LIZZY GOLD ONUWAJE, DESTINY ETIKO YUL EDOCHIE - 2026 Latest Movie",
+    "thumb": "https://i.ytimg.com/vi/_tCoM6Nf-6I/hqdefault.jpg"
+   },
+   {
+    "videoId": "nYUr-wqfSN0",
+    "title": "PRIVATE CLIENT - Regina Daniels, Maurice Sam, Uche Montana LATEST MOVIE 2025",
+    "thumb": "https://i.ytimg.com/vi/nYUr-wqfSN0/hqdefault.jpg"
+   },
+   {
+    "videoId": "jdlPwhU5OoI",
+    "title": "love story #shorts #youtubeshorts #nollywoodmovies  #film #movie #new #love #ruthkadiri247",
+    "thumb": "https://i.ytimg.com/vi/jdlPwhU5OoI/hqdefault.jpg"
+   },
+   {
+    "videoId": "112NYuigPZ4",
+    "title": "birthday surprise #shorts #youtubeshorts #nollywoodmovies  #film #movie #new #love #ruthkadiri247",
+    "thumb": "https://i.ytimg.com/vi/112NYuigPZ4/hqdefault.jpg"
+   },
+   {
+    "videoId": "AZZ0FKZiY7Y",
+    "title": "CAMPUS RIVALS is currently showing now #shorts #youtubeshorts  #movie #film #comedy #movieclips",
+    "thumb": "https://i.ytimg.com/vi/AZZ0FKZiY7Y/hqdefault.jpg"
+   },
+   {
+    "videoId": "piP8jj5wA28",
+    "title": "Go watch BINDING LOVE now only on Chika's World Tv #shorts #youtubeshorts#bindinglove#somadinaadinma",
+    "thumb": "https://i.ytimg.com/vi/piP8jj5wA28/hqdefault.jpg"
+   },
+   {
+    "videoId": "G0H-dHlzYP8",
+    "title": "BINDING LOVE is still showing on Chika's World Tv  #bindinglove #nollywood #youtubeshorts #shorts",
+    "thumb": "https://i.ytimg.com/vi/G0H-dHlzYP8/hqdefault.jpg"
+   },
+   {
+    "videoId": "-GRVj8U8nL0",
+    "title": "BINDING LOVE now showing only on Chika's World Tv #shorts #youtubeshorts#bindinglove #chika'sworldtv",
+    "thumb": "https://i.ytimg.com/vi/-GRVj8U8nL0/hqdefault.jpg"
+   },
+   {
+    "videoId": "X8dTNK264fQ",
+    "title": "This Masterpiece Titled : BINDING LOVE will be dropping tomorrow by 4pm On CHIKA'S WORLD TV #shorts",
+    "thumb": "https://i.ytimg.com/vi/X8dTNK264fQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "c0-b-DkrgE8",
+    "title": "THAT NIGHT (Crime Scene) What began as a romantic dinner date… ended in blood and silence #shorts",
+    "thumb": "https://i.ytimg.com/vi/c0-b-DkrgE8/hqdefault.jpg"
+   },
+   {
+    "videoId": "7lbbHn4Jvuw",
+    "title": "The movie tited: THAT NIGHT is now showing only on CHIKA'S WORLD #new #shorts #youtubeshorts #new",
+    "thumb": "https://i.ytimg.com/vi/7lbbHn4Jvuw/hqdefault.jpg"
+   },
+   {
+    "videoId": "LYneGY7hlhE",
+    "title": "This amazing movie titled :THAT NIGHT just dropped now only on CHIKA'S WORLD TV#short #youtubeshorts",
+    "thumb": "https://i.ytimg.com/vi/LYneGY7hlhE/hqdefault.jpg"
+   },
+   {
+    "videoId": "YSTwp9AG8UA",
+    "title": "The man they are ready to fight is not a lover… he is a doctor. #2026short #youtubeshorts",
+    "thumb": "https://i.ytimg.com/vi/YSTwp9AG8UA/hqdefault.jpg"
+   },
+   {
+    "videoId": "GSx05RUIuIE",
+    "title": "This story exposes how manipulation, envy, and bad counsel can ruin a peaceful Marriage  #2026short",
+    "thumb": "https://i.ytimg.com/vi/GSx05RUIuIE/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBuJpDStxaw7sEcMc-WpRtk2V9Arh2fdf",
+  "title": "Best nollywood movie 2026",
+  "studio": "Chikas World TV",
+  "thumb": "https://i.ytimg.com/vi/IzP1yJuxkfA/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "IzP1yJuxkfA",
+    "title": "CAMPUS CHRONICLES EPISODE 7 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/IzP1yJuxkfA/hqdefault.jpg"
+   },
+   {
+    "videoId": "90hvAE4EMR4",
+    "title": "MY THERAPIST - SARIAN MARTIN, NOSA REX Latest 2026 Nigerian Full Movie",
+    "thumb": "https://i.ytimg.com/vi/90hvAE4EMR4/hqdefault.jpg"
+   },
+   {
+    "videoId": "FKS75-QIZI0",
+    "title": "NOT SISTER - OLUBUBE OBI, DERA OSADEBE, EXTRAORDINARY NUNU latest nollywood movie 2026",
+    "thumb": "https://i.ytimg.com/vi/FKS75-QIZI0/hqdefault.jpg"
+   },
+   {
+    "videoId": "jZinhwuyJEc",
+    "title": "FOUR COUSINS - Ebube Obio Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/jZinhwuyJEc/hqdefault.jpg"
+   },
+   {
+    "videoId": "sIkYVuz0wZI",
+    "title": "LOVE BEYOND MY WILL (Trailer)New Movie) dropping on Saturday 5th December 2026 Latest Nigerian Movie",
+    "thumb": "https://i.ytimg.com/vi/sIkYVuz0wZI/hqdefault.jpg"
+   },
+   {
+    "videoId": "AxAr6f0h4hA",
+    "title": "CAMPUS CHRONICLES EPISODE 7 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/AxAr6f0h4hA/hqdefault.jpg"
+   },
+   {
+    "videoId": "tuWhAyoj3vs",
+    "title": "CAMPUS CHRONICLES EPISODE 6 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/tuWhAyoj3vs/hqdefault.jpg"
+   },
+   {
+    "videoId": "AEbtvS3TMw4",
+    "title": "MY BROTHER, MY PROBLEM - SANDRA OKUNZUWA, NOSA REX, SYLVON OKO, Latest 2026 Nigerian Full Movie",
+    "thumb": "https://i.ytimg.com/vi/AEbtvS3TMw4/hqdefault.jpg"
+   },
+   {
+    "videoId": "DBKHhgy0p2E",
+    "title": "CAMPUS CHRONICLES SEASON 2 EPI 5 - HARMONY MARK, KELVIN EZIKE, ANABBEL APARA, WISER LATEST MOVIE",
+    "thumb": "https://i.ytimg.com/vi/DBKHhgy0p2E/hqdefault.jpg"
+   },
+   {
+    "videoId": "1UuSSM9LhFc",
+    "title": "BEHIND HIS EYES 2 | 2026 Latest Nigeria Movie Starring EGO NWOSU, MICHAEL DAPPA, MICHAEL EJOOR",
+    "thumb": "https://i.ytimg.com/vi/1UuSSM9LhFc/hqdefault.jpg"
+   },
+   {
+    "videoId": "rSUDKF2bmGs",
+    "title": "HIGH SCHOOL RIVALS - CLINTON JOSHUA, ANGEL UNIGWE, ANNABEL APARA, KELVIN EZIKE",
+    "thumb": "https://i.ytimg.com/vi/rSUDKF2bmGs/hqdefault.jpg"
+   },
+   {
+    "videoId": "k9U1YoU7X68",
+    "title": "PRISMA JAMES, FAITH DUKE, CHINENYE NNEBE | Nigerian Movies 2026 Latest Full Movies",
+    "thumb": "https://i.ytimg.com/vi/k9U1YoU7X68/hqdefault.jpg"
+   },
+   {
+    "videoId": "b9sok26ilg4",
+    "title": "CAMPUS CHRONICLES EPISODE 5 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/b9sok26ilg4/hqdefault.jpg"
+   },
+   {
+    "videoId": "XLbt-QWul14",
+    "title": "CAMPUS CHRONICLES EPISODE 4 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/XLbt-QWul14/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBuJpDStxaw4RP1BmWqrEKMpwfHexjees",
+  "title": "Africanfilm",
+  "studio": "Chikas World TV",
+  "thumb": "https://i.ytimg.com/vi/IzP1yJuxkfA/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "IzP1yJuxkfA",
+    "title": "CAMPUS CHRONICLES EPISODE 7 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/IzP1yJuxkfA/hqdefault.jpg"
+   },
+   {
+    "videoId": "90hvAE4EMR4",
+    "title": "MY THERAPIST - SARIAN MARTIN, NOSA REX Latest 2026 Nigerian Full Movie",
+    "thumb": "https://i.ytimg.com/vi/90hvAE4EMR4/hqdefault.jpg"
+   },
+   {
+    "videoId": "FKS75-QIZI0",
+    "title": "NOT SISTER - OLUBUBE OBI, DERA OSADEBE, EXTRAORDINARY NUNU latest nollywood movie 2026",
+    "thumb": "https://i.ytimg.com/vi/FKS75-QIZI0/hqdefault.jpg"
+   },
+   {
+    "videoId": "jZinhwuyJEc",
+    "title": "FOUR COUSINS - Ebube Obio Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/jZinhwuyJEc/hqdefault.jpg"
+   },
+   {
+    "videoId": "sIkYVuz0wZI",
+    "title": "LOVE BEYOND MY WILL (Trailer)New Movie) dropping on Saturday 5th December 2026 Latest Nigerian Movie",
+    "thumb": "https://i.ytimg.com/vi/sIkYVuz0wZI/hqdefault.jpg"
+   },
+   {
+    "videoId": "AxAr6f0h4hA",
+    "title": "CAMPUS CHRONICLES EPISODE 7 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/AxAr6f0h4hA/hqdefault.jpg"
+   },
+   {
+    "videoId": "tuWhAyoj3vs",
+    "title": "CAMPUS CHRONICLES EPISODE 6 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/tuWhAyoj3vs/hqdefault.jpg"
+   },
+   {
+    "videoId": "AEbtvS3TMw4",
+    "title": "MY BROTHER, MY PROBLEM - SANDRA OKUNZUWA, NOSA REX, SYLVON OKO, Latest 2026 Nigerian Full Movie",
+    "thumb": "https://i.ytimg.com/vi/AEbtvS3TMw4/hqdefault.jpg"
+   },
+   {
+    "videoId": "DBKHhgy0p2E",
+    "title": "CAMPUS CHRONICLES SEASON 2 EPI 5 - HARMONY MARK, KELVIN EZIKE, ANABBEL APARA, WISER LATEST MOVIE",
+    "thumb": "https://i.ytimg.com/vi/DBKHhgy0p2E/hqdefault.jpg"
+   },
+   {
+    "videoId": "1UuSSM9LhFc",
+    "title": "BEHIND HIS EYES 2 | 2026 Latest Nigeria Movie Starring EGO NWOSU, MICHAEL DAPPA, MICHAEL EJOOR",
+    "thumb": "https://i.ytimg.com/vi/1UuSSM9LhFc/hqdefault.jpg"
+   },
+   {
+    "videoId": "rSUDKF2bmGs",
+    "title": "HIGH SCHOOL RIVALS - CLINTON JOSHUA, ANGEL UNIGWE, ANNABEL APARA, KELVIN EZIKE",
+    "thumb": "https://i.ytimg.com/vi/rSUDKF2bmGs/hqdefault.jpg"
+   },
+   {
+    "videoId": "k9U1YoU7X68",
+    "title": "PRISMA JAMES, FAITH DUKE, CHINENYE NNEBE | Nigerian Movies 2026 Latest Full Movies",
+    "thumb": "https://i.ytimg.com/vi/k9U1YoU7X68/hqdefault.jpg"
+   },
+   {
+    "videoId": "b9sok26ilg4",
+    "title": "CAMPUS CHRONICLES EPISODE 5 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/b9sok26ilg4/hqdefault.jpg"
+   },
+   {
+    "videoId": "XLbt-QWul14",
+    "title": "CAMPUS CHRONICLES EPISODE 4 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/XLbt-QWul14/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBuJpDStxaw4Q3Bvrc2XBmB1-9DWV-dh2",
+  "title": "Latest 2026 movie",
+  "studio": "Chikas World TV",
+  "thumb": "https://i.ytimg.com/vi/IzP1yJuxkfA/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "IzP1yJuxkfA",
+    "title": "CAMPUS CHRONICLES EPISODE 7 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/IzP1yJuxkfA/hqdefault.jpg"
+   },
+   {
+    "videoId": "90hvAE4EMR4",
+    "title": "MY THERAPIST - SARIAN MARTIN, NOSA REX Latest 2026 Nigerian Full Movie",
+    "thumb": "https://i.ytimg.com/vi/90hvAE4EMR4/hqdefault.jpg"
+   },
+   {
+    "videoId": "FKS75-QIZI0",
+    "title": "NOT SISTER - OLUBUBE OBI, DERA OSADEBE, EXTRAORDINARY NUNU latest nollywood movie 2026",
+    "thumb": "https://i.ytimg.com/vi/FKS75-QIZI0/hqdefault.jpg"
+   },
+   {
+    "videoId": "jZinhwuyJEc",
+    "title": "FOUR COUSINS - Ebube Obio Latest Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/jZinhwuyJEc/hqdefault.jpg"
+   },
+   {
+    "videoId": "sIkYVuz0wZI",
+    "title": "LOVE BEYOND MY WILL (Trailer)New Movie) dropping on Saturday 5th December 2026 Latest Nigerian Movie",
+    "thumb": "https://i.ytimg.com/vi/sIkYVuz0wZI/hqdefault.jpg"
+   },
+   {
+    "videoId": "AxAr6f0h4hA",
+    "title": "CAMPUS CHRONICLES EPISODE 7 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/AxAr6f0h4hA/hqdefault.jpg"
+   },
+   {
+    "videoId": "tuWhAyoj3vs",
+    "title": "CAMPUS CHRONICLES EPISODE 6 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/tuWhAyoj3vs/hqdefault.jpg"
+   },
+   {
+    "videoId": "AEbtvS3TMw4",
+    "title": "MY BROTHER, MY PROBLEM - SANDRA OKUNZUWA, NOSA REX, SYLVON OKO, Latest 2026 Nigerian Full Movie",
+    "thumb": "https://i.ytimg.com/vi/AEbtvS3TMw4/hqdefault.jpg"
+   },
+   {
+    "videoId": "DBKHhgy0p2E",
+    "title": "CAMPUS CHRONICLES SEASON 2 EPI 5 - HARMONY MARK, KELVIN EZIKE, ANABBEL APARA, WISER LATEST MOVIE",
+    "thumb": "https://i.ytimg.com/vi/DBKHhgy0p2E/hqdefault.jpg"
+   },
+   {
+    "videoId": "1UuSSM9LhFc",
+    "title": "BEHIND HIS EYES 2 | 2026 Latest Nigeria Movie Starring EGO NWOSU, MICHAEL DAPPA, MICHAEL EJOOR",
+    "thumb": "https://i.ytimg.com/vi/1UuSSM9LhFc/hqdefault.jpg"
+   },
+   {
+    "videoId": "rSUDKF2bmGs",
+    "title": "HIGH SCHOOL RIVALS - CLINTON JOSHUA, ANGEL UNIGWE, ANNABEL APARA, KELVIN EZIKE",
+    "thumb": "https://i.ytimg.com/vi/rSUDKF2bmGs/hqdefault.jpg"
+   },
+   {
+    "videoId": "k9U1YoU7X68",
+    "title": "PRISMA JAMES, FAITH DUKE, CHINENYE NNEBE | Nigerian Movies 2026 Latest Full Movies",
+    "thumb": "https://i.ytimg.com/vi/k9U1YoU7X68/hqdefault.jpg"
+   },
+   {
+    "videoId": "b9sok26ilg4",
+    "title": "CAMPUS CHRONICLES EPISODE 5 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/b9sok26ilg4/hqdefault.jpg"
+   },
+   {
+    "videoId": "XLbt-QWul14",
+    "title": "CAMPUS CHRONICLES EPISODE 4 - ANNABEL APARA, KELVIN EZIKE, PETER KOMBA, HARMONY MARK, ABBEY EBIO",
+    "thumb": "https://i.ytimg.com/vi/XLbt-QWul14/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLBuJpDStxaw7Re7fPESqxG3jrubOd12m5",
+  "title": "TROUBLED HEART",
+  "studio": "Chikas World TV",
+  "thumb": "https://i.ytimg.com/vi/ZzWENkLpuD8/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "ZzWENkLpuD8",
+    "title": "Troubled Heart Episode 13 (latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/ZzWENkLpuD8/hqdefault.jpg"
+   },
+   {
+    "videoId": "b9r0ZJpwwH8",
+    "title": "Troubled Heart Episode 11 (latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/b9r0ZJpwwH8/hqdefault.jpg"
+   },
+   {
+    "videoId": "_axYtpyv1pU",
+    "title": "Troubled Heart Episode 8 (latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/_axYtpyv1pU/hqdefault.jpg"
+   },
+   {
+    "videoId": "FQEtr7lG1jc",
+    "title": "Troubled Heart Episode 7 (latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/FQEtr7lG1jc/hqdefault.jpg"
+   },
+   {
+    "videoId": "tCok2uZIChE",
+    "title": "Troubled Heart Episode 6 (latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/tCok2uZIChE/hqdefault.jpg"
+   },
+   {
+    "videoId": "wW82amzxEmY",
+    "title": "Troubled Heart Episode 5 (latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/wW82amzxEmY/hqdefault.jpg"
+   },
+   {
+    "videoId": "9OJTTpFmjGw",
+    "title": "Troubled Heart Episode 1 (Latest Movie)",
+    "thumb": "https://i.ytimg.com/vi/9OJTTpFmjGw/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLQXlrdJMIq0pN5dvy4ipaVTla2FOr_RK4",
+  "title": "LOVE MOVIES",
+  "studio": "Sonia Uche TV",
+  "thumb": "https://i.ytimg.com/vi/YRVz3Nikwac/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "YRVz3Nikwac",
+    "title": "FALLEN STAR - SONIA UCHE, JOHN EKANEM, WARRI PIKIN LATEST 2026 NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/YRVz3Nikwac/hqdefault.jpg"
+   },
+   {
+    "videoId": "KHtBFzfvEl4",
+    "title": "IN HIS SHOES - SONIA UCHE, DANIEL ETIM, OSAS IGHODARO LATEST 2026 NIGERIAN MOVIES",
+    "thumb": "https://i.ytimg.com/vi/KHtBFzfvEl4/hqdefault.jpg"
+   },
+   {
+    "videoId": "ZxeK_Z9yh9Y",
+    "title": "UNWRITTEN VOWS - SONIA UCHE, FREDERICK LEONARD, EBELE OKARO, LATEST 2026 NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/ZxeK_Z9yh9Y/hqdefault.jpg"
+   },
+   {
+    "videoId": "geFPwpOZo_A",
+    "title": "FRIENDLY FOE - SONIA UCHE, DANIEL ETIM, FAE OLUMIDE, CHIOMA UMAHI latest 2026 nigerian movies",
+    "thumb": "https://i.ytimg.com/vi/geFPwpOZo_A/hqdefault.jpg"
+   },
+   {
+    "videoId": "zGqiEDVR0A4",
+    "title": "MAN OF MY DREAM - SONIA UCHE, BRYAN OKWARA, SULTANA AUDUSON latest 2026 nigerian movies",
+    "thumb": "https://i.ytimg.com/vi/zGqiEDVR0A4/hqdefault.jpg"
+   },
+   {
+    "videoId": "l7n8dcBFMns",
+    "title": "OUR DEAR BIDDY - SONIA UCHE, ESO DIKE, MOHAMMED BASHIR 2026 LATEST NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/l7n8dcBFMns/hqdefault.jpg"
+   },
+   {
+    "videoId": "iMwWCK8lIUE",
+    "title": "AFTER THE BREAKUP - CLINTON JOSHUA, DETOLA JONES 2026 LATEST NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/iMwWCK8lIUE/hqdefault.jpg"
+   },
+   {
+    "videoId": "P-oYegwTfmI",
+    "title": "DOMESTIC WAR - SONIA UCHE, BIMBO ADEMOYE, STANLEY IGBOANUGO LATEST NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/P-oYegwTfmI/hqdefault.jpg"
+   },
+   {
+    "videoId": "j5jrypHk7hk",
+    "title": "HALF OF ME - SONIA UCHE, TIMINI EGBUSON, PRINCE JAY 2025 LATEST NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/j5jrypHk7hk/hqdefault.jpg"
+   },
+   {
+    "videoId": "rSo9M_Xmz6E",
+    "title": "BEYOND CONTROL - SONIA UCHE, JAMES GARDINER, KOFI ADJORLOLO, OGBU JOHNSON NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/rSo9M_Xmz6E/hqdefault.jpg"
+   },
+   {
+    "videoId": "4tsjCKbOaTc",
+    "title": "LOVE IN CHAOS - SONIA UCHE, CLINTON JOSHUA 2024 FULL NIGERIAN MOVIE",
+    "thumb": "https://i.ytimg.com/vi/4tsjCKbOaTc/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PL3jOKDO23Ljl0wbskV-qgh8TtfrFh-WcG",
+  "title": "Interviews",
+  "studio": "Frederick Leonard TV",
+  "thumb": "https://i.ytimg.com/vi/_6Kb5W9Yixg/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "_6Kb5W9Yixg",
+    "title": "African Movie Channel   AMC Movie Talk Season 2   Frederick Leonard",
+    "thumb": "https://i.ytimg.com/vi/_6Kb5W9Yixg/hqdefault.jpg"
+   },
+   {
+    "videoId": "vhS-SWlz_Ls",
+    "title": "Eyecandy – Jara   Africa Magic",
+    "thumb": "https://i.ytimg.com/vi/vhS-SWlz_Ls/hqdefault.jpg"
+   },
+   {
+    "videoId": "RBOhVdOpQaI",
+    "title": "Frederick Leonard An Enigma",
+    "thumb": "https://i.ytimg.com/vi/RBOhVdOpQaI/hqdefault.jpg"
+   },
+   {
+    "videoId": "-5REbVIP8rM",
+    "title": "THANK YOU ALL SO VERY MUCH FOR THE LOVE",
+    "thumb": "https://i.ytimg.com/vi/-5REbVIP8rM/hqdefault.jpg"
+   },
+   {
+    "videoId": "P-9DJZd7W50",
+    "title": "FREDRICK LEONARD NO HOLDS BARRED INTERVIEW (PART 1)",
+    "thumb": "https://i.ytimg.com/vi/P-9DJZd7W50/hqdefault.jpg"
+   },
+   {
+    "videoId": "RYKrg2ba6QU",
+    "title": "...And The FILM LORD DANCED ! @Frederick Leonard TV. #trending #latestnollywoodmovies",
+    "thumb": "https://i.ytimg.com/vi/RYKrg2ba6QU/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PL3jOKDO23LjlANEg9gmQc4XQAuTzq8qby",
+  "title": "Cineworx",
+  "studio": "Frederick Leonard TV",
+  "thumb": "https://i.ytimg.com/vi/90QqpVC9jM0/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "90QqpVC9jM0",
+    "title": "#VOID Movie Meet and Greet Moments",
+    "thumb": "https://i.ytimg.com/vi/90QqpVC9jM0/hqdefault.jpg"
+   },
+   {
+    "videoId": "ipoCA2009DQ",
+    "title": "GREY meets VOID",
+    "thumb": "https://i.ytimg.com/vi/ipoCA2009DQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "2h5xqlC2mL0",
+    "title": "We Are Simply The Best",
+    "thumb": "https://i.ytimg.com/vi/2h5xqlC2mL0/hqdefault.jpg"
+   },
+   {
+    "videoId": "vN9dVV7wCt4",
+    "title": "FREDINATION SUPERIOR HONOR AWARD...WOOOOOOOOWWWWWW",
+    "thumb": "https://i.ytimg.com/vi/vN9dVV7wCt4/hqdefault.jpg"
+   },
+   {
+    "videoId": "WMXWMjx4KkM",
+    "title": "We Celebrate You I Official Birthday Track I Martins Hero Music in Collaboration with Fredination",
+    "thumb": "https://i.ytimg.com/vi/WMXWMjx4KkM/hqdefault.jpg"
+   },
+   {
+    "videoId": "RYKrg2ba6QU",
+    "title": "...And The FILM LORD DANCED ! @Frederick Leonard TV. #trending #latestnollywoodmovies",
+    "thumb": "https://i.ytimg.com/vi/RYKrg2ba6QU/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLs5kYRM3aVhgLzkGLHZPyb97RLRUBFlEo",
+  "title": "ONE AND TWO TV",
+  "studio": "Uchenna Mbunabo Classics",
+  "thumb": "https://i.ytimg.com/vi/3LU_IsqelRw/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "3LU_IsqelRw",
+    "title": "Beautiful Omeche and Jojo on a movie Set 🥰🥰",
+    "thumb": "https://i.ytimg.com/vi/3LU_IsqelRw/hqdefault.jpg"
+   },
+   {
+    "videoId": "Im2SVFeBN54",
+    "title": "A GLIMPSE OF HOPE - SHARON IFEDI  WILL MAKE YOU CRY IN THIS EMOTIONAL FAMILY CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/Im2SVFeBN54/hqdefault.jpg"
+   },
+   {
+    "videoId": "zW7fpnuR5yY",
+    "title": "THIN LINES - UCHE MONTANA, BRYAN OKWARA, DERA OSADEBE, MIWA OLORUNFEMI- NOLLYWOOD CLASSICS MOVIE",
+    "thumb": "https://i.ytimg.com/vi/zW7fpnuR5yY/hqdefault.jpg"
+   },
+   {
+    "videoId": "W35w_Uw_QWk",
+    "title": "STILL YOU - UCHE MONTANA, CHIKE DANIELS, MIWA OLORUNFEMI - NOLLYWOOD NIGERIAN CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/W35w_Uw_QWk/hqdefault.jpg"
+   },
+   {
+    "videoId": "AXleq70p1BE",
+    "title": "THE LOVE I FOUND / 2026 NOLLYWOOD MOVIE / MAURICE SAM, SONIA UCHE - LATEST CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/AXleq70p1BE/hqdefault.jpg"
+   },
+   {
+    "videoId": "Ta3xV4KAqlo",
+    "title": "PORTRAIT OF LOVE - CHINENYE NNEBE RAY EMODI IK OGBONNA - UCHENNA MBUNABO CLASSICS NOLLYWOOD MOVIE",
+    "thumb": "https://i.ytimg.com/vi/Ta3xV4KAqlo/hqdefault.jpg"
+   },
+   {
+    "videoId": "bPtQbPDHJt8",
+    "title": "BUCKETS - UCHENNA MBUNABO CLASSICS FT CLINTON JOSHUA AND CHINENYE NNEBE ROMANTIC NOLLYWOOD MOVIE",
+    "thumb": "https://i.ytimg.com/vi/bPtQbPDHJt8/hqdefault.jpg"
+   },
+   {
+    "videoId": "vvjyn4KmzyE",
+    "title": "TWO PEAS - NEW NIGERIAN NOLLYWOOD CLASSICS MOVIE ft SONIA UCHE, JACKIE APPIAH AND CHIKE DANIELS",
+    "thumb": "https://i.ytimg.com/vi/vvjyn4KmzyE/hqdefault.jpg"
+   },
+   {
+    "videoId": "kVb-HQSmQ3s",
+    "title": "IN THE EYES OF MY EX - FREDERICK LEONARD, STELLA UDEZE - BEST OF FREDERICK LEONARD'S CLASSICS MOVIE",
+    "thumb": "https://i.ytimg.com/vi/kVb-HQSmQ3s/hqdefault.jpg"
+   },
+   {
+    "videoId": "0VWV3aNz0m4",
+    "title": "STILL YOU - UCHE MONTANA, CHIKE DANIELS, MIWA OLORUNFEMI- UCHENNA MBUNABO CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/0VWV3aNz0m4/hqdefault.jpg"
+   },
+   {
+    "videoId": "wV5EVwH-38w",
+    "title": "LOVE NOTES | CHINENYE NNEBE, BLOSSOM CHUKWUJEKWU, NANA NY | 2026 NOLLYWOOD CLASSIC MOVIES",
+    "thumb": "https://i.ytimg.com/vi/wV5EVwH-38w/hqdefault.jpg"
+   },
+   {
+    "videoId": "4CCVzeTJAiA",
+    "title": "IFEOMA - THE BEST OF DORIS IFEKA & ENOCK DARKO - LATEST NOLLYWOOD CLASSICS 2026 - EPIC MOVIE",
+    "thumb": "https://i.ytimg.com/vi/4CCVzeTJAiA/hqdefault.jpg"
+   },
+   {
+    "videoId": "MGXKEw7lGi0",
+    "title": "AGAINST HER SISTER'S WISH - BEST OF CHINENYE NNEBE AND SONIA UCHE MOVIE - NOLLYWOOD CLASSICS FILMS",
+    "thumb": "https://i.ytimg.com/vi/MGXKEw7lGi0/hqdefault.jpg"
+   },
+   {
+    "videoId": "5_PGF81lo0w",
+    "title": "IT LOOKS LIKE LOVE // RAY EMODI, EBUBE NWAGBO // UCHENNA MBUNABO CLASSICS MOVIE - NOLLYWOOD",
+    "thumb": "https://i.ytimg.com/vi/5_PGF81lo0w/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLs5kYRM3aVhigSPiwzZ5w23EHHs9SE3kD",
+  "title": "UCHENNA MBUNABO TV",
+  "studio": "Uchenna Mbunabo Classics",
+  "thumb": "https://i.ytimg.com/vi/sY__km3OFNM/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "sY__km3OFNM",
+    "title": "LOUD WHISPERS - UCHENNA MBUNABO CLASSICS MOVIES// CHINENYE NNEBE, TOOSWEET ANNAN & NKIRU SYVANUS",
+    "thumb": "https://i.ytimg.com/vi/sY__km3OFNM/hqdefault.jpg"
+   },
+   {
+    "videoId": "HL3L68bRIkc",
+    "title": "IN THE EYES OF MY EX - NOLLYWOOD FULL CLASSIC MOVIE - FREDERICK LEONARD, STELLA UDEZE #nigerian",
+    "thumb": "https://i.ytimg.com/vi/HL3L68bRIkc/hqdefault.jpg"
+   },
+   {
+    "videoId": "ShLis1_DXpw",
+    "title": "Filming 🎥  #pearlshim #viralvideo #bts",
+    "thumb": "https://i.ytimg.com/vi/ShLis1_DXpw/hqdefault.jpg"
+   },
+   {
+    "videoId": "_V7q6H4cTuY",
+    "title": "A LITTLE FAVOUR - NOLLYWOOD CLASSIC MOVIE //REGINA DANIELS, CHUCKS CHYKE, ROSE AFUWAPE #africanfilms",
+    "thumb": "https://i.ytimg.com/vi/_V7q6H4cTuY/hqdefault.jpg"
+   },
+   {
+    "videoId": "4uWGnMuR68Q",
+    "title": "A TOAST TO FOREVER - ONYII ALEX, RAY EMODI, NADIA BUARI, SARIAN MARTIN - NOLLYWOOD CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/4uWGnMuR68Q/hqdefault.jpg"
+   },
+   {
+    "videoId": "c8QoWddygOg",
+    "title": "QUEEN OF MY HEART - SONIA UCHE, EMMA EMORDI - THE BESTVOF SONIA UCHE AND EMMA EMORDI CLASICS FILMS",
+    "thumb": "https://i.ytimg.com/vi/c8QoWddygOg/hqdefault.jpg"
+   },
+   {
+    "videoId": "kt8flRfSJr0",
+    "title": "MADE FOR ME // NOLLYWOOD FULL MOVIE // UCHENNA MBUNABO CLASSICS MOVIE - BENITA ONYIUKE CHIKE DANIELS",
+    "thumb": "https://i.ytimg.com/vi/kt8flRfSJr0/hqdefault.jpg"
+   },
+   {
+    "videoId": "01WvzmHr2i0",
+    "title": "A HEART LIKE YOURS- MAURICE SAM, ONYII ALEX- UCHENNA MBUNABO LATEST CLASSIC ROMANCE MOVIE #nollywood",
+    "thumb": "https://i.ytimg.com/vi/01WvzmHr2i0/hqdefault.jpg"
+   },
+   {
+    "videoId": "LHoznzKEL8o",
+    "title": "FINE LETTER'S  // UCHE MONTANA, MAURICE SAM, CHIKE DANIELS - UCHENNA MBUNABO CLASSICS MOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/LHoznzKEL8o/hqdefault.jpg"
+   },
+   {
+    "videoId": "LDbjPAIWiU4",
+    "title": "UNTILL WE HAD PEACE - LUCHY DONALDS, BRYAN OKWARA - UCHENNA MBUNABO LASTEST CLASSIC ROMANCE MOVIE",
+    "thumb": "https://i.ytimg.com/vi/LDbjPAIWiU4/hqdefault.jpg"
+   },
+   {
+    "videoId": "dLNL0gyA7ok",
+    "title": "LOVE NOTES // CHINENYE NNEBE, BLOSSOM CHUKWUJEKWU, NY NDAE -LASTEST NOLLYWOOD CLASSICS ROMANCE MOVIE",
+    "thumb": "https://i.ytimg.com/vi/dLNL0gyA7ok/hqdefault.jpg"
+   },
+   {
+    "videoId": "0LT6MJT0WJs",
+    "title": "FROZEN SMILE - CHIKE DANIELS, CHINONSO ARUBAYI, WOLE OJO - UCHENNA MBUNABO CLASSICS ROMANCE MOVIE",
+    "thumb": "https://i.ytimg.com/vi/0LT6MJT0WJs/hqdefault.jpg"
+   },
+   {
+    "videoId": "ktYfyWqpjIU",
+    "title": "3 CAN PLAY - UCHENNA MBUNABO CLASSICS- DESTINY ETIKO, ONYII ALEX, CHINONSO ARUBAYI - NIGERIAN FILMS",
+    "thumb": "https://i.ytimg.com/vi/ktYfyWqpjIU/hqdefault.jpg"
+   },
+   {
+    "videoId": "CiIaA-NFBD8",
+    "title": "TWO PEAS - JACKIE APPIAH, SONIA UCHE, CHIKE DANIELS- UCHENNA MBUNABO NOLLYWOOD CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/CiIaA-NFBD8/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLs5kYRM3aVhhFzR95UchJejjKc0N_O0l_",
+  "title": "Trending New Nigeria Movie",
+  "studio": "Uchenna Mbunabo Classics",
+  "thumb": "https://i.ytimg.com/vi/702lKZAph-E/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "702lKZAph-E",
+    "title": "MELTING DESIRES - FREDERICK LEONARD, MIWA OLORUNFEMI- LATEST UCHENNA MBUNABO CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/702lKZAph-E/hqdefault.jpg"
+   },
+   {
+    "videoId": "9clQfI3hVjQ",
+    "title": "BEAUTY OF KARMA  - SONIA UCHE CHINENYE NNEBE ADAEZE ONUIGBO - LATEST 2026 UCHENNA MBUNABO CLASSICS",
+    "thumb": "https://i.ytimg.com/vi/9clQfI3hVjQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "eNKy5deez9Q",
+    "title": "THE LIES YOU TOLD ~ NOLLYWOOD CLASSICS MOVIES FT CHINENYE NNEBE CHIKE DANIELS MIWA OLORUNFEMI ETC",
+    "thumb": "https://i.ytimg.com/vi/eNKy5deez9Q/hqdefault.jpg"
+   },
+   {
+    "videoId": "waCpAi-L8Ec",
+    "title": "LOVE IS NOT ENOUGH -NEVER KNEW THEIR DECISION 2 CHOSE LOVE OVER HEALTH WILL TAKE AWAY THEIR PEACE",
+    "thumb": "https://i.ytimg.com/vi/waCpAi-L8Ec/hqdefault.jpg"
+   },
+   {
+    "videoId": "jeQHgGIdjTY",
+    "title": "DON'T GIVE UP ON US -REGINA DANIELS ALEX CROSS MIWA OLORUNFEMI- 2026 BEST OF REGINA DANIELS CLASSICS",
+    "thumb": "https://i.ytimg.com/vi/jeQHgGIdjTY/hqdefault.jpg"
+   },
+   {
+    "videoId": "3v7DyNTEfOY",
+    "title": "THE UNSEEN LOST - LATEST UCHENNA MBUNABO CLASSIC MOVIES - 2026 NOLLYWOOD NIGERIAN  #classicmovies",
+    "thumb": "https://i.ytimg.com/vi/3v7DyNTEfOY/hqdefault.jpg"
+   },
+   {
+    "videoId": "Nhxcr_RGARw",
+    "title": "FLUTTERY FEELING - EGO NWOSU CHINENYE ULAEGBU KHING BASSY - UCHENNA MBUNABO CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/Nhxcr_RGARw/hqdefault.jpg"
+   },
+   {
+    "videoId": "jYOega7WCeQ",
+    "title": "SHINNING LIGHT - UCHECHI TREASURE OKONKWO, GIDEON OKEKE, ESTHER AUDU - NOLLYWOOD NIGERIAN CLASSICS",
+    "thumb": "https://i.ytimg.com/vi/jYOega7WCeQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "ffWb5QsvCBo",
+    "title": "TROUBLED HEART - CLINTON JOSHUA, PRECIOUS AKAEZE, SOMADINA ADINMA - UCHENNA MBUNABO CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/ffWb5QsvCBo/hqdefault.jpg"
+   },
+   {
+    "videoId": "qIn0nZca1A4",
+    "title": "A CHILD'S PRAYER - ANGEL UNIGWE, JULIET IBRAHIM? SHAZNAY OKOWA - NOLLYWOOD NIGERIAN CLASSIC MOVIES",
+    "thumb": "https://i.ytimg.com/vi/qIn0nZca1A4/hqdefault.jpg"
+   },
+   {
+    "videoId": "87aBpsctUrs",
+    "title": "LOVE AND LIES - REGINA DANIELS, CHINENYE NNEBE, KANAYO O KANAYO - NOLLYWOOD CLASSIC MOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/87aBpsctUrs/hqdefault.jpg"
+   },
+   {
+    "videoId": "1js7TdXokHU",
+    "title": "WRONGFULLY HERS - NIGERIAN CLASSIC MOVIE - ETINOSA IDEMUDIA, ENOCK DARKO - TRENDIND MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/1js7TdXokHU/hqdefault.jpg"
+   },
+   {
+    "videoId": "wv210cG9Bg8",
+    "title": "SORROWING WIND - UCHENNA MBUNABO MOVIE // NOLLYWOOD CLASSIC MOVIES 2026 CHRIS OKAGBUE BENITA ONYIUKE",
+    "thumb": "https://i.ytimg.com/vi/wv210cG9Bg8/hqdefault.jpg"
+   },
+   {
+    "videoId": "4CCVzeTJAiA",
+    "title": "IFEOMA - THE BEST OF DORIS IFEKA & ENOCK DARKO - LATEST NOLLYWOOD CLASSICS 2026 - EPIC MOVIE",
+    "thumb": "https://i.ytimg.com/vi/4CCVzeTJAiA/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLs5kYRM3aVhi433_QsV9bUkRs-zTfPtV_",
+  "title": "Nigeria Nollywood Movie",
+  "studio": "Uchenna Mbunabo Classics",
+  "thumb": "https://i.ytimg.com/vi/702lKZAph-E/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "702lKZAph-E",
+    "title": "MELTING DESIRES - FREDERICK LEONARD, MIWA OLORUNFEMI- LATEST UCHENNA MBUNABO CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/702lKZAph-E/hqdefault.jpg"
+   },
+   {
+    "videoId": "Nhxcr_RGARw",
+    "title": "FLUTTERY FEELING - EGO NWOSU CHINENYE ULAEGBU KHING BASSY - UCHENNA MBUNABO CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/Nhxcr_RGARw/hqdefault.jpg"
+   },
+   {
+    "videoId": "jYOega7WCeQ",
+    "title": "SHINNING LIGHT - UCHECHI TREASURE OKONKWO, GIDEON OKEKE, ESTHER AUDU - NOLLYWOOD NIGERIAN CLASSICS",
+    "thumb": "https://i.ytimg.com/vi/jYOega7WCeQ/hqdefault.jpg"
+   },
+   {
+    "videoId": "ffWb5QsvCBo",
+    "title": "TROUBLED HEART - CLINTON JOSHUA, PRECIOUS AKAEZE, SOMADINA ADINMA - UCHENNA MBUNABO CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/ffWb5QsvCBo/hqdefault.jpg"
+   },
+   {
+    "videoId": "W35w_Uw_QWk",
+    "title": "STILL YOU - UCHE MONTANA, CHIKE DANIELS, MIWA OLORUNFEMI - NOLLYWOOD NIGERIAN CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/W35w_Uw_QWk/hqdefault.jpg"
+   },
+   {
+    "videoId": "Ta3xV4KAqlo",
+    "title": "PORTRAIT OF LOVE - CHINENYE NNEBE RAY EMODI IK OGBONNA - UCHENNA MBUNABO CLASSICS NOLLYWOOD MOVIE",
+    "thumb": "https://i.ytimg.com/vi/Ta3xV4KAqlo/hqdefault.jpg"
+   },
+   {
+    "videoId": "bPtQbPDHJt8",
+    "title": "BUCKETS - UCHENNA MBUNABO CLASSICS FT CLINTON JOSHUA AND CHINENYE NNEBE ROMANTIC NOLLYWOOD MOVIE",
+    "thumb": "https://i.ytimg.com/vi/bPtQbPDHJt8/hqdefault.jpg"
+   },
+   {
+    "videoId": "vvjyn4KmzyE",
+    "title": "TWO PEAS - NEW NIGERIAN NOLLYWOOD CLASSICS MOVIE ft SONIA UCHE, JACKIE APPIAH AND CHIKE DANIELS",
+    "thumb": "https://i.ytimg.com/vi/vvjyn4KmzyE/hqdefault.jpg"
+   },
+   {
+    "videoId": "kVb-HQSmQ3s",
+    "title": "IN THE EYES OF MY EX - FREDERICK LEONARD, STELLA UDEZE - BEST OF FREDERICK LEONARD'S CLASSICS MOVIE",
+    "thumb": "https://i.ytimg.com/vi/kVb-HQSmQ3s/hqdefault.jpg"
+   },
+   {
+    "videoId": "0VWV3aNz0m4",
+    "title": "STILL YOU - UCHE MONTANA, CHIKE DANIELS, MIWA OLORUNFEMI- UCHENNA MBUNABO CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/0VWV3aNz0m4/hqdefault.jpg"
+   },
+   {
+    "videoId": "wV5EVwH-38w",
+    "title": "LOVE NOTES | CHINENYE NNEBE, BLOSSOM CHUKWUJEKWU, NANA NY | 2026 NOLLYWOOD CLASSIC MOVIES",
+    "thumb": "https://i.ytimg.com/vi/wV5EVwH-38w/hqdefault.jpg"
+   },
+   {
+    "videoId": "qIn0nZca1A4",
+    "title": "A CHILD'S PRAYER - ANGEL UNIGWE, JULIET IBRAHIM? SHAZNAY OKOWA - NOLLYWOOD NIGERIAN CLASSIC MOVIES",
+    "thumb": "https://i.ytimg.com/vi/qIn0nZca1A4/hqdefault.jpg"
+   },
+   {
+    "videoId": "87aBpsctUrs",
+    "title": "LOVE AND LIES - REGINA DANIELS, CHINENYE NNEBE, KANAYO O KANAYO - NOLLYWOOD CLASSIC MOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/87aBpsctUrs/hqdefault.jpg"
+   },
+   {
+    "videoId": "1js7TdXokHU",
+    "title": "WRONGFULLY HERS - NIGERIAN CLASSIC MOVIE - ETINOSA IDEMUDIA, ENOCK DARKO - TRENDIND MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/1js7TdXokHU/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLs5kYRM3aVhiRxii1qZLKdcYyYIzg3wRB",
+  "title": "NIGERIAN BEST TV",
+  "studio": "Uchenna Mbunabo Classics",
+  "thumb": "https://i.ytimg.com/vi/22DKlUvaVxs/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "22DKlUvaVxs",
+    "title": "THE ENGLISH MAN - CHIKE DANIELS, ONYII ALEX, PETER KOMBA KOFFI ADJORLOLO - NOLLYWOOD FAMILY DRAMA",
+    "thumb": "https://i.ytimg.com/vi/22DKlUvaVxs/hqdefault.jpg"
+   },
+   {
+    "videoId": "oSzt44aKvSg",
+    "title": "ANONYMOUS VALENTINE - CLINTON JOSHUA, CHINENYE NNEBE, CHIOMA EDAK - NOLLYWOOD NIGERIAN FAMILY DRAMA",
+    "thumb": "https://i.ytimg.com/vi/oSzt44aKvSg/hqdefault.jpg"
+   },
+   {
+    "videoId": "3m8JlqQqNss",
+    "title": "HAPPY ENDING / MAURICE SAM, CHINENYE NNEBE, MIWA OLORUNFEMI / NOLLYWOOD NIGERIAN MOVIE 2026 ROMANCE",
+    "thumb": "https://i.ytimg.com/vi/3m8JlqQqNss/hqdefault.jpg"
+   },
+   {
+    "videoId": "GeOiWe5nSms",
+    "title": "HEART STROKES - SONIA UCHE, CHINENYE NNEBE - UCHENNA MBUNABO CLASSICS NOLLYWOOD MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/GeOiWe5nSms/hqdefault.jpg"
+   },
+   {
+    "videoId": "7lKLdxlfK3g",
+    "title": "PERFECT MATCH / CHINENYE NNEBE, CHIKE DANIELS, MJAY - NOLLYWOOD NIGERIAN AFRICAN CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/7lKLdxlfK3g/hqdefault.jpg"
+   },
+   {
+    "videoId": "a5SxfiTjn9M",
+    "title": "YOUNG WILD AND FREE - REGINA DANIELS, BRYAN OKWARA, MIWA OLORUNFEMI- NOLLYWOOD NIGERIAN LATEST MOVIE",
+    "thumb": "https://i.ytimg.com/vi/a5SxfiTjn9M/hqdefault.jpg"
+   },
+   {
+    "videoId": "S94hk9VpEss",
+    "title": "FOUND IN LETTERS | UCHE MONTANA | BRIGHT MORGAN | ICHIE FUEGO | UCHENNA MBUNABO LATEST CLASSIC MOVIE",
+    "thumb": "https://i.ytimg.com/vi/S94hk9VpEss/hqdefault.jpg"
+   },
+   {
+    "videoId": "b5S_XD-3Ers",
+    "title": "HEALING ENERGY | CLINTON JOSHUA | PRINCESS ORJI LYDIA LAWRENCE ALEX CROSS - NOLLYWOOD CLASSICS 2026",
+    "thumb": "https://i.ytimg.com/vi/b5S_XD-3Ers/hqdefault.jpg"
+   },
+   {
+    "videoId": "fmJDFlikgHA",
+    "title": "MY SWEET GIRL ~ ENOCK DARKO (BOMBSHELL) IFEKA DORIS ~ NOLLYWOOD NIGERIAN LATEST CLASSICS MOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/fmJDFlikgHA/hqdefault.jpg"
+   },
+   {
+    "videoId": "XCl0XeJw-7o",
+    "title": "PERFECT GROOM | ONYII ALEX | DESTINY ETIKO | JAMES GARDINER- NOLLYWOOD NIGERIAN CLASSICS MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/XCl0XeJw-7o/hqdefault.jpg"
+   },
+   {
+    "videoId": "TwGgU0YXN3Q",
+    "title": "MADE TO LAST - AN UCHENNA MBUNABO CLASSICS MOVIE | SONIA UCHE, MAURICE SAM, BRYAN OKWARA #nollywood",
+    "thumb": "https://i.ytimg.com/vi/TwGgU0YXN3Q/hqdefault.jpg"
+   },
+   {
+    "videoId": "GEaFkk-nw3I",
+    "title": "THE BRAINIAC - MERCY JOHNSON, DERA OSADEBE, KING DAVID, UZEE USMAN - NOLLYWOOD CLASSICS MOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/GEaFkk-nw3I/hqdefault.jpg"
+   },
+   {
+    "videoId": "uss-J1YnZqk",
+    "title": "THE ENGLISH MAN - ONYII ALEX, CHIKE DANIELS, PETER KOMBA - UCHENNA MBUNABO NOLLYWOOD CLASSIC MOVIES",
+    "thumb": "https://i.ytimg.com/vi/uss-J1YnZqk/hqdefault.jpg"
+   },
+   {
+    "videoId": "ci4Glc1cFRM",
+    "title": "PRAYER REQUEST | MARY IGWE | EMMA EMORDI | SONIA OGENE - UCHENNA MBUNABO CLASSICS FAMILY DRAMA 2026",
+    "thumb": "https://i.ytimg.com/vi/ci4Glc1cFRM/hqdefault.jpg"
+   }
+  ]
+ },
+ {
+  "playlistId": "PLs5kYRM3aVhivqKQ9nXnOOnyKIHuPSGtA",
+  "title": "Latest Trending Movies",
+  "studio": "Uchenna Mbunabo Classics",
+  "thumb": "https://i.ytimg.com/vi/fmJDFlikgHA/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "fmJDFlikgHA",
+    "title": "MY SWEET GIRL ~ ENOCK DARKO (BOMBSHELL) IFEKA DORIS ~ NOLLYWOOD NIGERIAN LATEST CLASSICS MOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/fmJDFlikgHA/hqdefault.jpg"
+   },
+   {
+    "videoId": "hpHFG9lNXzE",
+    "title": "BEYOND HER MADNESS - UCHE MONTANA FREDERICK LEONARD | UCHENNA MBUNABO LATEST CLASSICS ROMANCE DRAMA",
+    "thumb": "https://i.ytimg.com/vi/hpHFG9lNXzE/hqdefault.jpg"
+   },
+   {
+    "videoId": "i8LnCNWaigo",
+    "title": "ECHOES OF MOTHERHOOD | RAY EMODI | MIWA OLORUNFEMI | DERA OSADEBE- UCHENNA MBUNABO CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/i8LnCNWaigo/hqdefault.jpg"
+   },
+   {
+    "videoId": "HrrUtZyX04s",
+    "title": "BEGINING OF THE END | UCHENNA MBUNABO CLASSICS MOVIES | ONYII ALEX, RAY EMODI, CHINONSO ARUBAYI",
+    "thumb": "https://i.ytimg.com/vi/HrrUtZyX04s/hqdefault.jpg"
+   },
+   {
+    "videoId": "ydCP2IuBMRA",
+    "title": "MONEY OVER LOVE | CHINENYE NNEBE, MIWA OLORUNFEMI, PRINCE DAVID OSEI | LATEST CLASSIC ROMANTIC MOVIE",
+    "thumb": "https://i.ytimg.com/vi/ydCP2IuBMRA/hqdefault.jpg"
+   },
+   {
+    "videoId": "Ce277cxPxJE",
+    "title": "WRONG BUT RIGHT | NADIA BUARI | CLINTON JOSHUA | UCHENNA MBUNABO LATEST CLASSICS ROMANCE MOVIE 2026",
+    "thumb": "https://i.ytimg.com/vi/Ce277cxPxJE/hqdefault.jpg"
+   },
+   {
+    "videoId": "-RjbQ-gS-zU",
+    "title": "DEAR MOTHER | MERCY JOHNSON, DERA OSADEBE, KING DAVID | UCHENNA MBUNABO CLASSIC NOLLYWOOD MOVIES",
+    "thumb": "https://i.ytimg.com/vi/-RjbQ-gS-zU/hqdefault.jpg"
+   },
+   {
+    "videoId": "H76-mee43kU",
+    "title": "TROUBLED HEART // CLINTON JOSHUA, PRECIOUS AKAEZE, CHARITY ONAH / UCHENNA MBUNABO CLASSICS MOVIES",
+    "thumb": "https://i.ytimg.com/vi/H76-mee43kU/hqdefault.jpg"
+   },
+   {
+    "videoId": "PI-_r_vEetA",
+    "title": "TWO PEAS // SONIA UCHE, DERA OSADEBE, JACKIE APPIAH, CHIKE DANIELS // LATES NOLLYWOOD FAMILY DRAMA",
+    "thumb": "https://i.ytimg.com/vi/PI-_r_vEetA/hqdefault.jpg"
+   },
+   {
+    "videoId": "UyPj2KmmEcY",
+    "title": "RESTAURANT // SONIA UCHE ONYII ALEX PRECIOUS AKAEZE NANA BOAMAH // UCHENNA MBUNABO CLASSICS FULL MOV",
+    "thumb": "https://i.ytimg.com/vi/UyPj2KmmEcY/hqdefault.jpg"
+   },
+   {
+    "videoId": "H1HjnCBS7Ho",
+    "title": "THE LOVE I SAVED - UCHENNA MBUNABO FILMS - MAURICE SAM, DERA OSADEBE, KING DAVID / NOLLYWOOD MOVIES",
+    "thumb": "https://i.ytimg.com/vi/H1HjnCBS7Ho/hqdefault.jpg"
+   },
+   {
+    "videoId": "NsqezzpIXF8",
+    "title": "WHEN LOVE LIES // NOLLYWOOD NIGERIAN FAMILY DRAMA // UCHENNA MBUNABO CLASSICS MOVIES #romance",
+    "thumb": "https://i.ytimg.com/vi/NsqezzpIXF8/hqdefault.jpg"
+   },
+   {
+    "videoId": "pCJ4Ald71j4",
+    "title": "PERFECT MATCH - CHINENYE NNEBE, CHIKE DANIELS / UCHENNA MBUNABO NOLLYWOOD CLASSICS FAMILY DRAMA 2026",
+    "thumb": "https://i.ytimg.com/vi/pCJ4Ald71j4/hqdefault.jpg"
+   },
+   {
+    "videoId": "pp0_gMzwox4",
+    "title": "TWO CAN PLAY / NOLLYWOOD MOVIE // PRINCE DAVID OSEI, JENNIFER SAM, CAROLINE IGBEM - AFRICAN FILMS",
+    "thumb": "https://i.ytimg.com/vi/pp0_gMzwox4/hqdefault.jpg"
    }
   ]
  },

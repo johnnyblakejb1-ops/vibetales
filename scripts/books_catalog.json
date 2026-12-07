@@ -665,5 +665,53 @@
    "scandale"
   ],
   "blurb": "Célestine, femme de chambre, note tout : les désirs des maîtres, les humiliations, les hypocrisies — et ses propres appétits. Mirbeau déshabille toute la société dans le journal le plus impertinent de son temps."
+ },
+ {
+  "slug": "les-liaisons-dangereuses",
+  "query": "liaisons dangereuses laclos",
+  "lang": "fr",
+  "title": "Les Liaisons dangereuses",
+  "author": "Choderlos de Laclos",
+  "year": 1782,
+  "genre": "After Dark",
+  "tags": [
+   "lettres",
+   "séduction",
+   "Vicomte",
+   "vengeance"
+  ],
+  "blurb": "La Marquise de Merteuil et le Vicomte de Valmont jouent aux échecs avec des cœurs vivants — et perdent. Le plus diabolique des romans par lettres : séduction, trahison et luxe glacé."
+ },
+ {
+  "slug": "gargantua",
+  "query": "gargantua rabelais",
+  "lang": "fr",
+  "title": "Gargantua",
+  "author": "François Rabelais",
+  "year": 1534,
+  "genre": "After Dark",
+  "tags": [
+   "géant",
+   "comédie",
+   "paillardise",
+   "Rabelais"
+  ],
+  "blurb": "Un géant qui mange six pèlerins en salade, une guerre idiote, et l'abbaye de Thélème dont la seule devise est « Fay ce que vouldras ». Rabelais, le plus paillard et le plus savant des géants de la littérature."
+ },
+ {
+  "slug": "pantagruel",
+  "query": "pantagruel rabelais",
+  "lang": "fr",
+  "title": "Pantagruel",
+  "author": "François Rabelais",
+  "year": 1532,
+  "genre": "After Dark",
+  "tags": [
+   "géant",
+   "Panurge",
+   "comédie",
+   "paillardise"
+  ],
+  "blurb": "Le fils de Gargantua rencontre Panurge, le poltron le plus drôle de la planète, et ensemble ils noient le monde sous vin, sottises et sagesse. La comédie la plus démesurée de la Renaissance."
  }
 ]

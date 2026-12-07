@@ -29,6 +29,8 @@ jobs:
           python-version: "3.12"
       - name: Re-verify + refresh catalogs (nollywood, series, classics)
         run: python tools/yt_catalog.py --no-action
+      - name: Nollywood search hunts (named movies + stars, merge-safe)
+        run: python tools/yt_catalog.py --nolly-queries --merge || true
       - name: Refresh Hollywood & Action vault (phased, merge-safe)
         run: |
           python tools/yt_catalog.py --action-channels --merge || true

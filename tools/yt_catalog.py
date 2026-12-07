@@ -46,6 +46,19 @@ NOLLYWOOD_CHANNELS = [
     ("Glamour Nolly TV","https://www.youtube.com/channel/UCjIwXiIHtYLV0W4_ALXuWig/videos",      "glamour nolly",  18),
     ("Maurice Sam TV",  "https://www.youtube.com/channel/UCThviXLHvH8VwqxQEa4vZaw/videos",      "maurice sam",    18),
     ("NOSAREXFAMTV",    "https://www.youtube.com/channel/UCgvYAzU9Xp5N2jEITv0ZRPQ/videos",      "nosarex",       18),
+    # 2026-12 expansion — the producer channels the audience actually
+    # watches (Sarian Martin's MY THERAPIST with Nosa Rex, Nosa Rex's own
+    # BabarexTV, Ruth Kadiri's I MET A GIRL with Maurice Sam…) plus the
+    # big established release channels. Every one probe-verified before
+    # whitelisting: /videos parses AND oEmbed author matches the keyword.
+    ("Sarian Martin Tv","https://www.youtube.com/channel/UCpho61bUzmt4gFFb--Kggkw/videos",      "sarian martin", 18),
+    ("BabarexTV",       "https://www.youtube.com/@babarextv/videos",                            "babarex",       18),
+    ("RuthKadiri247",   "https://www.youtube.com/channel/UCjcFNZE51DmSrGYBqixs0Ug/videos",      "ruthkadiri",    18),
+    ("HAUSA WAVE",      "https://www.youtube.com/@newmoviestv22/videos",                        "hausa wave",     18),
+    ("Chikas World TV", "https://www.youtube.com/channel/UCH1e5B8ESQia0SGOp8P5Ldg/videos",      "chikas",        18),
+    ("Sonia Uche TV",   "https://www.youtube.com/channel/UCHY9J0IWIWht6GqIBiLidBA/videos",      "sonia uche",    18),
+    ("Frederick Leonard TV", "https://www.youtube.com/channel/UCzeFm4h5hkGm4y6SV9zvGjA/videos", "frederick leonard", 18),
+    ("Uchenna Mbunabo Classics", "https://www.youtube.com/@uchennambunaboclassics/videos",     "uchenna mbunabo", 18),
 ]
 
 AI_CHANNELS = [
@@ -137,8 +150,10 @@ SERIES_TITLE_SKIP = re.compile(r"trailer|teaser|making|behind|shorts", re.I)
 
 CATALOGS = [
     # out path, channels, min seconds, safety floor (keep old file below this)
-    ("nollywood.json", NOLLYWOOD_CHANNELS, 40 * 60, 30),
-    ("ai_dramas.json", AI_CHANNELS,        8 * 60,  8),
+    # nollywood.json moved to build_nollywood() below: deep channel
+    # pagination (the old page-1-only harvest dropped every title older
+    # than the last ~30 uploads) + search hunts for named movies & stars
+    ("ai_dramas.json", AI_CHANNELS, 8 * 60, 8),
 ]
 
 
@@ -269,6 +284,7 @@ def build_catalog(channels, min_seconds, max_per_channel):
 
 def main():
     ok = True
+    ok = build_nollywood() and ok
     for out_name, channels, min_seconds, floor in CATALOGS:
         out_path = os.path.join(REPO, "src", "data", out_name)
         old_n = 0
@@ -907,7 +923,181 @@ def build_action(phase=None, merge=False):
     return True
 
 
+# -----------------------------------------------------------
+# NOLLYWOOD SEARCH HUNTS — "the search that gets the movies
+# that are not there". The old build only read page 1 of each
+# channel's /videos grid, so anything older than the last ~30
+# uploads (Maurice Sam's 2024 back catalog, Nosa Rex's Babarex
+# drops) never entered — and movies uploaded by producer
+# channels we didn't monitor (Sarian Martin's MY THERAPIST,
+# Ruth Kadiri's I MET A GIRL) never entered at all. Two fixes,
+# same oEmbed discipline as the classics vault:
+#   1) DEEP channel harvests — innertube pagination, 2 pages
+#      per channel, so back catalogs flow in.
+#   2) Query hunts — named movies, the stars (Maurice Sam,
+#      Nosa Rex / Babarex, Ruth Kadiri, Sarian Martin, Sonia
+#      Uche…) and fresh-drop sweeps. A hit survives ONLY if
+#      its uploader oEmbed-verifies against the SAME official
+#      channel whitelist — random re-uploads stay out.
+# -----------------------------------------------------------
+NOLLY_AUTHOR_KEYWORDS = [c[2] for c in NOLLYWOOD_CHANNELS]
+
+NOLLY_QUERIES = [
+    # group, search query (hits must oEmbed-match the whitelist)
+    ("Fresh Drops",        "latest Nigerian movie 2026 full"),
+    ("Fresh Drops",        "new Nollywood full movie this week"),
+    ("Fresh Drops",        "new Nollywood movie today full movie"),
+    ("Fresh Drops",        "latest Nollywood movie English full"),
+    ("Maurice Sam",        "Maurice Sam full movie"),
+    ("Maurice Sam",        "Maurice Sam latest 2026 full movie"),
+    ("Maurice Sam",        "I MET A GIRL Maurice Sam"),
+    ("Nosa Rex · Babarex", "Babarex full movie"),
+    ("Nosa Rex · Babarex", "Nosa Rex full movie latest"),
+    ("Nosa Rex · Babarex", "MY THERAPIST Nosa Rex full movie"),
+    ("Sarian Martin",      "Sarian Martin full movie"),
+    ("Sarian Martin",      "Sarian Martin latest 2026 movie"),
+    ("Ruth Kadiri",        "Ruth Kadiri full movie"),
+    ("Ruth Kadiri",        "Ruth Kadiri 2026 new full movie"),
+    ("Sonia Uche",         "Sonia Uche full movie"),
+    ("Sonia Uche",         "Sonia Uche latest 2026 full movie"),
+    ("Chikas World",       "Chikas World TV full movie"),
+    ("Uju Okoli",          "Uju Okoli full movie"),
+    ("Chinenye Nnebe",     "Chinenye Nnebe full movie"),
+    ("Frederick Leonard",  "Frederick Leonard full movie"),
+    ("Ray Emodi",          "Ray Emodi full movie"),
+    ("Fresh Drops",        "trending Nollywood movie full 2026"),
+]
+
+NOLLY_MIN_SECONDS = 40 * 60
+NOLLY_KEEP_PER_QUERY = 6
+NOLLY_FLOOR = 30
+
+
+def _nolly_ok(oe):
+    if not oe:
+        return None
+    author = (oe.get("author_name") or "").lower()
+    for kw in NOLLY_AUTHOR_KEYWORDS:
+        if kw in author:
+            return oe.get("author_name", "")
+    return None
+
+
+def build_nollywood(phase=None, merge=False):
+    """phase: None (full), "channels" or "queries". merge: fold results
+    into the existing catalog instead of replacing it (dedupe by videoId)."""
+    out_path = os.path.join(REPO, "src", "data", "nollywood.json")
+    old_n = 0
+    old_items = []
+    if os.path.exists(out_path):
+        try:
+            old_items = json.load(open(out_path, encoding="utf-8"))
+            old_n = len(old_items)
+        except Exception:
+            old_items, old_n = [], 0
+    print(f"== nollywood.json (old catalog: {old_n}) "
+          f"phase={phase or 'full'} merge={merge}", flush=True)
+    if merge:
+        items, seen = list(old_items), {m.get("videoId") for m in old_items}
+    else:
+        items, seen = [], set()
+
+    def add(vid, title, studio, author):
+        if not vid or vid in seen:
+            return
+        seen.add(vid)
+        items.append({
+            "videoId": vid,
+            "title": title,
+            "studio": studio,
+            "author": author,
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        })
+
+    # 1) channel harvests — DEEP (2 pages via innertube continuations)
+    if phase in (None, "channels"):
+        for label, url, author_kw, keep in NOLLYWOOD_CHANNELS:
+            raw = channel_videos(url, 2)
+            cands, ids = [], set()
+            for it in raw:
+                if it["id"] in ids:
+                    continue
+                ids.add(it["id"])
+                if dur_seconds(it["len"]) < NOLLY_MIN_SECONDS:
+                    continue
+                cands.append(it)
+            kept, i = 0, 0
+            while kept < keep and i < len(cands):
+                chunk = cands[i:i + 20]
+                i += 20
+                checked = oembed_authors([c["id"] for c in chunk])
+                for it in chunk:
+                    if kept >= keep:
+                        break
+                    author = _nolly_ok(checked.get(it["id"]))
+                    if not author or author_kw.lower() not in author.lower():
+                        continue
+                    add(it["id"], it["title"], label, author)
+                    kept += 1
+            print(f"  [{label}] raw={len(raw)} cands={len(cands)} kept={kept}", flush=True)
+
+    # 2) search hunts — named movies + stars + fresh drops
+    if phase in (None, "queries"):
+        import urllib.parse
+        for group, q in NOLLY_QUERIES:
+            url = ("https://www.youtube.com/results?search_query="
+                   + urllib.parse.quote(q) + "&sp=EgIYAg%253D%253D&hl=en")
+            data = parse_ytinitial(fetch_yt(url))
+            if not data:
+                print(f"  [nolly:{q}] FAILED parse", file=sys.stderr)
+                continue
+            raw = []
+            walk(data, raw)
+            cands, ids = [], set()
+            for it in raw:
+                if it["id"] in ids:
+                    continue
+                ids.add(it["id"])
+                if it["id"] in seen:
+                    continue
+                if dur_seconds(it["len"]) < NOLLY_MIN_SECONDS:
+                    continue
+                ch_name = (it.get("ch") or "").lower()
+                if ch_name and not any(kw in ch_name for kw in NOLLY_AUTHOR_KEYWORDS):
+                    continue
+                cands.append(it)
+            if not cands:
+                print(f"  [nolly:{q}] 0 candidates", flush=True)
+                continue
+            kept, i = 0, 0
+            while kept < NOLLY_KEEP_PER_QUERY and i < len(cands):
+                chunk = cands[i:i + 16]
+                i += 16
+                checked = oembed_authors([c["id"] for c in chunk])
+                for it in chunk:
+                    if kept >= NOLLY_KEEP_PER_QUERY:
+                        break
+                    author = _nolly_ok(checked.get(it["id"]))
+                    if not author:
+                        continue
+                    add(it["id"], it["title"], author, author)
+                    kept += 1
+            print(f"  [nolly:{q}] kept={kept}", flush=True)
+
+    if len(items) < NOLLY_FLOOR:
+        print(f"  !! nollywood harvest too small ({len(items)} < floor "
+              f"{NOLLY_FLOOR}) — KEEPING old catalog untouched", file=sys.stderr)
+        return False
+    _save_action(out_path, items)
+    print(f"  wrote {len(items)} -> {out_path}")
+    return True
+
+
 if __name__ == "__main__":
+    if "--nolly-queries" in sys.argv:
+        sys.exit(0 if build_nollywood("queries", merge="--merge" in sys.argv) else 1)
+    if "--nolly-channels" in sys.argv:
+        sys.exit(0 if build_nollywood("channels", merge="--merge" in sys.argv) else 1)
     if "--classics" in sys.argv:
         sys.exit(0 if build_classics() else 1)
     if "--classics-channels" in sys.argv:

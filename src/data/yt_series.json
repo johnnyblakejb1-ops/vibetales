@@ -250,8 +250,8 @@
   ]
  },
  {
-  "playlistId": "PLIS2cJG94zff88GskBzhIZ7mrZvXBfy0Y",
-  "title": "Drama",
+  "playlistId": "PLIS2cJG94zffwJCk2sg_AzGrCVxSCVSnX",
+  "title": "Romance",
   "studio": "IBAKATV",
   "thumb": "https://i.ytimg.com/vi/yDLxtZBEh_Y/hqdefault.jpg",
   "episodes": [
@@ -306,8 +306,13 @@
   "playlistId": "PLthNFsAuBNdIsOLC56DCdklaj-0O60AM7",
   "title": "Movies Showing This Week On ApataTV+",
   "studio": "APATATV+",
-  "thumb": "https://i.ytimg.com/vi/bnKP-PZrSyc/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/2eXIL8C_imw/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "2eXIL8C_imw",
+    "title": "My Brother and i Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
+    "thumb": "https://i.ytimg.com/vi/2eXIL8C_imw/hqdefault.jpg"
+   },
    {
     "videoId": "bnKP-PZrSyc",
     "title": "Atiko Yoruba Movie 2026 Official Trailer Showing next on ApataTV+",
@@ -372,11 +377,6 @@
     "videoId": "ug1C9pd7eis",
     "title": "Oja Aaro  Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
     "thumb": "https://i.ytimg.com/vi/ug1C9pd7eis/hqdefault.jpg"
-   },
-   {
-    "videoId": "QLjPCrKFSlQ",
-    "title": "Bisire Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/QLjPCrKFSlQ/hqdefault.jpg"
    }
   ]
  },
@@ -561,8 +561,13 @@
   "playlistId": "PLthNFsAuBNdJZs0PQ54dKdDw8JvO21yx4",
   "title": "Showing This Week On ApataTV+",
   "studio": "APATATV+",
-  "thumb": "https://i.ytimg.com/vi/JtlG9ZSmHww/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/2eXIL8C_imw/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "2eXIL8C_imw",
+    "title": "My Brother and i Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
+    "thumb": "https://i.ytimg.com/vi/2eXIL8C_imw/hqdefault.jpg"
+   },
    {
     "videoId": "JtlG9ZSmHww",
     "title": "The Unexpected Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
@@ -627,11 +632,6 @@
     "videoId": "ug1C9pd7eis",
     "title": "Oja Aaro  Yoruba Movie 2026 Official Trailer Showing Tomorrow on ApataTV+",
     "thumb": "https://i.ytimg.com/vi/ug1C9pd7eis/hqdefault.jpg"
-   },
-   {
-    "videoId": "QLjPCrKFSlQ",
-    "title": "Bisire Yoruba Movie 2026 Official Trailer Showing Next on ApataTV+",
-    "thumb": "https://i.ytimg.com/vi/QLjPCrKFSlQ/hqdefault.jpg"
    }
   ]
  },
@@ -721,7 +721,7 @@
   "episodes": [
    {
     "videoId": "0YcaWfpGU_s",
-    "title": "Eyefunto 3 Yoruba Movie 2026 Official Trailer Showing Tomorrow On Yorubaplus",
+    "title": "Eyefunto 3 Yoruba Movie 2026 Official Trailer Now Showing On Yorubaplus",
     "thumb": "https://i.ytimg.com/vi/0YcaWfpGU_s/hqdefault.jpg"
    },
    {
@@ -1079,6 +1079,34 @@
   ]
  },
  {
+  "playlistId": "PLSOvuNhfmt6g",
+  "title": "WHEN A WOMAN RISES (Full Movie) | Nollywood Movies 2026 Latest Full Movies",
+  "studio": "Uche Nancy TV",
+  "thumb": "https://i.ytimg.com/vi/rqiuPfbHYC0/hqdefault.jpg",
+  "episodes": [
+   {
+    "videoId": "rqiuPfbHYC0",
+    "title": "My Jealous Mother-In-Law Turned My Loving Husband Against Me Until My Marriage Became A Nightmare",
+    "thumb": "https://i.ytimg.com/vi/rqiuPfbHYC0/hqdefault.jpg"
+   },
+   {
+    "videoId": "BfIaqUAijDg",
+    "title": "His Mother Never Accepted Me But My Billionaire Husband Stood By Me",
+    "thumb": "https://i.ytimg.com/vi/BfIaqUAijDg/hqdefault.jpg"
+   },
+   {
+    "videoId": "TC2sIymGix8",
+    "title": "WHEN A WOMAN RISES (Full Movie) | Nollywood Movies 2026 Latest Full Movies",
+    "thumb": "https://i.ytimg.com/vi/TC2sIymGix8/hqdefault.jpg"
+   },
+   {
+    "videoId": "PuzDSGXEjWU",
+    "title": "He Made Me Quit My Job To Become A Housewife But Had Other Plans For My Money",
+    "thumb": "https://i.ytimg.com/vi/PuzDSGXEjWU/hqdefault.jpg"
+   }
+  ]
+ },
+ {
   "playlistId": "PLPBBQZjG8IEc",
   "title": "ESO DIKE MOVIES",
   "studio": "Uche Nancy TV",
@@ -1234,59 +1262,16 @@
   ]
  },
  {
-  "playlistId": "PLUNilNckD3IA",
-  "title": "PRINCESS CANDICE ONUMARA MOVIES",
-  "studio": "Uche Nancy TV",
-  "thumb": "https://i.ytimg.com/vi/TDKx6G_NRxI/hqdefault.jpg",
-  "episodes": [
-   {
-    "videoId": "TDKx6G_NRxI",
-    "title": "Why Was He Angry At Her..? #shorts #viral #youtubeshorts  #movie",
-    "thumb": "https://i.ytimg.com/vi/TDKx6G_NRxI/hqdefault.jpg"
-   },
-   {
-    "videoId": "jO1JwkUyAtU",
-    "title": "It's heartbreaking hearing this from my husband because I mistakenly slept off while cooking #shorts",
-    "thumb": "https://i.ytimg.com/vi/jO1JwkUyAtU/hqdefault.jpg"
-   },
-   {
-    "videoId": "8dk4LdAl1-U",
-    "title": "You won't believe what the children said to her #drama #family #shorts",
-    "thumb": "https://i.ytimg.com/vi/8dk4LdAl1-U/hqdefault.jpg"
-   },
-   {
-    "videoId": "glV88VY9uio",
-    "title": "To Be A Woman Is Not A Day Job #youtubeshorts #trending #shorts #family",
-    "thumb": "https://i.ytimg.com/vi/glV88VY9uio/hqdefault.jpg"
-   },
-   {
-    "videoId": "K9Vtg-9bC9c",
-    "title": "BEHIND EVERY HOME (Full Movie) | Nollywood Movies 2026 Latest Full Movies",
-    "thumb": "https://i.ytimg.com/vi/K9Vtg-9bC9c/hqdefault.jpg"
-   },
-   {
-    "videoId": "zrFj84Z9nyE",
-    "title": "Her Children Thought She Was The Problem But They Never Knew Her Story",
-    "thumb": "https://i.ytimg.com/vi/zrFj84Z9nyE/hqdefault.jpg"
-   },
-   {
-    "videoId": "5HcW7PSkK5U",
-    "title": "Behind Every Home Is A Woman Who Knows The Meaning Of Sacrifice",
-    "thumb": "https://i.ytimg.com/vi/5HcW7PSkK5U/hqdefault.jpg"
-   },
-   {
-    "videoId": "G1Z8BGKoTqY",
-    "title": "She Accepted Everything Just To Remain A Good Wife & Mother",
-    "thumb": "https://i.ytimg.com/vi/G1Z8BGKoTqY/hqdefault.jpg"
-   }
-  ]
- },
- {
   "playlistId": "PLam7SSLQyeIgOzfs_K1gK7qN4KZlY-tnf",
   "title": "No Matter What You Do, Please Watch This Emotional New Movie(True Life Story)2025 Nigerian Nollywood",
   "studio": "Nolly Express TV",
-  "thumb": "https://i.ytimg.com/vi/-eIhu8UUqa8/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/qqseGdr4Rp4/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "qqseGdr4Rp4",
+    "title": "No Matter What You Do, Don’t Skip This New Movie 'A LOVE THAT DIVIDED THE PALACE' Latest NIG. Movie",
+    "thumb": "https://i.ytimg.com/vi/qqseGdr4Rp4/hqdefault.jpg"
+   },
    {
     "videoId": "-eIhu8UUqa8",
     "title": "The New Mind Blowing Movie 'THE KING CHOSE HER' (A MUST WATCH) 2026 Nigerian Nollywood Full Movies",
@@ -1351,11 +1336,6 @@
     "videoId": "ugqClal6JKM",
     "title": "Last Visitation 1&2- MIKE GODSON, CHIMAMANDA AUGUSTINE, UGEZU J UGEZU 2026 Nig Movie",
     "thumb": "https://i.ytimg.com/vi/ugqClal6JKM/hqdefault.jpg"
-   },
-   {
-    "videoId": "4l0P53XwhB4",
-    "title": "Behind Her Expensive Royal Lifestyle Was A Secret That Could Destroy The Entire Kingdom - 2026 NIG.",
-    "thumb": "https://i.ytimg.com/vi/4l0P53XwhB4/hqdefault.jpg"
    }
   ]
  },
@@ -1363,8 +1343,13 @@
   "playlistId": "PLam7SSLQyeIgZYQkmQctfPxHxwN8B_RtA",
   "title": "The New Emotional Movie TOO LATE TO MARRY (A True Life Story)- 2025 Latest Nigerian Nollywood",
   "studio": "Nolly Express TV",
-  "thumb": "https://i.ytimg.com/vi/-eIhu8UUqa8/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/qqseGdr4Rp4/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "qqseGdr4Rp4",
+    "title": "No Matter What You Do, Don’t Skip This New Movie 'A LOVE THAT DIVIDED THE PALACE' Latest NIG. Movie",
+    "thumb": "https://i.ytimg.com/vi/qqseGdr4Rp4/hqdefault.jpg"
+   },
    {
     "videoId": "-eIhu8UUqa8",
     "title": "The New Mind Blowing Movie 'THE KING CHOSE HER' (A MUST WATCH) 2026 Nigerian Nollywood Full Movies",
@@ -1429,11 +1414,6 @@
     "videoId": "ZPlXG2EGVvM",
     "title": "THE BLACK VOW 3&4 - Kanayo O Kanayo & Ella Idu 2026 Latest Nigerian Nollywood Movie",
     "thumb": "https://i.ytimg.com/vi/ZPlXG2EGVvM/hqdefault.jpg"
-   },
-   {
-    "videoId": "_VvPPIQ589o",
-    "title": "Every Woman Wanted The King Until The Beautiful Lady In Green Arrived - 2026 Latest Nigerian Movie",
-    "thumb": "https://i.ytimg.com/vi/_VvPPIQ589o/hqdefault.jpg"
    }
   ]
  },
@@ -1748,21 +1728,36 @@
   "playlistId": "PLB49aSz-AfX9-IqD7G9HQFiDKUCbNBPLl",
   "title": "LIZZY GOLD MOVISE 2",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/kxhwMPLPpEc/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg",
   "episodes": [
    {
+    "videoId": "aZY4JaZpDnA",
+    "title": "THE VULTURE KING'S CURSE- New Nigerian Lates Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg"
+   },
+   {
+    "videoId": "c2d-Yfeuo9I",
+    "title": "\"In Love With The Poor Girl 5&6- New Nigerian Latest Nollywood Movies 2026\"",
+    "thumb": "https://i.ytimg.com/vi/c2d-Yfeuo9I/hqdefault.jpg"
+   },
+   {
+    "videoId": "cvwtOOqNDZw",
+    "title": "THE PRINCE THEY TRIED TO DESTROY - New Nigerian LATEST nOLLYWOOD mOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/cvwtOOqNDZw/hqdefault.jpg"
+   },
+   {
     "videoId": "kxhwMPLPpEc",
-    "title": "HER ROYAL MAJESTY 1&2 - New Nigerian Latest Nollywood Movies 2026",
+    "title": "THE MYSTERIUOS PRINCE RETURNS 1&2 - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/kxhwMPLPpEc/hqdefault.jpg"
    },
    {
     "videoId": "OFCgfMzCd04",
-    "title": "The Devils Master Plan- New Nigerian Latest Nollywood Movies 2026",
+    "title": "The Witches Betrayal- New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/OFCgfMzCd04/hqdefault.jpg"
    },
    {
     "videoId": "vT1q5gN9Lns",
-    "title": "Dangote my In law - New Nigerian Latest Nollywood Movies 2026",
+    "title": "I MARRIED DANGOTE'S DAUGHTER - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/vT1q5gN9Lns/hqdefault.jpg"
    },
    {
@@ -1772,12 +1767,12 @@
    },
    {
     "videoId": "phmDPqRiKqM",
-    "title": "A Day to Remember - New Nigerian Latest Nollywood Movies 2026",
+    "title": "One More Tomorrow - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/phmDPqRiKqM/hqdefault.jpg"
    },
    {
     "videoId": "Eov5YAaU7C0",
-    "title": "In Love And Pain 3&4 - New Nigerian Latest Nollywood Movies 2026",
+    "title": "In Love With The Poor Girl 3&4 - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg"
    },
    {
@@ -1787,7 +1782,7 @@
    },
    {
     "videoId": "39evhoaOG9g",
-    "title": "The Hidden Truth - New Nigerian Latest Nollywood Movies 2026",
+    "title": "Moment Of Truth - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/39evhoaOG9g/hqdefault.jpg"
    },
    {
@@ -1804,21 +1799,6 @@
     "videoId": "0Ue56ZI0VHQ",
     "title": "THE BLOODY Revenge 3&4 - New Nigerian Latest NollywoodMovies 2026",
     "thumb": "https://i.ytimg.com/vi/0Ue56ZI0VHQ/hqdefault.jpg"
-   },
-   {
-    "videoId": "e9VbynwXKJE",
-    "title": "In Love With The Poor Girl 1&2- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/e9VbynwXKJE/hqdefault.jpg"
-   },
-   {
-    "videoId": "iplTcOZj9fQ",
-    "title": "If you have a sister, you need to watch this Movie - New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/iplTcOZj9fQ/hqdefault.jpg"
-   },
-   {
-    "videoId": "lfJLBUmL3hc",
-    "title": "Magret 5&6 - New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/lfJLBUmL3hc/hqdefault.jpg"
    }
   ]
  },
@@ -1826,8 +1806,13 @@
   "playlistId": "PLB49aSz-AfX_RJBgGnlRXWLhMoQAzosmP",
   "title": "LIZZY GOLD MOVIES",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/0Ue56ZI0VHQ/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg",
   "episodes": [
+   {
+    "videoId": "aZY4JaZpDnA",
+    "title": "THE VULTURE KING'S CURSE- New Nigerian Lates Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg"
+   },
    {
     "videoId": "0Ue56ZI0VHQ",
     "title": "THE BLOODY Revenge 3&4 - New Nigerian Latest NollywoodMovies 2026",
@@ -1892,11 +1877,6 @@
     "videoId": "I0QHqWNHLOU",
     "title": "Battle At Home - Latest Nigerian New Romantic Movies this week 2026",
     "thumb": "https://i.ytimg.com/vi/I0QHqWNHLOU/hqdefault.jpg"
-   },
-   {
-    "videoId": "a6ftijYVNzs",
-    "title": "Fallen Star 3&4 - New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/a6ftijYVNzs/hqdefault.jpg"
    }
   ]
  },
@@ -1904,21 +1884,36 @@
   "playlistId": "PLB49aSz-AfX8Qt8tYokBHZGAGRSdRFecR",
   "title": "FAMILY MOVIE",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/kxhwMPLPpEc/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg",
   "episodes": [
    {
+    "videoId": "aZY4JaZpDnA",
+    "title": "THE VULTURE KING'S CURSE- New Nigerian Lates Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg"
+   },
+   {
+    "videoId": "c2d-Yfeuo9I",
+    "title": "\"In Love With The Poor Girl 5&6- New Nigerian Latest Nollywood Movies 2026\"",
+    "thumb": "https://i.ytimg.com/vi/c2d-Yfeuo9I/hqdefault.jpg"
+   },
+   {
+    "videoId": "cvwtOOqNDZw",
+    "title": "THE PRINCE THEY TRIED TO DESTROY - New Nigerian LATEST nOLLYWOOD mOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/cvwtOOqNDZw/hqdefault.jpg"
+   },
+   {
     "videoId": "kxhwMPLPpEc",
-    "title": "HER ROYAL MAJESTY 1&2 - New Nigerian Latest Nollywood Movies 2026",
+    "title": "THE MYSTERIUOS PRINCE RETURNS 1&2 - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/kxhwMPLPpEc/hqdefault.jpg"
    },
    {
     "videoId": "OFCgfMzCd04",
-    "title": "The Devils Master Plan- New Nigerian Latest Nollywood Movies 2026",
+    "title": "The Witches Betrayal- New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/OFCgfMzCd04/hqdefault.jpg"
    },
    {
     "videoId": "vT1q5gN9Lns",
-    "title": "Dangote my In law - New Nigerian Latest Nollywood Movies 2026",
+    "title": "I MARRIED DANGOTE'S DAUGHTER - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/vT1q5gN9Lns/hqdefault.jpg"
    },
    {
@@ -1928,17 +1923,17 @@
    },
    {
     "videoId": "7PssB3CuHoE",
-    "title": "The Kings Down Fall- New Nigerian Latest Nollywood Movies 2026",
+    "title": "The Price Of Betrayal - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/7PssB3CuHoE/hqdefault.jpg"
    },
    {
     "videoId": "phmDPqRiKqM",
-    "title": "A Day to Remember - New Nigerian Latest Nollywood Movies 2026",
+    "title": "One More Tomorrow - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/phmDPqRiKqM/hqdefault.jpg"
    },
    {
     "videoId": "Eov5YAaU7C0",
-    "title": "In Love And Pain 3&4 - New Nigerian Latest Nollywood Movies 2026",
+    "title": "In Love With The Poor Girl 3&4 - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg"
    },
    {
@@ -1948,7 +1943,7 @@
    },
    {
     "videoId": "39evhoaOG9g",
-    "title": "The Hidden Truth - New Nigerian Latest Nollywood Movies 2026",
+    "title": "Moment Of Truth - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/39evhoaOG9g/hqdefault.jpg"
    },
    {
@@ -1960,21 +1955,6 @@
     "videoId": "a3y6MD8lNrc",
     "title": "The Price Of Betrayal - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/a3y6MD8lNrc/hqdefault.jpg"
-   },
-   {
-    "videoId": "0Ue56ZI0VHQ",
-    "title": "THE BLOODY Revenge 3&4 - New Nigerian Latest NollywoodMovies 2026",
-    "thumb": "https://i.ytimg.com/vi/0Ue56ZI0VHQ/hqdefault.jpg"
-   },
-   {
-    "videoId": "e9VbynwXKJE",
-    "title": "In Love With The Poor Girl 1&2- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/e9VbynwXKJE/hqdefault.jpg"
-   },
-   {
-    "videoId": "EtvvgoB0tc4",
-    "title": "You May Kiss The Bride - New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/EtvvgoB0tc4/hqdefault.jpg"
    }
   ]
  },
@@ -1982,21 +1962,36 @@
   "playlistId": "PLB49aSz-AfX_-0fY7QM3MIKd18LUZW8oH",
   "title": "COMEDY",
   "studio": "Glamour Nolly TV",
-  "thumb": "https://i.ytimg.com/vi/kxhwMPLPpEc/hqdefault.jpg",
+  "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg",
   "episodes": [
    {
+    "videoId": "aZY4JaZpDnA",
+    "title": "THE VULTURE KING'S CURSE- New Nigerian Lates Nollywood Movies 2026",
+    "thumb": "https://i.ytimg.com/vi/aZY4JaZpDnA/hqdefault.jpg"
+   },
+   {
+    "videoId": "c2d-Yfeuo9I",
+    "title": "\"In Love With The Poor Girl 5&6- New Nigerian Latest Nollywood Movies 2026\"",
+    "thumb": "https://i.ytimg.com/vi/c2d-Yfeuo9I/hqdefault.jpg"
+   },
+   {
+    "videoId": "cvwtOOqNDZw",
+    "title": "THE PRINCE THEY TRIED TO DESTROY - New Nigerian LATEST nOLLYWOOD mOVIES 2026",
+    "thumb": "https://i.ytimg.com/vi/cvwtOOqNDZw/hqdefault.jpg"
+   },
+   {
     "videoId": "kxhwMPLPpEc",
-    "title": "HER ROYAL MAJESTY 1&2 - New Nigerian Latest Nollywood Movies 2026",
+    "title": "THE MYSTERIUOS PRINCE RETURNS 1&2 - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/kxhwMPLPpEc/hqdefault.jpg"
    },
    {
     "videoId": "OFCgfMzCd04",
-    "title": "The Devils Master Plan- New Nigerian Latest Nollywood Movies 2026",
+    "title": "The Witches Betrayal- New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/OFCgfMzCd04/hqdefault.jpg"
    },
    {
     "videoId": "vT1q5gN9Lns",
-    "title": "Dangote my In law - New Nigerian Latest Nollywood Movies 2026",
+    "title": "I MARRIED DANGOTE'S DAUGHTER - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/vT1q5gN9Lns/hqdefault.jpg"
    },
    {
@@ -2006,17 +2001,17 @@
    },
    {
     "videoId": "7PssB3CuHoE",
-    "title": "The Kings Down Fall- New Nigerian Latest Nollywood Movies 2026",
+    "title": "The Price Of Betrayal - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/7PssB3CuHoE/hqdefault.jpg"
    },
    {
     "videoId": "phmDPqRiKqM",
-    "title": "A Day to Remember - New Nigerian Latest Nollywood Movies 2026",
+    "title": "One More Tomorrow - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/phmDPqRiKqM/hqdefault.jpg"
    },
    {
     "videoId": "Eov5YAaU7C0",
-    "title": "In Love And Pain 3&4 - New Nigerian Latest Nollywood Movies 2026",
+    "title": "In Love With The Poor Girl 3&4 - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/Eov5YAaU7C0/hqdefault.jpg"
    },
    {
@@ -2026,7 +2021,7 @@
    },
    {
     "videoId": "39evhoaOG9g",
-    "title": "The Hidden Truth - New Nigerian Latest Nollywood Movies 2026",
+    "title": "Moment Of Truth - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/39evhoaOG9g/hqdefault.jpg"
    },
    {
@@ -2038,21 +2033,6 @@
     "videoId": "a3y6MD8lNrc",
     "title": "The Price Of Betrayal - New Nigerian Latest Nollywood Movies 2026",
     "thumb": "https://i.ytimg.com/vi/a3y6MD8lNrc/hqdefault.jpg"
-   },
-   {
-    "videoId": "0Ue56ZI0VHQ",
-    "title": "THE BLOODY Revenge 3&4 - New Nigerian Latest NollywoodMovies 2026",
-    "thumb": "https://i.ytimg.com/vi/0Ue56ZI0VHQ/hqdefault.jpg"
-   },
-   {
-    "videoId": "e9VbynwXKJE",
-    "title": "In Love With The Poor Girl 1&2- New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/e9VbynwXKJE/hqdefault.jpg"
-   },
-   {
-    "videoId": "EtvvgoB0tc4",
-    "title": "You May Kiss The Bride - New Nigerian Latest Nollywood Movies 2026",
-    "thumb": "https://i.ytimg.com/vi/EtvvgoB0tc4/hqdefault.jpg"
    }
   ]
  },
